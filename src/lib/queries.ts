@@ -9,6 +9,11 @@ export const queryKeys = {
   people: ["people"],
   invitations: ["invitations"],
   scopes: ["scopes"],
+  policy: ["policy"],
+  privacy: ["privacy"],
+  ownData: ["own-data"],
+  records: ["records"],
+  dataRequests: ["data-requests"],
 } as const
 
 export const createQueryClient = () =>

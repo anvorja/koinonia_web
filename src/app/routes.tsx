@@ -8,6 +8,11 @@ import { HomePage } from "@/features/home/pages/HomePage"
 import { LandingPage } from "@/features/home/pages/LandingPage"
 import { InvitationPage } from "@/features/invitations/pages/InvitationPage"
 import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
+import { DataRequestsPage } from "@/features/people/pages/DataRequestsPage"
+import { OwnDataPage } from "@/features/people/pages/OwnDataPage"
+import { PersonFilePage } from "@/features/people/pages/PersonFilePage"
+import { PrivacyPage } from "@/features/people/pages/PrivacyPage"
+import { PolicyPage } from "@/features/privacy/pages/PolicyPage"
 import { ProfilePage } from "@/features/profile/pages/ProfilePage"
 import { RolesPage } from "@/features/roles/pages/RolesPage"
 import { ResponsibilityPage } from "@/features/scopes/pages/ResponsibilityPage"
@@ -24,12 +29,23 @@ export const routes: RouteObject[] = [
       { path: "/agenda", element: <AgendaPage /> },
       { path: "/invitacion", element: <InvitationPage /> },
       { path: "/perfil", element: <ProfilePage /> },
+      { path: "/privacidad", element: <PolicyPage /> },
       {
         element: <RequireAuth />,
         children: [
           { path: "/inicio", element: <HomePage /> },
           { path: "/responsabilidades/:id", element: <ResponsibilityPage /> },
+          { path: "/perfil/datos", element: <OwnDataPage /> },
+          { path: "/perfil/privacidad", element: <PrivacyPage /> },
           { path: "/administracion/roles", element: <RolesPage /> },
+          {
+            path: "/administracion/personas/:id",
+            element: <PersonFilePage />,
+          },
+          {
+            path: "/administracion/solicitudes",
+            element: <DataRequestsPage />,
+          },
           { path: "/administracion/grupos", element: <ScopesPage /> },
           {
             path: "/administracion/invitaciones",
