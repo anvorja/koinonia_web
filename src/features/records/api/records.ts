@@ -32,6 +32,8 @@ export type GivenAccess = {
   email: string | null
   /** Only in this answer: it cannot be read again. */
   temporaryPassword: string | null
+  /** From then on it does not work, unless the person already changed it. */
+  expiresAt: string | null
   problem: string | null
 }
 
