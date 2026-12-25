@@ -31,6 +31,9 @@ export const dayOf = (iso: string) => dayKey.format(new Date(iso))
 export const formatDate = (day: string) =>
   plainDate.format(new Date(`${day}T00:00:00Z`))
 
+/** An hour of the church written without zone, as an instant. Colombia has no summer time. */
+export const churchTime = (local: string) => `${local}-05:00`
+
 export const formatTime = (iso: string) => hour.format(new Date(iso))
 
 export function formatDay(iso: string, now = new Date()) {

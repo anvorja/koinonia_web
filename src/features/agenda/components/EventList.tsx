@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import type { ChurchEvent } from "@/features/agenda/api/events"
 import { formatDay, formatTime, groupByDay } from "@/lib/dates"
 
@@ -22,7 +23,15 @@ export function EventList({ events }: { events: ChurchEvent[] }) {
                   {formatTime(event.startsAt)}
                 </time>
                 <div className="min-w-0 space-y-1">
-                  <p className="text-lg leading-snug font-semibold break-words">
+                  {event.cancelled && (
+                    <p className="font-semibold text-destructive">Cancelado</p>
+                  )}
+                  <p
+                    className={cn(
+                      "text-lg leading-snug font-semibold break-words",
+                      event.cancelled && "text-muted-foreground line-through"
+                    )}
+                  >
                     {event.title}
                   </p>
                   {event.place && (

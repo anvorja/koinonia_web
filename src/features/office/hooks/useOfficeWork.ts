@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { fetchOpenRequests } from "@/features/people/api/people"
+import { useManagedTexts } from "@/features/publishing/hooks/usePublishing"
 import { useWaiting } from "@/features/verification/hooks/useDeclarations"
 import { useAuth } from "@/hooks/useAuth"
 import { queryKeys } from "@/lib/queries"
@@ -17,8 +18,11 @@ export function useOfficeWork(): Record<string, number> {
     enabled,
   })
   const waiting = useWaiting(enabled)
+  const texts = useManagedTexts({ enabled: account?.approvesWelcome === true })
   return {
     "/administracion/verificaciones": waiting.data?.length ?? 0,
     "/administracion/solicitudes": requests.data?.length ?? 0,
+    "/administracion/primeros-pasos":
+      texts.data?.filter(({ draft }) => draft).length ?? 0,
   }
 }

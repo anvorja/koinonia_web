@@ -8,6 +8,8 @@ export type ChurchEvent = {
   endsAt: string
   place: string | null
   audience: "PUBLIC" | "COMMUNITY"
+  cancelled: boolean
 }
 
-export const fetchEvents = () => request<ChurchEvent[]>("/api/v1/events")
+export const fetchEvents = () =>
+  request<ChurchEvent[]>("/api/v1/events?cancelled=true")
