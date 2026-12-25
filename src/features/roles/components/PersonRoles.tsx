@@ -30,7 +30,7 @@ export function PersonRoles({
   const name = person.displayName ?? "Sin nombre"
 
   return (
-    <li className="space-y-3 py-5">
+    <li className="space-y-3 py-5 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start lg:space-y-0 lg:gap-x-8">
       <div>
         <h3 className="text-lg font-semibold break-words">
           {name}
@@ -43,65 +43,69 @@ export function PersonRoles({
           {person.verification !== "VERIFIED" && ", sin verificar"}
         </p>
       </div>
-      {person.suspended && (
-        <p className="max-w-prose break-words">
-          <span className="font-medium">Cuenta suspendida</span>
-          {person.suspension &&
-            ` desde el ${formatDate(dayOf(person.suspension.since))}. Motivo: ${person.suspension.reason}`}
-        </p>
-      )}
-      {person.superAdmin && (
-        <p className="max-w-prose">
-          {roleLabels.SUPER_ADMIN}. Su acceso se define en el servidor y no se
-          puede cambiar desde aquí.
-        </p>
-      )}
-      {person.roles.length > 0 && (
-        <ul>
-          {person.roles.map((assignment) => (
-            <AssignedRole
-              key={assignment.id}
-              person={person}
-              assignment={assignment}
-              removable={!locked && grantable.includes(assignment.role)}
-            />
-          ))}
-        </ul>
-      )}
-      {adding && options.length > 0 ? (
-        <GrantRoleForm
-          person={person}
-          options={options}
-          onClose={() => setAdding(false)}
-        />
-      ) : (
-        options.length > 0 && (
-          <Button
-            variant="outline"
-            aria-label={`Dar un rol a ${name}`}
-            onClick={() => setAdding(true)}
+      <div className="space-y-3">
+        {person.suspended && (
+          <p className="max-w-prose break-words">
+            <span className="font-medium">Cuenta suspendida</span>
+            {person.suspension &&
+              ` desde el ${formatDate(dayOf(person.suspension.since))}. Motivo: ${person.suspension.reason}`}
+          </p>
+        )}
+        {person.superAdmin && (
+          <p className="max-w-prose">
+            {roleLabels.SUPER_ADMIN}. Su acceso se define en el servidor y no se
+            puede cambiar desde aquí.
+          </p>
+        )}
+        {person.roles.length > 0 && (
+          <ul>
+            {person.roles.map((assignment) => (
+              <AssignedRole
+                key={assignment.id}
+                person={person}
+                assignment={assignment}
+                removable={!locked && grantable.includes(assignment.role)}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="flex flex-wrap items-start gap-3 lg:justify-end">
+        {adding && options.length > 0 ? (
+          <GrantRoleForm
+            person={person}
+            options={options}
+            onClose={() => setAdding(false)}
+          />
+        ) : (
+          options.length > 0 && (
+            <Button
+              variant="outline"
+              aria-label={`Dar un rol a ${name}`}
+              onClick={() => setAdding(true)}
+            >
+              Dar un rol
+            </Button>
+          )
+        )}
+        {account?.verifiesPeople && !adding && (
+          <Link
+            to={`/administracion/personas/${person.id}`}
+            aria-label={`Ver la ficha de ${name}`}
+            className={cn(buttonVariants({ variant: "outline" }))}
           >
-            Dar un rol
-          </Button>
-        )
-      )}
-      {account?.verifiesPeople && !adding && (
-        <Link
-          to={`/administracion/personas/${person.id}`}
-          aria-label={`Ver la ficha de ${name}`}
-          className={cn(buttonVariants({ variant: "outline" }))}
-        >
-          Ver ficha
-        </Link>
-      )}
-      {hasAuthority && !adding && (
-        <div className="space-y-2">
-          {account?.verifiesPeople && !person.suspended && (
-            <PersonVerification person={person} />
-          )}
-          {account?.suspendsPeople && <PersonSuspension person={person} />}
-        </div>
-      )}
+            Ver ficha
+          </Link>
+        )}
+        {hasAuthority && !adding && (
+          <>
+            {account?.verifiesPeople && !person.suspended && (
+              <PersonVerification person={person} />
+            )}
+            {account?.suspendsPeople && <PersonSuspension person={person} />}
+          </>
+        )}
+      </div>
     </li>
   )
 }

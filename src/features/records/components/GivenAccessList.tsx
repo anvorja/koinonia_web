@@ -17,7 +17,7 @@ export function GivenAccessList({
   const ready = given.filter((each) => each.temporaryPassword)
   const refused = given.filter((each) => each.problem)
   return (
-    <div className="max-w-2xl space-y-5 rounded-2xl bg-secondary p-6">
+    <div className="space-y-5 rounded-2xl bg-secondary p-6">
       <h3
         ref={heading}
         tabIndex={-1}

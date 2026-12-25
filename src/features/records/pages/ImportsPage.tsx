@@ -1,18 +1,14 @@
 import { useRef, useState } from "react"
 import type { FormEvent } from "react"
-import { Link, useNavigate } from "react-router"
+import { useNavigate } from "react-router"
+import { Block } from "@/components/Block"
 import { FormResult } from "@/components/FormResult"
 import { PageHeader } from "@/components/PageHeader"
-import { QueryState } from "@/components/QueryState"
 import { Button } from "@/components/ui/button"
 import { uploadPeople } from "@/features/records/api/imports"
-import type { ImportJob } from "@/features/records/api/imports"
 import { OfficeOnly } from "@/features/records/components/OfficeOnly"
-import {
-  useImportChange,
-  useImports,
-} from "@/features/records/hooks/useImports"
-import { dayOf, formatDate, formatTime } from "@/lib/dates"
+import { RecentImports } from "@/features/records/components/RecentImports"
+import { useImportChange } from "@/features/records/hooks/useImports"
 
 export function ImportsPage() {
   return (
@@ -22,8 +18,12 @@ export function ImportsPage() {
         description="Para registrar a muchas personas por primera vez. Antes de guardar verás qué va a pasar con cada una."
       />
       <OfficeOnly>
-        <Upload />
-        <Latest />
+        <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <Upload />
+          <Block title="Últimas importaciones">
+            <RecentImports />
+          </Block>
+        </div>
       </OfficeOnly>
     </div>
   )
@@ -43,7 +43,10 @@ function Upload() {
       })
   }
   return (
-    <form onSubmit={submit} className="max-w-xl space-y-5">
+    <form
+      onSubmit={submit}
+      className="space-y-5 lg:rounded-2xl lg:bg-card lg:p-8"
+    >
       <div className="space-y-2">
         <label htmlFor="people-file" className="block font-medium">
           Archivo de Excel
@@ -70,46 +73,5 @@ function Upload() {
       </Button>
       <FormResult error={upload.error} />
     </form>
-  )
-}
-
-const summary = ({ status, totals }: ImportJob) =>
-  status === "PENDING"
-    ? "Falta revisarla"
-    : totals
-      ? `${totals.created} nuevas, ${totals.updated} actualizadas`
-      : "Descartada"
-
-function Latest() {
-  const imports = useImports()
-  return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Últimas importaciones</h2>
-      <QueryState query={imports} empty="Todavía no hay importaciones.">
-        {(jobs) => (
-          <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
-            {jobs.map((job) => (
-              <li key={job.id}>
-                <Link
-                  to={`/administracion/importar/${job.id}`}
-                  className="group flex min-h-12 flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-lg py-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <span className="min-w-0">
-                    <span className="font-semibold break-words underline-offset-4 group-hover:underline">
-                      {job.fileName}
-                    </span>
-                    <span className="block text-muted-foreground">
-                      {formatDate(dayOf(job.createdAt))},{" "}
-                      {formatTime(job.createdAt)}
-                    </span>
-                  </span>
-                  <span>{summary(job)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </QueryState>
-    </section>
   )
 }

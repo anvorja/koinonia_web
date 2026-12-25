@@ -38,7 +38,6 @@ export function PersonVerification({ person }: { person: Person }) {
       ) : (
         <Button
           variant={verified ? "ghost" : "outline"}
-          className={verified ? "-mx-5" : undefined}
           aria-label={label}
           onClick={() => setConfirming(true)}
         >

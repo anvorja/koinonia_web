@@ -1,0 +1,89 @@
+import {
+  FileSpreadsheet,
+  Files,
+  Inbox,
+  LayoutDashboard,
+  Mail,
+  Network,
+  ShieldCheck,
+} from "lucide-react"
+import type { Account } from "@/features/auth/api/session"
+import type { Role } from "@/lib/roles"
+import { managedKinds } from "@/lib/scopes"
+
+export type OfficeSection = {
+  to: string
+  label: string
+  hint: string
+  Icon: typeof Files
+  /** Also owns the addresses that start with these. */
+  covers?: string[]
+  /** Roles that will open it, to announce it while the second factor is missing. */
+  roles: Role[]
+  opens: (account: Account) => boolean
+}
+
+const keepers: Role[] = ["SUPER_ADMIN", "PASTOR", "SECRETARY"]
+const keepsRecords = (account: Account) => account.verifiesPeople
+
+/** What the people who serve in the office use, in the order of their day. */
+export const officeSections: OfficeSection[] = [
+  {
+    to: "/administracion",
+    label: "Panel",
+    hint: "Lo que espera respuesta",
+    Icon: LayoutDashboard,
+    roles: keepers,
+    opens: keepsRecords,
+  },
+  {
+    to: "/administracion/fichas",
+    label: "Fichas",
+    hint: "Buscar, registrar y dar acceso",
+    Icon: Files,
+    covers: ["/administracion/fichas/", "/administracion/personas/"],
+    roles: keepers,
+    opens: keepsRecords,
+  },
+  {
+    to: "/administracion/importar",
+    label: "Importar desde Excel",
+    hint: "Registrar a muchas personas",
+    Icon: FileSpreadsheet,
+    covers: ["/administracion/importar/"],
+    roles: keepers,
+    opens: keepsRecords,
+  },
+  {
+    to: "/administracion/invitaciones",
+    label: "Invitaciones",
+    hint: "Códigos para verificar cuentas",
+    Icon: Mail,
+    roles: keepers,
+    opens: keepsRecords,
+  },
+  {
+    to: "/administracion/solicitudes",
+    label: "Solicitudes sobre datos",
+    hint: "Correcciones y borrados",
+    Icon: Inbox,
+    roles: keepers,
+    opens: keepsRecords,
+  },
+  {
+    to: "/administracion/roles",
+    label: "Personas y roles",
+    hint: "Quién sirve y en qué",
+    Icon: ShieldCheck,
+    roles: [...keepers, "TECHNICAL_ADMIN"],
+    opens: ({ grantableRoles }) => grantableRoles.length > 0,
+  },
+  {
+    to: "/administracion/grupos",
+    label: "Grupos, ministerios y sectores",
+    hint: "Crearlos y ver quién los lidera",
+    Icon: Network,
+    roles: keepers,
+    opens: ({ grantableRoles }) => managedKinds(grantableRoles).length > 0,
+  },
+]

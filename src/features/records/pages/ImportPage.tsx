@@ -101,7 +101,7 @@ function Result({ view: { job, results } }: { view: ImportView }) {
       {problems.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">Filas con errores</h2>
-          <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+          <ul className="divide-y rounded-2xl bg-card px-5">
             {problems.map((row) => (
               <li key={row.number} className="py-4">
                 <p className="font-semibold">Fila {row.number}</p>

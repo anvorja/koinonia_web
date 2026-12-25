@@ -21,7 +21,6 @@ export function PersonSuspension({ person }: { person: Person }) {
   return (
     <Button
       variant={person.suspended ? "outline" : "ghost"}
-      className={person.suspended ? undefined : "-mx-5"}
       aria-label={
         person.suspended
           ? `Reactivar la cuenta de ${name}`

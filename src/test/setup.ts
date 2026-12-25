@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 /** jsdom has no matchMedia: this one can change, like a device that turns dark at night. */
-export function setDeviceTheme(theme: "light" | "dark") {
+export function setDeviceTheme(theme: "light" | "dark", desktop = false) {
   const listeners = new Set<() => void>()
   const query = {
     matches: theme === "dark",
@@ -24,7 +24,9 @@ export function setDeviceTheme(theme: "light" | "dark") {
     removeEventListener: (_: string, listener: () => void) =>
       listeners.delete(listener),
   }
-  vi.stubGlobal("matchMedia", () => query)
+  vi.stubGlobal("matchMedia", (text: string) =>
+    text.includes("min-width") ? { ...query, matches: desktop } : query
+  )
   return (next: "light" | "dark") => {
     query.matches = next === "dark"
     listeners.forEach((listener) => listener())

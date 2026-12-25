@@ -8,6 +8,7 @@ import { HomePage } from "@/features/home/pages/HomePage"
 import { LandingPage } from "@/features/home/pages/LandingPage"
 import { InvitationPage } from "@/features/invitations/pages/InvitationPage"
 import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
+import { OfficePage } from "@/features/office/pages/OfficePage"
 import { DataRequestsPage } from "@/features/people/pages/DataRequestsPage"
 import { OwnDataPage } from "@/features/people/pages/OwnDataPage"
 import { PrivacyPage } from "@/features/people/pages/PrivacyPage"
@@ -41,6 +42,7 @@ export const routes: RouteObject[] = [
           { path: "/responsabilidades/:id", element: <ResponsibilityPage /> },
           { path: "/perfil/datos", element: <OwnDataPage /> },
           { path: "/perfil/privacidad", element: <PrivacyPage /> },
+          { path: "/administracion", element: <OfficePage /> },
           { path: "/administracion/roles", element: <RolesPage /> },
           {
             path: "/administracion/personas/:id",

@@ -6,6 +6,7 @@ import { EventList } from "@/features/agenda/components/EventList"
 import { useEvents } from "@/features/agenda/hooks/useEvents"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import { pendingCode } from "@/features/invitations/pendingCode"
+import { OfficeSummary } from "@/features/office/components/OfficeSummary"
 import { ReviewRecordNotice } from "@/features/people/components/ReviewRecordNotice"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { useAuth } from "@/hooks/useAuth"
@@ -35,41 +36,47 @@ export function HomePage() {
           <ProfileNameForm />
         </section>
       )}
-      <section className="space-y-6">
-        <h2 className="text-2xl font-bold">Próximos encuentros</h2>
-        <QueryState
-          query={events}
-          empty="Todavía no hay encuentros publicados."
-        >
-          {(items) => <EventList events={items.slice(0, 3)} />}
-        </QueryState>
-        <Link to="/agenda" className={buttonVariants({ variant: "secondary" })}>
-          Ver toda la agenda
-        </Link>
-      </section>
-      {!account?.communityAccess && !account?.secondFactorNeeded && (
-        <section className="max-w-prose space-y-2">
-          <h2 className="text-xl font-semibold">Todo a su tiempo</h2>
-          <p>
-            El directorio de la comunidad se abre cuando la iglesia confirma tu
-            identidad. Mientras tanto puedes leer{" "}
-            <Link
-              to="/primeros-pasos"
-              className="font-semibold text-secondary-foreground underline underline-offset-4"
-            >
-              Primeros Pasos
-            </Link>{" "}
-            y venir a los encuentros abiertos. Si te dieron un código,{" "}
-            <Link
-              to="/invitacion"
-              className="font-semibold text-secondary-foreground underline underline-offset-4"
-            >
-              usa tu invitación
-            </Link>
-            .
-          </p>
+      <div className="grid items-start gap-12 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <section className="space-y-6">
+          <h2 className="text-2xl font-bold">Próximos encuentros</h2>
+          <QueryState
+            query={events}
+            empty="Todavía no hay encuentros publicados."
+          >
+            {(items) => <EventList events={items.slice(0, 3)} />}
+          </QueryState>
+          <Link
+            to="/agenda"
+            className={buttonVariants({ variant: "secondary" })}
+          >
+            Ver toda la agenda
+          </Link>
         </section>
-      )}
+        {!account?.communityAccess && !account?.secondFactorNeeded && (
+          <section className="max-w-prose space-y-2">
+            <h2 className="text-xl font-semibold">Todo a su tiempo</h2>
+            <p>
+              El directorio de la comunidad se abre cuando la iglesia confirma
+              tu identidad. Mientras tanto puedes leer{" "}
+              <Link
+                to="/primeros-pasos"
+                className="font-semibold text-secondary-foreground underline underline-offset-4"
+              >
+                Primeros Pasos
+              </Link>{" "}
+              y venir a los encuentros abiertos. Si te dieron un código,{" "}
+              <Link
+                to="/invitacion"
+                className="font-semibold text-secondary-foreground underline underline-offset-4"
+              >
+                usa tu invitación
+              </Link>
+              .
+            </p>
+          </section>
+        )}
+        {account?.verifiesPeople && <OfficeSummary />}
+      </div>
     </div>
   )
 }
