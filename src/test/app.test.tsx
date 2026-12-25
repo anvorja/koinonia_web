@@ -245,7 +245,7 @@ describe("roles", () => {
     expect(await screen.findByText("Pastor")).toBeVisible()
     expect(screen.getByText("4AB37C9D")).toBeVisible()
     await userEvent.click(
-      screen.getByRole("link", { name: "Personas y roles" })
+      screen.getByRole("link", { name: /^Personas y roles/ })
     )
     expect(await screen.findByRole("heading", { name: "Ana" })).toBeVisible()
     expect(screen.getByText(/hasta el 4 de enero de 2099/)).toBeVisible()
@@ -489,6 +489,59 @@ describe("invitations", () => {
       const put = fetchMock.mock.calls.find(([, o]) => o?.method === "PUT")
       expect(put?.[1]?.body).toBe('{"verified":false}')
     })
+  })
+})
+
+describe("office on a large screen", () => {
+  const locked = {
+    ...pastor,
+    grantableRoles: [],
+    verifiesPeople: false,
+    suspendsPeople: false,
+    secondFactorNeeded: true,
+  }
+
+  it("shows what waits for the second factor instead of hiding it", async () => {
+    setDeviceTheme("light", true)
+    open("/inicio", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, locked],
+      "GET /api/v1/events": [200, []],
+    })
+    expect(
+      await screen.findByRole("link", { name: /Fichas.*falta confirmar/ })
+    ).toBeVisible()
+    expect(screen.getByText(/Se abrirán/)).toBeVisible()
+    expect(screen.getByRole("link", { name: /Esteban.*Pastor/ })).toBeVisible()
+  })
+
+  it("counts what waits for an answer", async () => {
+    setDeviceTheme("light", true)
+    open("/administracion", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      "GET /api/v1/admin/import-jobs": [200, []],
+      "GET /api/v1/admin/data-requests": [
+        200,
+        [
+          {
+            id: "q1",
+            accountId: "a1",
+            displayName: "Ana",
+            code: "0000AAAA",
+            kind: "CORRECTION",
+            message: "Mi fecha está mal",
+            createdAt: "2026-12-25T12:00:00Z",
+          },
+        ],
+      ],
+    })
+    expect(await screen.findByText("Mi fecha está mal")).toBeVisible()
+    expect(
+      screen.getByRole("link", {
+        name: /Solicitudes sobre datos.*1 por atender/,
+      })
+    ).toBeVisible()
   })
 })
 

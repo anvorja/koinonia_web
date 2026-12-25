@@ -17,7 +17,9 @@ export function QueryState<T>({ query, empty, children }: Props<T>) {
     return query.data.length > 0 ? (
       children(query.data)
     ) : (
-      <p className="max-w-prose py-6 text-muted-foreground">{empty}</p>
+      <p className="rounded-2xl bg-card px-5 py-6 text-muted-foreground">
+        {empty}
+      </p>
     )
   }
   if (query.error) {

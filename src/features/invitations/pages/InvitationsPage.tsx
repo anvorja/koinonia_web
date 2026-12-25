@@ -10,7 +10,10 @@ export function InvitationsPage() {
   const { account } = useAuth()
   return (
     <div className="space-y-10">
-      <PageHeader title="Invitaciones" />
+      <PageHeader
+        title="Invitaciones"
+        description="Un código de un solo uso verifica la cuenta de alguien que la iglesia ya conoce."
+      />
       {account?.verifiesPeople ? (
         <Invitations />
       ) : account?.secondFactorNeeded ? (
@@ -28,8 +31,8 @@ export function InvitationsPage() {
 function Invitations() {
   const invitations = useInvitations()
   return (
-    <>
-      <section className="space-y-4">
+    <div className="grid items-start gap-10 xl:grid-cols-[24rem_minmax(0,1fr)]">
+      <section className="space-y-4 lg:rounded-2xl lg:bg-card lg:p-8">
         <h2 className="text-xl font-semibold">Invitar a una persona</h2>
         <InviteForm />
       </section>
@@ -45,6 +48,6 @@ function Invitations() {
           )}
         </QueryState>
       </section>
-    </>
+    </div>
   )
 }

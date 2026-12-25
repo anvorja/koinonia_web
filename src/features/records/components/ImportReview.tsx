@@ -50,42 +50,44 @@ export function ImportReview({ view }: { view: ImportView }) {
     updated > 0 && `actualizar ${updated}`,
   ].filter(Boolean)
   return (
-    <div className="space-y-10">
-      {job.ignoredColumns.length > 0 && (
-        <p className="max-w-prose rounded-2xl bg-secondary p-5">
-          No usamos estas columnas: {job.ignoredColumns.join(", ")}. Las claves,
-          los roles y los permisos solo se manejan dentro de Koinonía.
-        </p>
-      )}
-      {groups
-        .filter(({ status }) => count(status) > 0)
-        .map(({ status, title, text }) => (
-          <section key={status} className="space-y-3">
-            <h2 className="text-xl font-semibold">
-              {title} ({count(status)})
-            </h2>
-            <p className="text-muted-foreground">{text}</p>
-            <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
-              {rows
-                .filter((row) => row.status === status)
-                .map((row) => (
-                  <ImportRowItem
-                    key={row.number}
-                    row={row}
-                    approved={approved.includes(row.number)}
-                    onApprove={(yes) =>
-                      setApproved((all) =>
-                        yes
-                          ? [...all, row.number]
-                          : all.filter((number) => number !== row.number)
-                      )
-                    }
-                  />
-                ))}
-            </ul>
-          </section>
-        ))}
-      <section className="space-y-4">
+    <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="space-y-10">
+        {job.ignoredColumns.length > 0 && (
+          <p className="max-w-prose rounded-2xl bg-secondary p-5">
+            No usamos estas columnas: {job.ignoredColumns.join(", ")}. Las
+            claves, los roles y los permisos solo se manejan dentro de Koinonía.
+          </p>
+        )}
+        {groups
+          .filter(({ status }) => count(status) > 0)
+          .map(({ status, title, text }) => (
+            <section key={status} className="space-y-3">
+              <h2 className="text-xl font-semibold">
+                {title} ({count(status)})
+              </h2>
+              <p className="text-muted-foreground">{text}</p>
+              <ul className="divide-y rounded-2xl bg-card px-5">
+                {rows
+                  .filter((row) => row.status === status)
+                  .map((row) => (
+                    <ImportRowItem
+                      key={row.number}
+                      row={row}
+                      approved={approved.includes(row.number)}
+                      onApprove={(yes) =>
+                        setApproved((all) =>
+                          yes
+                            ? [...all, row.number]
+                            : all.filter((number) => number !== row.number)
+                        )
+                      }
+                    />
+                  ))}
+              </ul>
+            </section>
+          ))}
+      </div>
+      <section className="space-y-4 rounded-2xl bg-card p-6 xl:sticky xl:top-9">
         <h2 className="text-xl font-semibold">
           {plan.length > 0
             ? `Vas a ${plan.join(" y ")}`

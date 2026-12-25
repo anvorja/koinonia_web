@@ -31,60 +31,66 @@ function FileOf({ file: ref }: { file: FileRef }) {
   const { data: file, error, refetch } = usePersonFile(ref)
   if (account?.secondFactorNeeded) return <SecondFactorNotice />
   if (error) return <ErrorNotice error={error} onRetry={() => void refetch()} />
-  if (!file) return <p role="status">Cargando…</p>
+  if (!file) return <FileLoading />
   const name =
     ("recordId" in ref ? file.official?.legalName : file.displayName) ??
     "Sin nombre"
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <PageHeader
         title={name}
         description={`${file.code ? `Código ${file.code}.` : "Todavía no tiene cuenta."} Queda registro de quién consulta esta ficha.`}
       />
-      <Official file={file} fileRef={ref} />
-      {file.recordId && !file.self && (
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Acceso a Koinonía</h2>
-          {file.code ? (
-            <GiveAccess
-              recordIds={[file.recordId]}
-              label="Dar otra clave temporal"
-              message="Solo sirve si la persona todavía no ha elegido su propia clave. La anterior dejará de funcionar."
-            />
-          ) : (
-            <GiveAccess
-              recordIds={[file.recordId]}
-              label="Dar acceso"
-              message="Crearemos su cuenta ya verificada, con una clave temporal que solo verás una vez."
-            />
+      <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="space-y-10">
+          <Official file={file} fileRef={ref} />
+          {file.history.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="text-xl font-semibold">Historial</h2>
+              <ul className="divide-y rounded-2xl bg-card px-5">
+                {file.history.map((change) => (
+                  <li key={change.result.version}>
+                    <details className="py-3">
+                      <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                        <span className="font-medium break-words">
+                          {change.note}
+                        </span>
+                        <span className="text-muted-foreground">
+                          , {formatDate(dayOf(change.changedAt))}
+                        </span>
+                      </summary>
+                      <div className="py-3">
+                        <Facts rows={recordRows(change.result)} />
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-        </section>
-      )}
-      <Contact contact={file.contact} />
-      {file.history.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Historial</h2>
-          <ul className="max-w-2xl divide-y rounded-2xl bg-card px-5">
-            {file.history.map((change) => (
-              <li key={change.result.version}>
-                <details className="py-3">
-                  <summary className="min-h-12 cursor-pointer rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-                    <span className="font-medium break-words">
-                      {change.note}
-                    </span>
-                    <span className="text-muted-foreground">
-                      , {formatDate(dayOf(change.changedAt))}
-                    </span>
-                  </summary>
-                  <div className="py-3">
-                    <Facts rows={recordRows(change.result)} />
-                  </div>
-                </details>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        </div>
+        <div className="space-y-10">
+          {file.recordId && !file.self && (
+            <section className="space-y-4">
+              <h2 className="text-xl font-semibold">Acceso a Koinonía</h2>
+              {file.code ? (
+                <GiveAccess
+                  recordIds={[file.recordId]}
+                  label="Dar otra clave temporal"
+                  message="Solo sirve si la persona todavía no ha elegido su propia clave. La anterior dejará de funcionar."
+                />
+              ) : (
+                <GiveAccess
+                  recordIds={[file.recordId]}
+                  label="Dar acceso"
+                  message="Crearemos su cuenta ya verificada, con una clave temporal que solo verás una vez."
+                />
+              )}
+            </section>
+          )}
+          <Contact contact={file.contact} />
+        </div>
+      </div>
     </div>
   )
 }
@@ -93,7 +99,7 @@ function Official({ file, fileRef }: { file: PersonFile; fileRef: FileRef }) {
   const save = useOfficeChange(saveRecord)
   const rows = file.official ? recordRows(file.official) : []
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:rounded-2xl lg:bg-card lg:p-8">
       <h2 className="text-xl font-semibold">Datos oficiales</h2>
       {file.self ? (
         <>
@@ -152,7 +158,7 @@ function Contact({ contact }: { contact: PersonFile["contact"] }) {
               ? "Autoriza que la iglesia la contacte."
               : "No ha autorizado que la iglesia la contacte."}
           </p>
-          <dl className="grid max-w-2xl gap-x-8 gap-y-4 sm:grid-cols-2">
+          <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
             {facts.map(([name, value]) => (
               <div key={name}>
                 <dt className="text-muted-foreground">{name}</dt>
@@ -168,5 +174,15 @@ function Contact({ contact }: { contact: PersonFile["contact"] }) {
         <p>No ha compartido datos con la iglesia.</p>
       )}
     </section>
+  )
+}
+
+function FileLoading() {
+  return (
+    <div role="status" className="space-y-8">
+      <span className="sr-only">Cargando</span>
+      <div className="h-9 w-72 max-w-full rounded-md bg-muted motion-safe:animate-pulse" />
+      <div className="h-80 rounded-2xl bg-muted motion-safe:animate-pulse" />
+    </div>
   )
 }

@@ -26,7 +26,7 @@ export function OpenRequestItem({ request }: { request: OpenRequest }) {
       send.mutate({ id: request.id, accepted, answer })
   }
   return (
-    <li className="space-y-4 py-5">
+    <li className="space-y-4 py-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:space-y-0 lg:gap-x-10">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold break-words">{name}</h2>
         <p className="text-muted-foreground">
@@ -52,7 +52,7 @@ export function OpenRequestItem({ request }: { request: OpenRequest }) {
           </Button>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate className="max-w-md space-y-4">
+        <form onSubmit={submit} noValidate className="space-y-4 lg:w-96">
           <LabeledTextarea
             label={accepted ? "¿Qué se hizo?" : "¿Por qué no se acepta?"}
             autoFocus

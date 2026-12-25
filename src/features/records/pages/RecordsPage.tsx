@@ -6,32 +6,42 @@ import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { LabeledInput } from "@/components/ui/labeled"
-import { membershipLabels } from "@/features/people/labels"
 import { OfficeOnly } from "@/features/records/components/OfficeOnly"
+import {
+  RecordsList,
+  RecordsTable,
+} from "@/features/records/components/RecordsFound"
 import { useRecords } from "@/features/records/hooks/useRecords"
+import { useAuth } from "@/hooks/useAuth"
+import { useIsDesktop } from "@/hooks/useIsDesktop"
 
 export function RecordsPage() {
+  const { account } = useAuth()
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <PageHeader
         title="Fichas"
         description="Las personas que la iglesia tiene registradas, usen o no la aplicación."
+        actions={
+          account?.verifiesPeople && (
+            <>
+              <Link
+                to="/administracion/fichas/nueva"
+                className={cn(buttonVariants())}
+              >
+                Registrar una persona
+              </Link>
+              <Link
+                to="/administracion/importar"
+                className={cn(buttonVariants({ variant: "outline" }))}
+              >
+                Importar desde Excel
+              </Link>
+            </>
+          )
+        }
       />
       <OfficeOnly>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            to="/administracion/fichas/nueva"
-            className={cn(buttonVariants())}
-          >
-            Registrar una persona
-          </Link>
-          <Link
-            to="/administracion/importar"
-            className={cn(buttonVariants({ variant: "outline" }))}
-          >
-            Importar desde Excel
-          </Link>
-        </div>
         <Records />
       </OfficeOnly>
     </div>
@@ -46,6 +56,7 @@ function Records() {
   const [text, setText] = useState(name)
   const records = useRecords(name, page)
   const { data } = records
+  const desktop = useIsDesktop()
   const go = (next: string, to: number) =>
     setParams({
       ...(next && { nombre: next }),
@@ -88,31 +99,13 @@ function Records() {
             : "Todavía no hay fichas. Registra a una persona o importa un archivo."
         }
       >
-        {(items) => (
-          <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
-            {items.map((item) => (
-              <li key={item.id}>
-                <Link
-                  to={`/administracion/fichas/${item.id}`}
-                  className="group flex min-h-12 flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-lg py-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <span className="font-semibold break-words underline-offset-4 group-hover:underline">
-                    {item.legalName}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {[
-                      membershipLabels[item.membership],
-                      item.campus && `sede ${item.campus}`,
-                      item.hasAccount ? "con cuenta" : "sin cuenta",
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        {(items) =>
+          desktop ? (
+            <RecordsTable items={items} />
+          ) : (
+            <RecordsList items={items} />
+          )
+        }
       </QueryState>
       {data && data.total > data.pageSize && (
         <nav aria-label="Páginas" className="flex flex-wrap items-center gap-3">

@@ -1,0 +1,19 @@
+import { useQuery } from "@tanstack/react-query"
+import { fetchOpenRequests } from "@/features/people/api/people"
+import { useAuth } from "@/hooks/useAuth"
+import { queryKeys } from "@/lib/queries"
+
+/**
+ * How much waits in each section. It is read again when the window gets the
+ * focus and not on a timer, which would keep a forgotten session open.
+ */
+export function useOfficeWork(): Record<string, number> {
+  const { account } = useAuth()
+  const enabled = account?.verifiesPeople === true
+  const requests = useQuery({
+    queryKey: queryKeys.dataRequests,
+    queryFn: fetchOpenRequests,
+    enabled,
+  })
+  return { "/administracion/solicitudes": requests.data?.length ?? 0 }
+}

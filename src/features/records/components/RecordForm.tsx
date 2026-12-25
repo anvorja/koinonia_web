@@ -66,62 +66,68 @@ export function RecordForm({
   const date = { type: "date", max: today() }
   const text = { maxLength: 80, autoComplete: "off" }
   return (
-    <form onSubmit={submit} noValidate className="max-w-md space-y-5">
-      <LabeledInput
-        label="Nombre completo"
-        {...text}
-        maxLength={120}
-        {...field("legalName")}
-      />
-      <LabeledSelect
-        label="Relación con la iglesia"
-        {...field("membership")}
-        help="Cambiarla no verifica la cuenta ni muestra nada a la comunidad."
-      >
-        {Object.entries(membershipLabels).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </LabeledSelect>
-      <LabeledInput
-        label="Fecha de nacimiento"
-        {...date}
-        {...field("birthDate")}
-      />
-      <LabeledInput
-        label="Asiste desde"
-        {...date}
-        {...field("attendingSince")}
-      />
-      <LabeledInput label="Miembro desde" {...date} {...field("memberSince")} />
-      <LabeledSelect label="Bautismo" {...field("baptism")}>
-        {Object.entries(baptismLabels).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </LabeledSelect>
-      {data.baptism === "CONFIRMED" && (
+    <form onSubmit={submit} noValidate className="space-y-5">
+      <div className="grid items-start gap-x-8 gap-y-5 lg:grid-cols-2 xl:grid-cols-3">
         <LabeledInput
-          label="Fecha de bautismo"
-          help="Déjala vacía si no se conoce."
-          {...date}
-          {...field("baptizedOn")}
+          label="Nombre completo"
+          {...text}
+          maxLength={120}
+          {...field("legalName")}
         />
-      )}
-      <LabeledInput label="Sede" {...text} {...field("campus")} />
-      <LabeledInput
-        label="Correo"
-        {...text}
-        type="email"
-        inputMode="email"
-        maxLength={160}
-        help="Con este correo ingresará cuando le des acceso."
-        {...field("email")}
-      />
-      <LabeledInput label="Barrio" {...text} {...field("neighborhood")} />
-      <LabeledInput label="Ocupación" {...text} {...field("occupation")} />
+        <LabeledSelect
+          label="Relación con la iglesia"
+          {...field("membership")}
+          help="Cambiarla no verifica la cuenta ni muestra nada a la comunidad."
+        >
+          {Object.entries(membershipLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </LabeledSelect>
+        <LabeledInput
+          label="Fecha de nacimiento"
+          {...date}
+          {...field("birthDate")}
+        />
+        <LabeledInput
+          label="Asiste desde"
+          {...date}
+          {...field("attendingSince")}
+        />
+        <LabeledInput
+          label="Miembro desde"
+          {...date}
+          {...field("memberSince")}
+        />
+        <LabeledSelect label="Bautismo" {...field("baptism")}>
+          {Object.entries(baptismLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </LabeledSelect>
+        {data.baptism === "CONFIRMED" && (
+          <LabeledInput
+            label="Fecha de bautismo"
+            help="Déjala vacía si no se conoce."
+            {...date}
+            {...field("baptizedOn")}
+          />
+        )}
+        <LabeledInput label="Sede" {...text} {...field("campus")} />
+        <LabeledInput
+          label="Correo"
+          {...text}
+          type="email"
+          inputMode="email"
+          maxLength={160}
+          help="Con este correo ingresará cuando le des acceso."
+          {...field("email")}
+        />
+        <LabeledInput label="Barrio" {...text} {...field("neighborhood")} />
+        <LabeledInput label="Ocupación" {...text} {...field("occupation")} />
+      </div>
       <LabeledInput
         label="Motivo o soporte"
         {...text}

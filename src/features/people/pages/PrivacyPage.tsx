@@ -32,22 +32,24 @@ export function PrivacyPage() {
           su política de datos.
         </p>
       )}
-      {audiences.map(({ audience, title }) => (
-        <section key={audience} className="space-y-4">
-          <h2 className="text-xl font-semibold">{title}</h2>
-          <ul className="max-w-2xl divide-y rounded-2xl bg-card px-5">
-            {privacy.choices
-              .filter((choice) => choice.audience === audience)
-              .map((choice) => (
-                <ConsentChoice
-                  key={choice.purpose}
-                  privacy={privacy}
-                  choice={choice}
-                />
-              ))}
-          </ul>
-        </section>
-      ))}
+      <div className="grid items-start gap-12 xl:grid-cols-2 xl:gap-x-16">
+        {audiences.map(({ audience, title }) => (
+          <section key={audience} className="space-y-4">
+            <h2 className="text-xl font-semibold">{title}</h2>
+            <ul className="max-w-2xl divide-y rounded-2xl bg-card px-5">
+              {privacy.choices
+                .filter((choice) => choice.audience === audience)
+                .map((choice) => (
+                  <ConsentChoice
+                    key={choice.purpose}
+                    privacy={privacy}
+                    choice={choice}
+                  />
+                ))}
+            </ul>
+          </section>
+        ))}
+      </div>
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Así te ve la comunidad</h2>
         {own.data && <CommunityPreview data={own.data} />}

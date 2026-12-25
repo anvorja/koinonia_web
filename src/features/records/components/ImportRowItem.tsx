@@ -40,44 +40,48 @@ export function ImportRowItem({
   const doubtful =
     row.status === "CHANGED" || row.status === "POSSIBLE_DUPLICATE"
   return (
-    <li className="space-y-2 py-4">
-      <p className="font-semibold break-words">
-        {row.name || "Sin nombre"}
-        <span className="font-normal text-muted-foreground">
-          {" "}
-          (fila {row.number}
-          {row.sourceCode && `, ${row.sourceCode}`})
-        </span>
-      </p>
-      {row.birthDate && row.status !== "UNCHANGED" && (
-        <p className="text-muted-foreground">
-          Nació el {formatDate(row.birthDate)}
+    <li className="space-y-2 gap-x-8 py-4 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:space-y-0">
+      <div>
+        <p className="font-semibold break-words">
+          {row.name || "Sin nombre"}
+          <span className="font-normal text-muted-foreground">
+            {" "}
+            (fila {row.number}
+            {row.sourceCode && `, ${row.sourceCode}`})
+          </span>
         </p>
-      )}
-      {row.problems.map((problem) => (
-        <p key={problem} className="text-destructive">
-          {problem}
-        </p>
-      ))}
-      {row.differences.map(({ field, before, after }) => (
-        <p key={field} className="break-words">
-          {fields[field]}: de {shown(before)} a{" "}
-          <strong className="font-semibold">{shown(after)}</strong>
-        </p>
-      ))}
-      {row.matches.map((match) => (
-        <p key={match.recordId ?? match.row} className="break-words">
-          Se parece a {match.name}
-          {match.row ? `, en la fila ${match.row}.` : ", que ya tiene ficha."}
-        </p>
-      ))}
-      {doubtful && (
-        <Approval checked={approved} onChange={onApprove}>
-          {row.status === "CHANGED"
-            ? "Actualizar la ficha con estos datos"
-            : "Es otra persona, registrarla"}
-        </Approval>
-      )}
+        {row.birthDate && row.status !== "UNCHANGED" && (
+          <p className="text-muted-foreground">
+            Nació el {formatDate(row.birthDate)}
+          </p>
+        )}
+      </div>
+      <div className="space-y-2">
+        {row.problems.map((problem) => (
+          <p key={problem} className="text-destructive">
+            {problem}
+          </p>
+        ))}
+        {row.differences.map(({ field, before, after }) => (
+          <p key={field} className="break-words">
+            {fields[field]}: de {shown(before)} a{" "}
+            <strong className="font-semibold">{shown(after)}</strong>
+          </p>
+        ))}
+        {row.matches.map((match) => (
+          <p key={match.recordId ?? match.row} className="break-words">
+            Se parece a {match.name}
+            {match.row ? `, en la fila ${match.row}.` : ", que ya tiene ficha."}
+          </p>
+        ))}
+        {doubtful && (
+          <Approval checked={approved} onChange={onApprove}>
+            {row.status === "CHANGED"
+              ? "Actualizar la ficha con estos datos"
+              : "Es otra persona, registrarla"}
+          </Approval>
+        )}
+      </div>
     </li>
   )
 }

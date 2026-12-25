@@ -38,35 +38,37 @@ export function ScopesPage() {
 function Scopes({ kinds }: { kinds: ScopeKind[] }) {
   const scopes = useScopes()
   return (
-    <>
-      <section className="space-y-4">
+    <div className="grid items-start gap-10 xl:grid-cols-[24rem_minmax(0,1fr)]">
+      <section className="space-y-4 lg:rounded-2xl lg:bg-card lg:p-8">
         <h2 className="text-xl font-semibold">Crear</h2>
         <CreateScopeForm kinds={kinds} />
       </section>
-      <QueryState
-        query={scopes}
-        empty="Todavía no hay grupos, ministerios ni sectores."
-      >
-        {(items) =>
-          kinds.map((kind) => {
-            const ofKind = items.filter((scope) => scope.kind === kind)
-            return (
-              ofKind.length > 0 && (
-                <section key={kind} className="space-y-4">
-                  <h2 className="text-xl font-semibold">
-                    {scopeKinds[kind].many}
-                  </h2>
-                  <ul className="divide-y rounded-2xl bg-card px-5">
-                    {ofKind.map((scope) => (
-                      <ScopeItem key={scope.id} scope={scope} />
-                    ))}
-                  </ul>
-                </section>
+      <div className="space-y-10">
+        <QueryState
+          query={scopes}
+          empty="Todavía no hay grupos, ministerios ni sectores."
+        >
+          {(items) =>
+            kinds.map((kind) => {
+              const ofKind = items.filter((scope) => scope.kind === kind)
+              return (
+                ofKind.length > 0 && (
+                  <section key={kind} className="space-y-4">
+                    <h2 className="text-xl font-semibold">
+                      {scopeKinds[kind].many}
+                    </h2>
+                    <ul className="divide-y rounded-2xl bg-card px-5">
+                      {ofKind.map((scope) => (
+                        <ScopeItem key={scope.id} scope={scope} />
+                      ))}
+                    </ul>
+                  </section>
+                )
               )
-            )
-          })
-        }
-      </QueryState>
-    </>
+            })
+          }
+        </QueryState>
+      </div>
+    </div>
   )
 }

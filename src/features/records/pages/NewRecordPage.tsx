@@ -28,15 +28,17 @@ export function NewRecordPage() {
         description="Escribe solo lo que la persona o un documento confirmó. Lo demás puede quedar vacío."
       />
       <OfficeOnly>
-        <RecordForm
-          record={null}
-          pending={create.isPending}
-          error={create.error}
-          onEdit={create.reset}
-          onSubmit={(draft) => send(draft, false)}
-          onAnyway={repeated ? (draft) => send(draft, true) : undefined}
-          onCancel={() => void navigate("/administracion/fichas")}
-        />
+        <div className="lg:rounded-2xl lg:bg-card lg:p-8">
+          <RecordForm
+            record={null}
+            pending={create.isPending}
+            error={create.error}
+            onEdit={create.reset}
+            onSubmit={(draft) => send(draft, false)}
+            onAnyway={repeated ? (draft) => send(draft, true) : undefined}
+            onCancel={() => void navigate("/administracion/fichas")}
+          />
+        </div>
       </OfficeOnly>
     </div>
   )
