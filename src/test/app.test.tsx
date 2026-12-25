@@ -1072,6 +1072,7 @@ describe("records", () => {
             name: "Rosa Prueba",
             email: "rosa@ejemplo.test",
             temporaryPassword: "ABCD-EFGH-JKLM-NPQR",
+            expiresAt: "2027-01-01T17:00:00Z",
             problem: null,
           },
           {
@@ -1079,6 +1080,7 @@ describe("records", () => {
             name: "Luis Prueba",
             email: null,
             temporaryPassword: null,
+            expiresAt: null,
             problem: "Falta su correo.",
           },
         ],
@@ -1091,6 +1093,7 @@ describe("records", () => {
       screen.getByRole("button", { name: "Crear clave temporal" })
     )
     expect(await screen.findByText("ABCD-EFGH-JKLM-NPQR")).toBeVisible()
+    expect(screen.getByText(/Sirve hasta el .*1 de enero/)).toBeVisible()
     expect(screen.getByText(/Falta su correo/)).toBeVisible()
     await userEvent.click(screen.getByRole("button", { name: "Ya las anoté" }))
     expect(screen.queryByText("ABCD-EFGH-JKLM-NPQR")).not.toBeInTheDocument()

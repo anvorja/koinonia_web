@@ -3,6 +3,7 @@ import { Copy } from "lucide-react"
 import { useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import type { GivenAccess } from "@/features/records/api/records"
+import { dayOf, formatDate } from "@/lib/dates"
 
 /** The only time that these passwords are seen. */
 export function GivenAccessList({
@@ -33,7 +34,8 @@ export function GivenAccessList({
         <>
           <p>
             Entrega cada una solo a esa persona, en privado. Al ingresar tendrá
-            que elegir otra. Por seguridad no las volveremos a mostrar.
+            que elegir otra. Por seguridad no las volveremos a mostrar. Si se
+            vence sin usarla, puedes darle otra desde su ficha.
           </p>
           <ul className="divide-y divide-foreground/15">
             {ready.map((each) => (
@@ -77,6 +79,9 @@ function AccessItem({ access }: { access: GivenAccess }) {
         <p className="font-semibold break-words">{access.name}</p>
         <p className="break-all">{access.email}</p>
         <p className="font-mono text-lg">{access.temporaryPassword}</p>
+        {access.expiresAt && (
+          <p>Sirve hasta el {formatDate(dayOf(access.expiresAt))}.</p>
+        )}
       </div>
       <Button
         variant="outline"
