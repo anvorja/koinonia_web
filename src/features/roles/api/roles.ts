@@ -5,6 +5,9 @@ import type { Role } from "@/lib/roles"
 export type RoleAssignment = {
   id: string
   role: Role
+  /** Group, ministry or sector that it leads; null for the whole church. */
+  scopeId: string | null
+  scopeName: string | null
   /** Last day it works, as YYYY-MM-DD; null when it has no end date. */
   lastDay: string | null
 }
@@ -26,12 +29,17 @@ const accounts = "/api/v1/admin/accounts"
 export const fetchPeople = (text: string) =>
   request<Person[]>(`${accounts}?query=${encodeURIComponent(text)}`)
 
-export type Grant = { personId: string; role: Role; lastDay: string | null }
+export type Grant = {
+  personId: string
+  role: Role
+  scopeId: string | null
+  lastDay: string | null
+}
 
-export const grantRole = ({ personId, role, lastDay }: Grant) =>
+export const grantRole = ({ personId, ...body }: Grant) =>
   request<RoleAssignment>(`${accounts}/${personId}/roles`, {
     method: "POST",
-    body: { role, lastDay },
+    body,
   })
 
 export type Removal = { personId: string; assignmentId: string }

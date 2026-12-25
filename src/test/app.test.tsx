@@ -20,6 +20,7 @@ const visitor = {
   communityAccess: false,
   code: "4AB37C9D",
   roles: [],
+  responsibilities: [],
   grantableRoles: [],
   verifiesPeople: false,
   suspendsPeople: false,
@@ -43,7 +44,15 @@ const ana = {
   superAdmin: false,
   suspended: false,
   suspension: null,
-  roles: [{ id: "r1", role: "SECRETARY", lastDay: "2099-01-04" }],
+  roles: [
+    {
+      id: "r1",
+      role: "SECRETARY",
+      scopeId: null,
+      scopeName: null,
+      lastDay: "2099-01-04",
+    },
+  ],
 }
 const people = "/api/v1/admin/accounts"
 const service = {
@@ -252,16 +261,18 @@ describe("roles", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Dar un rol a Ana" })
     )
-    // Secretary is already hers and a group leader is named from the group.
+    // Secretary is already hers; a group leader is for one group, so it stays.
     expect(
       screen.getAllByRole("option").map((option) => option.textContent)
-    ).toEqual(["Pastor"])
+    ).toEqual(["Pastor", "Líder de grupo"])
     await userEvent.click(screen.getByRole("button", { name: "Dar este rol" }))
     await waitFor(() =>
       expect(screen.queryByLabelText("Rol")).not.toBeInTheDocument()
     )
     const post = fetchMock.mock.calls.find(([, o]) => o?.method === "POST")
-    expect(post?.[1]?.body).toBe('{"role":"PASTOR","lastDay":null}')
+    expect(post?.[1]?.body).toBe(
+      '{"role":"PASTOR","scopeId":null,"lastDay":null}'
+    )
   })
 
   it("asks before removing a role and explains a rejection", async () => {
@@ -551,5 +562,102 @@ describe("account protection", () => {
     expect(
       screen.queryByRole("button", { name: /Dar un rol|verificación/ })
     ).not.toBeInTheDocument()
+  })
+})
+
+describe("groups", () => {
+  const scopes = "/api/v1/admin/scopes"
+  const north = { id: "s1", kind: "GROUP", name: "Grupo Norte", leaders: [] }
+
+  it("gives a leader role for one group", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [200, [ana]],
+      [`GET ${scopes}`]: [
+        200,
+        [north, { ...north, id: "s2", name: "Coro", kind: "MINISTRY" }],
+      ],
+      [`POST ${people}/a1/roles`]: [201, {}],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Dar un rol a Ana" })
+    )
+    await userEvent.selectOptions(
+      screen.getByLabelText("Rol"),
+      "Líder de grupo"
+    )
+    expect(await screen.findByLabelText("Grupo")).toHaveDisplayValue(
+      "Grupo Norte"
+    )
+    expect(
+      screen.queryByRole("option", { name: "Coro" })
+    ).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Dar este rol" }))
+    const post = await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([, o]) => o?.method === "POST")
+      expect(call).toBeDefined()
+      return call
+    })
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({
+      role: "GROUP_LEADER",
+      scopeId: "s1",
+      lastDay: null,
+    })
+  })
+
+  it("explains what closing a group does before doing it", async () => {
+    const fetchMock = open("/administracion/grupos", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${scopes}`]: [
+        200,
+        [
+          {
+            ...north,
+            leaders: [
+              { displayName: "Paola", code: "1" },
+              { displayName: "Andrés", code: "2" },
+            ],
+          },
+        ],
+      ],
+      [`DELETE ${scopes}/s1`]: [204, null],
+    })
+    expect(await screen.findByText("A cargo de Paola y Andrés")).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Cerrar Grupo Norte" })
+    )
+    expect(screen.getByText(/Le quita este rol a Paola y Andrés/)).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Cerrar" }))
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([, o]) => o?.method === "DELETE")).toBe(
+        true
+      )
+    )
+  })
+
+  it("takes a leader from the profile to their own group", async () => {
+    open("/perfil", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [
+        200,
+        {
+          ...visitor,
+          roles: ["GROUP_LEADER"],
+          responsibilities: [
+            { role: "GROUP_LEADER", scopeId: "s1", scopeName: "Grupo Norte" },
+          ],
+        },
+      ],
+      "GET /api/v1/scopes/s1": [
+        200,
+        { ...north, leaders: [{ displayName: "Paola", code: "00000005" }] },
+      ],
+    })
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Grupo Norte" })
+    )
+    expect(await screen.findByText("Código 00000005")).toBeVisible()
   })
 })

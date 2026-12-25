@@ -8,6 +8,7 @@ import { AccountSummary } from "@/features/profile/components/AccountSummary"
 import { AppearanceSetting } from "@/features/profile/components/AppearanceSetting"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { useAuth } from "@/hooks/useAuth"
+import { managedKinds } from "@/lib/scopes"
 
 export function ProfilePage() {
   const { status, account, signIn, signOut } = useAuth()
@@ -56,6 +57,14 @@ export function ProfilePage() {
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >
                   Personas y roles
+                </Link>
+              )}
+              {managedKinds(account.grantableRoles).length > 0 && (
+                <Link
+                  to="/administracion/grupos"
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Grupos, ministerios y sectores
                 </Link>
               )}
             </div>

@@ -10,6 +10,8 @@ import { InvitationPage } from "@/features/invitations/pages/InvitationPage"
 import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
 import { ProfilePage } from "@/features/profile/pages/ProfilePage"
 import { RolesPage } from "@/features/roles/pages/RolesPage"
+import { ResponsibilityPage } from "@/features/scopes/pages/ResponsibilityPage"
+import { ScopesPage } from "@/features/scopes/pages/ScopesPage"
 import { WelcomePage } from "@/features/welcome/pages/WelcomePage"
 
 export const routes: RouteObject[] = [
@@ -26,7 +28,9 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           { path: "/inicio", element: <HomePage /> },
+          { path: "/responsabilidades/:id", element: <ResponsibilityPage /> },
           { path: "/administracion/roles", element: <RolesPage /> },
+          { path: "/administracion/grupos", element: <ScopesPage /> },
           {
             path: "/administracion/invitaciones",
             element: <InvitationsPage />,
