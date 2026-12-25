@@ -32,7 +32,7 @@ function csrfToken() {
 
 export async function request<T>(
   path: string,
-  options: { method?: "GET" | "PATCH" | "POST"; body?: unknown } = {}
+  options: { method?: "GET" | "PATCH" | "POST" | "DELETE"; body?: unknown } = {}
 ): Promise<T> {
   const { method = "GET", body } = options
   const headers: Record<string, string> = { Accept: "application/json" }
@@ -53,6 +53,7 @@ export async function request<T>(
     throw new ApiError(0, "OFFLINE", OFFLINE_MESSAGE)
   }
 
+  if (response.status === 204) return null as T
   const content = await response.json().catch(() => null)
   if (!response.ok || content === null) {
     throw new ApiError(

@@ -1,4 +1,5 @@
 import { request } from "@/lib/api"
+import type { Role } from "@/lib/roles"
 
 export type Session = {
   authenticated: boolean
@@ -8,8 +9,13 @@ export type Session = {
 
 export type Account = {
   displayName: string | null
+  /** Tells apart people with the same name. */
+  code: string
   verification: "NOT_STARTED" | "PENDING" | "VERIFIED" | "REJECTED" | "REVOKED"
   communityAccess: boolean
+  roles: Role[]
+  /** Roles this person may give or remove; empty for most people. */
+  grantableRoles: Role[]
 }
 
 export const fetchSession = () => request<Session>("/bff/session")

@@ -1,0 +1,35 @@
+/** Same names as the backend, in the order they are shown. */
+export const roleLabels = {
+  SUPER_ADMIN: "Superadministrador",
+  PASTOR: "Pastor",
+  SECRETARY: "Secretaría",
+  CARE_TEAM: "Equipo de protección",
+  WELCOME_TEAM: "Equipo de bienvenida",
+  MINISTRY_LEADER: "Líder de ministerio",
+  TERRITORIAL_COORDINATOR: "Coordinador territorial",
+  GROUP_LEADER: "Líder de grupo",
+  TECHNICAL_ADMIN: "Administrador técnico",
+} as const
+
+export type Role = keyof typeof roleLabels
+
+const roles = Object.keys(roleLabels) as Role[]
+
+/** These belong to one group, ministry or sector and are given from there. */
+const scopedRoles: Role[] = [
+  "MINISTRY_LEADER",
+  "TERRITORIAL_COORDINATOR",
+  "GROUP_LEADER",
+]
+
+type Candidate = { verification: string; roles: { role: Role }[] }
+
+/** Roles worth offering for a person. The backend checks every one again. */
+export const rolesToOffer = (grantable: Role[], person: Candidate) =>
+  roles.filter(
+    (role) =>
+      grantable.includes(role) &&
+      !scopedRoles.includes(role) &&
+      !person.roles.some((held) => held.role === role) &&
+      (person.verification === "VERIFIED" || role === "TECHNICAL_ADMIN")
+  )
