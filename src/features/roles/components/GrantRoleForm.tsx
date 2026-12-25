@@ -1,15 +1,13 @@
 import { useId, useState } from "react"
 import type { FormEvent } from "react"
 import { Button } from "@/components/ui/button"
+import { fieldClass } from "@/components/ui/field"
 import { grantRole } from "@/features/roles/api/roles"
 import type { Person } from "@/features/roles/api/roles"
 import { useRoleChange } from "@/features/roles/hooks/useRoleChange"
 import { today } from "@/lib/dates"
 import { roleLabels } from "@/lib/roles"
 import type { Role } from "@/lib/roles"
-
-const field =
-  "h-12 w-full rounded-xl border border-input bg-card px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 
 export function GrantRoleForm({
   person,
@@ -45,7 +43,7 @@ export function GrantRoleForm({
           autoFocus
           value={role}
           onChange={(event) => setRole(event.target.value as Role)}
-          className={field}
+          className={fieldClass}
         >
           {options.map((option) => (
             <option key={option} value={option}>
@@ -65,7 +63,7 @@ export function GrantRoleForm({
           value={lastDay}
           aria-describedby={`${id}-help`}
           onChange={(event) => setLastDay(event.target.value)}
-          className={field}
+          className={fieldClass}
         />
         <p id={`${id}-help`} className="text-muted-foreground">
           Déjalo vacío si no tiene fecha de cierre.

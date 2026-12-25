@@ -32,7 +32,10 @@ function csrfToken() {
 
 export async function request<T>(
   path: string,
-  options: { method?: "GET" | "PATCH" | "POST" | "DELETE"; body?: unknown } = {}
+  options: {
+    method?: "GET" | "PATCH" | "POST" | "PUT" | "DELETE"
+    body?: unknown
+  } = {}
 ): Promise<T> {
   const { method = "GET", body } = options
   const headers: Record<string, string> = { Accept: "application/json" }

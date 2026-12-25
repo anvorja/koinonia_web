@@ -24,6 +24,9 @@ const plainDate = new Intl.DateTimeFormat("es-CO", {
 /** Today in the church's time, as YYYY-MM-DD. */
 export const today = () => dayKey.format(new Date())
 
+/** The day of an instant in the church's time, as YYYY-MM-DD. */
+export const dayOf = (iso: string) => dayKey.format(new Date(iso))
+
 /** A calendar day without hour (YYYY-MM-DD), so no time zone can move it. */
 export const formatDate = (day: string) =>
   plainDate.format(new Date(`${day}T00:00:00Z`))

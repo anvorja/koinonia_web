@@ -1,6 +1,7 @@
 import { useId, useState } from "react"
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
+import { fieldClass } from "@/components/ui/field"
 import { PersonRoles } from "@/features/roles/components/PersonRoles"
 import { usePeople } from "@/features/roles/hooks/usePeople"
 import { useAuth } from "@/hooks/useAuth"
@@ -12,7 +13,7 @@ export function RolesPage() {
   return (
     <div className="space-y-10">
       <PageHeader
-        title="Roles"
+        title="Personas y roles"
         description={
           grantable.length > 0
             ? "Elige quién sirve en cada responsabilidad. Los cambios aplican de inmediato."
@@ -50,11 +51,11 @@ function PeopleWithRoles({ grantable }: { grantable: Role[] }) {
           enterKeyHint="search"
           aria-describedby={`${id}-help`}
           onChange={(event) => setText(event.target.value)}
-          className="h-12 w-full rounded-xl border border-input bg-card px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className={fieldClass}
         />
         <p id={`${id}-help`} className="text-muted-foreground">
           Escribe su nombre o el código que aparece en su perfil. Dos personas
-          pueden llamarse igual: confirma el código antes de dar un rol.
+          pueden llamarse igual: confirma el código antes de hacer un cambio.
         </p>
       </div>
       <section className="space-y-4" aria-busy={query.isPlaceholderData}>

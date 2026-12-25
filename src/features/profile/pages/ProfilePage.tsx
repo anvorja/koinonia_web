@@ -21,17 +21,44 @@ export function ProfilePage() {
         </section>
       )}
       {account && <AccountSummary account={account} />}
-      {account && account.grantableRoles.length > 0 && (
+      {account && !account.communityAccess && (
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Administración</h2>
+          <h2 className="text-xl font-semibold">Invitación</h2>
+          <p className="max-w-prose">
+            Si la iglesia te dio un código, úsalo para verificar tu cuenta.
+          </p>
           <Link
-            to="/administracion/roles"
+            to="/invitacion"
             className={cn(buttonVariants({ variant: "outline" }))}
           >
-            Asignar roles
+            Usar una invitación
           </Link>
         </section>
       )}
+      {account &&
+        (account.verifiesPeople || account.grantableRoles.length > 0) && (
+          <section className="space-y-4">
+            <h2 className="text-xl font-semibold">Administración</h2>
+            <div className="flex flex-wrap gap-3">
+              {account.verifiesPeople && (
+                <Link
+                  to="/administracion/invitaciones"
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Invitaciones
+                </Link>
+              )}
+              {account.grantableRoles.length > 0 && (
+                <Link
+                  to="/administracion/roles"
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Personas y roles
+                </Link>
+              )}
+            </div>
+          </section>
+        )}
       <AppearanceSetting />
       {status === "anonymous" && (
         <section className="space-y-4">

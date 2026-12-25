@@ -1,15 +1,18 @@
-import { Link } from "react-router"
+import { Link, Navigate } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
 import { buttonVariants } from "@/components/ui/button"
 import { EventList } from "@/features/agenda/components/EventList"
 import { useEvents } from "@/features/agenda/hooks/useEvents"
+import { pendingCode } from "@/features/invitations/pendingCode"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { useAuth } from "@/hooks/useAuth"
 
 export function HomePage() {
   const { account } = useAuth()
   const events = useEvents()
+  // Signing in always ends here, also for those who came with an invitation.
+  if (pendingCode()) return <Navigate to="/invitacion" replace />
   return (
     <div className="space-y-12">
       <PageHeader
@@ -52,7 +55,14 @@ export function HomePage() {
             >
               Primeros Pasos
             </Link>{" "}
-            y venir a los encuentros abiertos.
+            y venir a los encuentros abiertos. Si te dieron un código,{" "}
+            <Link
+              to="/invitacion"
+              className="font-semibold text-secondary-foreground underline underline-offset-4"
+            >
+              usa tu invitación
+            </Link>
+            .
           </p>
         </section>
       )}

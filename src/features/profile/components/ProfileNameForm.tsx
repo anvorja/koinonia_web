@@ -1,6 +1,7 @@
 import { useId, useState } from "react"
 import type { FormEvent } from "react"
 import { Button } from "@/components/ui/button"
+import { fieldClass } from "@/components/ui/field"
 import { useUpdateName } from "@/features/profile/hooks/useUpdateName"
 import { useAuth } from "@/hooks/useAuth"
 import { ApiError } from "@/lib/api"
@@ -38,7 +39,7 @@ export function ProfileNameForm() {
           setName(event.target.value)
           update.reset()
         }}
-        className="h-12 w-full rounded-xl border border-input bg-card px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+        className={fieldClass}
       />
       <p
         id={`${id}-help`}

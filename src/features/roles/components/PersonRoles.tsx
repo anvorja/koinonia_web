@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button"
 import type { Person } from "@/features/roles/api/roles"
 import { AssignedRole } from "@/features/roles/components/AssignedRole"
 import { GrantRoleForm } from "@/features/roles/components/GrantRoleForm"
+import { PersonVerification } from "@/features/roles/components/PersonVerification"
+import { useAuth } from "@/hooks/useAuth"
 import { roleLabels, rolesToOffer } from "@/lib/roles"
 import type { Role } from "@/lib/roles"
 
@@ -14,8 +16,14 @@ export function PersonRoles({
   grantable: Role[]
 }) {
   const [adding, setAdding] = useState(false)
+  const { account } = useAuth()
   const locked = person.self || person.superAdmin
   const options = locked ? [] : rolesToOffer(grantable, person)
+  // Without verification the roles stop working, so it needs power over them.
+  const canVerify =
+    !locked &&
+    account?.verifiesPeople === true &&
+    person.roles.every(({ role }) => grantable.includes(role))
   const name = person.displayName ?? "Sin nombre"
 
   return (
@@ -67,6 +75,7 @@ export function PersonRoles({
           </Button>
         )
       )}
+      {canVerify && !adding && <PersonVerification person={person} />}
     </li>
   )
 }

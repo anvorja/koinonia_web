@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { act, render, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { RouterProvider, createMemoryRouter } from "react-router"
 import { describe, expect, it, vi } from "vitest"
@@ -21,6 +21,7 @@ const visitor = {
   code: "4AB37C9D",
   roles: [],
   grantableRoles: [],
+  verifiesPeople: false,
 }
 const pastor = {
   ...visitor,
@@ -28,6 +29,7 @@ const pastor = {
   verification: "VERIFIED",
   roles: ["PASTOR"],
   grantableRoles: ["PASTOR", "SECRETARY", "GROUP_LEADER"],
+  verifiesPeople: true,
 }
 const ana = {
   id: "a1",
@@ -228,7 +230,9 @@ describe("roles", () => {
     })
     expect(await screen.findByText("Pastor")).toBeVisible()
     expect(screen.getByText("4AB37C9D")).toBeVisible()
-    await userEvent.click(screen.getByRole("link", { name: "Asignar roles" }))
+    await userEvent.click(
+      screen.getByRole("link", { name: "Personas y roles" })
+    )
     expect(await screen.findByRole("heading", { name: "Ana" })).toBeVisible()
     expect(screen.getByText(/hasta el 4 de enero de 2099/)).toBeVisible()
   })
@@ -314,5 +318,160 @@ describe("roles", () => {
       url.startsWith(people)
     )
     expect(searches).toHaveLength(2)
+  })
+})
+
+describe("invitations", () => {
+  const admin = "/api/v1/admin/invitations"
+  const code = "ABCD-1234-EFGH-5678"
+  const rosa = {
+    id: "i1",
+    invitee: "Rosa Lara",
+    status: "PENDING",
+    expiresAt: "2099-01-04T14:00:00Z",
+    createdBy: { displayName: "Esteban", code: "0000BBBB" },
+    usedBy: null,
+  }
+  const signedIn = {
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, visitor] as Reply,
+  }
+
+  it("keeps the code of the link while the person signs in", async () => {
+    vi.stubGlobal("location", { ...window.location, assign: vi.fn() })
+    open(`/invitacion#${code}`, { "GET /bff/session": session(false) })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Continuar" })
+    )
+    expect(window.location.assign).toHaveBeenCalledWith(
+      "/oauth2/authorization/koinonia"
+    )
+    cleanup()
+    open("/inicio", signedIn)
+    expect(await screen.findByLabelText("Código de invitación")).toHaveValue(
+      code
+    )
+    expect(sessionStorage).toHaveLength(0)
+  })
+
+  it("never uses an invitation without asking, and then opens the community", async () => {
+    const fetchMock = open(`/invitacion#${code}`, {
+      ...signedIn,
+      "POST /api/v1/me/invitation": [
+        200,
+        { ...visitor, verification: "VERIFIED", communityAccess: true },
+      ],
+    })
+    const button = await screen.findByRole("button", {
+      name: "Usar invitación",
+    })
+    const uses = () =>
+      fetchMock.mock.calls.filter(([, o]) => o?.method === "POST")
+    expect(uses()).toHaveLength(0)
+    await userEvent.click(button)
+    expect(
+      await screen.findByRole("heading", {
+        name: "Ya eres parte de la comunidad",
+      })
+    ).toBeVisible()
+    expect(uses()[0][1]?.body).toBe(`{"code":"${code}"}`)
+  })
+
+  it("explains why a code does not work", async () => {
+    open("/invitacion", {
+      ...signedIn,
+      "POST /api/v1/me/invitation": [
+        422,
+        {
+          code: "INVITATION_NOT_VALID",
+          message: "Esta invitación no es válida.",
+        },
+      ],
+    })
+    await userEvent.type(
+      await screen.findByLabelText("Código de invitación"),
+      "nada"
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Usar invitación" })
+    )
+    expect(await screen.findByRole("alert")).toHaveTextContent(/no es válida/)
+  })
+
+  it("shows the link once and lists what happened with each one", async () => {
+    open("/administracion/invitaciones", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${admin}`]: [
+        200,
+        [
+          rosa,
+          {
+            ...rosa,
+            id: "i2",
+            invitee: "Luis",
+            status: "USED",
+            usedBy: { displayName: "Lucho", code: "0000CCCC" },
+          },
+        ],
+      ],
+      [`POST ${admin}`]: [201, { ...rosa, code }],
+    })
+    expect(
+      await screen.findByText("La usó Lucho, código 0000CCCC.")
+    ).toBeVisible()
+    expect(
+      screen.getAllByRole("button", { name: /Cancelar la invitación/ })
+    ).toHaveLength(1)
+    await userEvent.type(screen.getByLabelText("¿Para quién es?"), "Rosa Lara")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Crear invitación" })
+    )
+    expect(
+      await screen.findByText(new RegExp(`/invitacion#${code}$`))
+    ).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Ya la envié" }))
+    expect(screen.queryByText(code)).not.toBeInTheDocument()
+  })
+
+  it("is closed to people who do not verify others", async () => {
+    const fetchMock = open("/administracion/invitaciones", signedIn)
+    expect(await screen.findByText(/Tu cuenta no puede invitar/)).toBeVisible()
+    expect(fetchMock.mock.calls.some(([url]) => url === admin)).toBe(false)
+  })
+
+  it("withdraws a verification only over people whose roles one manages", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [
+        200,
+        [
+          ana,
+          {
+            ...ana,
+            id: "t1",
+            displayName: "Tomás",
+            roles: [{ id: "r9", role: "TECHNICAL_ADMIN", lastDay: null }],
+          },
+        ],
+      ],
+      [`PUT ${people}/a1/verification`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Retirar la verificación de Ana",
+      })
+    )
+    expect(
+      screen.queryByRole("button", { name: /verificación de Tomás/ })
+    ).not.toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Retirar verificación" })
+    )
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find(([, o]) => o?.method === "PUT")
+      expect(put?.[1]?.body).toBe('{"verified":false}')
+    })
   })
 })
