@@ -1,0 +1,37 @@
+import type { Account } from "@/features/auth/api/session"
+import { request } from "@/lib/api"
+import type { Role } from "@/lib/roles"
+
+export type RoleAssignment = {
+  id: string
+  role: Role
+  /** Last day it works, as YYYY-MM-DD; null when it has no end date. */
+  lastDay: string | null
+}
+
+export type Person = Pick<Account, "displayName" | "code" | "verification"> & {
+  id: string
+  self: boolean
+  roles: RoleAssignment[]
+}
+
+const accounts = "/api/v1/admin/accounts"
+
+/** Everyone who has a role, or the people that match the text. */
+export const fetchPeople = (text: string) =>
+  request<Person[]>(`${accounts}?query=${encodeURIComponent(text)}`)
+
+export type Grant = { personId: string; role: Role; lastDay: string | null }
+
+export const grantRole = ({ personId, role, lastDay }: Grant) =>
+  request<RoleAssignment>(`${accounts}/${personId}/roles`, {
+    method: "POST",
+    body: { role, lastDay },
+  })
+
+export type Removal = { personId: string; assignmentId: string }
+
+export const removeRole = ({ personId, assignmentId }: Removal) =>
+  request<null>(`${accounts}/${personId}/roles/${assignmentId}`, {
+    method: "DELETE",
+  })

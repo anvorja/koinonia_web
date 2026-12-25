@@ -14,6 +14,20 @@ const hour = new Intl.DateTimeFormat("es-CO", {
   minute: "2-digit",
 })
 
+const plainDate = new Intl.DateTimeFormat("es-CO", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+})
+
+/** Today in the church's time, as YYYY-MM-DD. */
+export const today = () => dayKey.format(new Date())
+
+/** A calendar day without hour (YYYY-MM-DD), so no time zone can move it. */
+export const formatDate = (day: string) =>
+  plainDate.format(new Date(`${day}T00:00:00Z`))
+
 export const formatTime = (iso: string) => hour.format(new Date(iso))
 
 export function formatDay(iso: string, now = new Date()) {

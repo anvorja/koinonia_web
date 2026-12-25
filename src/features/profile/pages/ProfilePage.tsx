@@ -1,12 +1,15 @@
 import { useMutation } from "@tanstack/react-query"
+import { cn } from "cn"
+import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { AccountSummary } from "@/features/profile/components/AccountSummary"
 import { AppearanceSetting } from "@/features/profile/components/AppearanceSetting"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { useAuth } from "@/hooks/useAuth"
 
 export function ProfilePage() {
-  const { status, signIn, signOut } = useAuth()
+  const { status, account, signIn, signOut } = useAuth()
   const leave = useMutation({ mutationFn: signOut })
   return (
     <div className="space-y-12">
@@ -15,6 +18,18 @@ export function ProfilePage() {
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">Tu nombre</h2>
           <ProfileNameForm />
+        </section>
+      )}
+      {account && <AccountSummary account={account} />}
+      {account && account.grantableRoles.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold">Administración</h2>
+          <Link
+            to="/administracion/roles"
+            className={cn(buttonVariants({ variant: "outline" }))}
+          >
+            Asignar roles
+          </Link>
         </section>
       )}
       <AppearanceSetting />

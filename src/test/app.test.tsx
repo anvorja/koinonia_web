@@ -18,7 +18,26 @@ const visitor = {
   displayName: null,
   verification: "NOT_STARTED",
   communityAccess: false,
+  code: "4AB37C9D",
+  roles: [],
+  grantableRoles: [],
 }
+const pastor = {
+  ...visitor,
+  displayName: "Esteban",
+  verification: "VERIFIED",
+  roles: ["PASTOR"],
+  grantableRoles: ["PASTOR", "SECRETARY", "GROUP_LEADER"],
+}
+const ana = {
+  id: "a1",
+  displayName: "Ana",
+  code: "0000AAAA",
+  verification: "VERIFIED",
+  self: false,
+  roles: [{ id: "r1", role: "SECRETARY", lastDay: "2099-01-04" }],
+}
+const people = "/api/v1/admin/accounts"
 const service = {
   id: "1",
   title: "Culto de celebración",
@@ -35,7 +54,9 @@ function open(path: string, replies: Record<string, Reply>) {
       404,
       {},
     ]
-    return new Response(JSON.stringify(body), { status })
+    return new Response(status === 204 ? null : JSON.stringify(body), {
+      status,
+    })
   })
   vi.stubGlobal("fetch", fetchMock)
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -181,5 +202,106 @@ describe("agenda", () => {
         fetchMock.mock.calls.filter(([url]) => url === "/api/v1/events")
       ).toHaveLength(2)
     )
+  })
+})
+
+describe("roles", () => {
+  it("is not offered to people who cannot give roles", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, visitor],
+    })
+    expect(
+      await screen.findByText(/Tu cuenta no puede asignar roles/)
+    ).toBeVisible()
+    expect(fetchMock.mock.calls.some(([url]) => url.startsWith(people))).toBe(
+      false
+    )
+  })
+
+  it("is reached from the profile, which shows the person's roles", async () => {
+    open("/perfil", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [200, [ana]],
+    })
+    expect(await screen.findByText("Pastor")).toBeVisible()
+    expect(screen.getByText("4AB37C9D")).toBeVisible()
+    await userEvent.click(screen.getByRole("link", { name: "Asignar roles" }))
+    expect(await screen.findByRole("heading", { name: "Ana" })).toBeVisible()
+    expect(screen.getByText(/hasta el 4 de enero de 2099/)).toBeVisible()
+  })
+
+  it("offers only roles the person can receive and sends the choice", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [200, [ana]],
+      [`POST ${people}/a1/roles`]: [201, { id: "r2", role: "PASTOR" }],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Dar un rol a Ana" })
+    )
+    // Secretary is already hers and a group leader is named from the group.
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent)
+    ).toEqual(["Pastor"])
+    await userEvent.click(screen.getByRole("button", { name: "Dar este rol" }))
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Rol")).not.toBeInTheDocument()
+    )
+    const post = fetchMock.mock.calls.find(([, o]) => o?.method === "POST")
+    expect(post?.[1]?.body).toBe('{"role":"PASTOR","lastDay":null}')
+  })
+
+  it("asks before removing a role and explains a rejection", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [200, [ana]],
+      [`DELETE ${people}/a1/roles/r1`]: [
+        403,
+        { code: "ROLE_CHANGE_NOT_ALLOWED", message: "No tienes permiso." },
+      ],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Quitar Secretaría" })
+    )
+    const removals = () =>
+      fetchMock.mock.calls.filter(([, o]) => o?.method === "DELETE")
+    expect(removals()).toHaveLength(0)
+    await userEvent.click(screen.getByRole("button", { name: "Quitar rol" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No tienes permiso."
+    )
+    expect(removals()).toHaveLength(1)
+  })
+
+  it("never lets people change their own roles", async () => {
+    open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [200, [{ ...ana, self: true }]],
+    })
+    expect(await screen.findByRole("heading", { name: /Ana/ })).toBeVisible()
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
+
+  it("searches once the person stops typing", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [200, []],
+      [`GET ${people}?query=an%26`]: [200, [ana]],
+    })
+    await userEvent.type(
+      await screen.findByLabelText("Buscar a una persona"),
+      "an&"
+    )
+    expect(await screen.findByRole("heading", { name: "Ana" })).toBeVisible()
+    const searches = fetchMock.mock.calls.filter(([url]) =>
+      url.startsWith(people)
+    )
+    expect(searches).toHaveLength(2)
   })
 })

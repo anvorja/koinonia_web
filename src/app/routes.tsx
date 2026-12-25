@@ -7,6 +7,7 @@ import { SignInPage } from "@/features/auth/pages/SignInPage"
 import { HomePage } from "@/features/home/pages/HomePage"
 import { LandingPage } from "@/features/home/pages/LandingPage"
 import { ProfilePage } from "@/features/profile/pages/ProfilePage"
+import { RolesPage } from "@/features/roles/pages/RolesPage"
 import { WelcomePage } from "@/features/welcome/pages/WelcomePage"
 
 export const routes: RouteObject[] = [
@@ -20,7 +21,10 @@ export const routes: RouteObject[] = [
       { path: "/perfil", element: <ProfilePage /> },
       {
         element: <RequireAuth />,
-        children: [{ path: "/inicio", element: <HomePage /> }],
+        children: [
+          { path: "/inicio", element: <HomePage /> },
+          { path: "/administracion/roles", element: <RolesPage /> },
+        ],
       },
       { path: "*", element: <NotFoundPage /> },
     ],

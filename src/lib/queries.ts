@@ -6,6 +6,7 @@ export const queryKeys = {
   account: ["account"],
   events: ["events"],
   welcome: ["welcome"],
+  people: ["people"],
 } as const
 
 export const createQueryClient = () =>

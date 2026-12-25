@@ -45,7 +45,7 @@ export function ProfileNameForm() {
         role={error ? "alert" : undefined}
         className={error ? "text-destructive" : "text-muted-foreground"}
       >
-        {error ?? "Por ahora solo lo ves tú."}
+        {error ?? "Lo ves tú y quienes asignan los roles de la iglesia."}
       </p>
       <div className="flex items-center gap-4">
         <Button type="submit" disabled={update.isPending}>
