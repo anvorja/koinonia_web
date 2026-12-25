@@ -1,7 +1,12 @@
+import { cn } from "cn"
+import { Link } from "react-router"
+import { buttonVariants } from "@/components/ui/button"
 import type { Account } from "@/features/auth/api/session"
 import { roleLabels } from "@/lib/roles"
+import { kindLedBy } from "@/lib/scopes"
 
 export function AccountSummary({ account }: { account: Account }) {
+  const general = account.roles.filter((role) => !kindLedBy(role))
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Tu cuenta</h2>
@@ -9,9 +14,25 @@ export function AccountSummary({ account }: { account: Account }) {
         {account.roles.length > 0 && (
           <div>
             <dt className="text-muted-foreground">Tus roles</dt>
-            <dd className="font-medium">
-              {account.roles.map((role) => roleLabels[role]).join(", ")}
-            </dd>
+            {general.length > 0 && (
+              <dd className="font-medium">
+                {general.map((role) => roleLabels[role]).join(", ")}
+              </dd>
+            )}
+            {account.responsibilities.map(({ role, scopeId, scopeName }) => (
+              <dd key={`${role}-${scopeId}`} className="font-medium">
+                {roleLabels[role]}:{" "}
+                <Link
+                  to={`/responsabilidades/${scopeId}`}
+                  className={cn(
+                    buttonVariants({ variant: "link" }),
+                    "h-auto min-h-12 px-0 whitespace-normal"
+                  )}
+                >
+                  {scopeName}
+                </Link>
+              </dd>
+            ))}
           </div>
         )}
         <div>

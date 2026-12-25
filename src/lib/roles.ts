@@ -15,7 +15,7 @@ export type Role = keyof typeof roleLabels
 
 const roles = Object.keys(roleLabels) as Role[]
 
-/** These belong to one group, ministry or sector and are given from there. */
+/** Each one is for one group, ministry or sector, so it may be given again. */
 const scopedRoles: Role[] = [
   "MINISTRY_LEADER",
   "TERRITORIAL_COORDINATOR",
@@ -29,7 +29,7 @@ export const rolesToOffer = (grantable: Role[], person: Candidate) =>
   roles.filter(
     (role) =>
       grantable.includes(role) &&
-      !scopedRoles.includes(role) &&
-      !person.roles.some((held) => held.role === role) &&
+      (scopedRoles.includes(role) ||
+        !person.roles.some((held) => held.role === role)) &&
       (person.verification === "VERIFIED" || role === "TECHNICAL_ADMIN")
   )

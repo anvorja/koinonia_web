@@ -6,6 +6,12 @@ export function useRoleChange<T>(change: (input: T) => Promise<unknown>) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: change,
-    onSettled: () => client.invalidateQueries({ queryKey: queryKeys.people }),
+    // The groups show who leads them.
+    onSettled: () =>
+      Promise.all(
+        [queryKeys.people, queryKeys.scopes].map((queryKey) =>
+          client.invalidateQueries({ queryKey })
+        )
+      ),
   })
 }

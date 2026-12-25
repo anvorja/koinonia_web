@@ -18,12 +18,14 @@ export function AssignedRole({
 }) {
   const [confirming, setConfirming] = useState(false)
   const remove = useRoleChange(removeRole)
-  const label = roleLabels[assignment.role]
+  const label = assignment.scopeName
+    ? `${roleLabels[assignment.role]}: ${assignment.scopeName}`
+    : roleLabels[assignment.role]
 
   return (
     <li className="space-y-3">
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4">
-        <p>
+        <p className="min-w-0 break-words">
           <span className="font-medium">{label}</span>
           {assignment.lastDay && (
             <span className="text-muted-foreground">
