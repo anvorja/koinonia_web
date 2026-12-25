@@ -1,0 +1,24 @@
+import type { Purpose } from "@/features/privacy/api/privacy"
+
+export const purposes: Record<Purpose, { title: string; text: string }> = {
+  PERSONAL_DATA: {
+    title: "Guardar mis datos",
+    text: "La iglesia conserva lo que escribes en «Tus datos». Lo ven tú y las personas autorizadas de la iglesia.",
+  },
+  CHURCH_CONTACT: {
+    title: "Que la iglesia me contacte",
+    text: "Pueden llamarte o escribirte al teléfono que dejaste.",
+  },
+  COMMUNITY_PROFILE: {
+    title: "Mostrar mi perfil",
+    text: "Las personas verificadas ven tu nombre y tu presentación.",
+  },
+  COMMUNITY_NEIGHBORHOOD: {
+    title: "Mostrar mi barrio",
+    text: "Solo el nombre del barrio. Tu dirección nunca se muestra.",
+  },
+  COMMUNITY_MEMBERSHIP: {
+    title: "Mostrar mi membresía y mi bautismo",
+    text: "Solo lo que confirmó la iglesia: si eres miembro, desde qué año y si te bautizaste.",
+  },
+}

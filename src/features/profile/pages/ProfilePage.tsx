@@ -24,6 +24,28 @@ export function ProfilePage() {
         </section>
       )}
       {account && <AccountSummary account={account} />}
+      {account && (
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold">Tus datos y tu privacidad</h2>
+          <p className="max-w-prose">
+            Mira lo que la iglesia tiene de ti y decide quién lo ve.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/perfil/datos"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              Tus datos
+            </Link>
+            <Link
+              to="/perfil/privacidad"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              Privacidad
+            </Link>
+          </div>
+        </section>
+      )}
       {account && !account.communityAccess && !account.secondFactorNeeded && (
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">Invitación</h2>
@@ -49,6 +71,14 @@ export function ProfilePage() {
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >
                   Invitaciones
+                </Link>
+              )}
+              {account.verifiesPeople && (
+                <Link
+                  to="/administracion/solicitudes"
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Solicitudes sobre datos
                 </Link>
               )}
               {account.grantableRoles.length > 0 && (

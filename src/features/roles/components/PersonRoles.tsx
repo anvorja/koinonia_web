@@ -1,5 +1,7 @@
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
+import { cn } from "cn"
+import { Link } from "react-router"
+import { Button, buttonVariants } from "@/components/ui/button"
 import type { Person } from "@/features/roles/api/roles"
 import { AssignedRole } from "@/features/roles/components/AssignedRole"
 import { GrantRoleForm } from "@/features/roles/components/GrantRoleForm"
@@ -82,6 +84,15 @@ export function PersonRoles({
             Dar un rol
           </Button>
         )
+      )}
+      {account?.verifiesPeople && !adding && (
+        <Link
+          to={`/administracion/personas/${person.id}`}
+          aria-label={`Ver la ficha de ${name}`}
+          className={cn(buttonVariants({ variant: "outline" }))}
+        >
+          Ver ficha
+        </Link>
       )}
       {hasAuthority && !adding && (
         <div className="space-y-2">

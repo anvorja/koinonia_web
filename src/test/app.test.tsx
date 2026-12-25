@@ -661,3 +661,166 @@ describe("groups", () => {
     expect(await screen.findByText("Código 00000005")).toBeVisible()
   })
 })
+
+describe("privacy", () => {
+  const choice = (purpose: string, status = "NOT_GIVEN") => ({
+    purpose,
+    status,
+    audience: purpose.startsWith("COMMUNITY") ? "COMMUNITY" : "CHURCH_OFFICE",
+    requires: purpose === "PERSONAL_DATA" ? null : "PERSONAL_DATA",
+  })
+  const nothing = {
+    policyVersion: 1,
+    choices: [choice("PERSONAL_DATA"), choice("COMMUNITY_PROFILE")],
+    history: [],
+  }
+  const keeping = {
+    ...nothing,
+    choices: [choice("PERSONAL_DATA", "GIVEN"), choice("COMMUNITY_PROFILE")],
+  }
+  const own = {
+    personal: null,
+    official: {
+      legalName: "Ana Prueba",
+      birthDate: null,
+      membership: "MEMBER",
+      attendingSince: null,
+      memberSince: "2019-08-18",
+      baptizedOn: null,
+      version: 1,
+    },
+    requests: [],
+    visibility: "HIDDEN",
+    community: {
+      displayName: "Ana",
+      about: null,
+      neighborhood: null,
+      member: false,
+      memberSinceYear: null,
+      baptized: false,
+    },
+  }
+  const signedIn = {
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, visitor] as Reply,
+    "GET /api/v1/me/data": [200, own] as Reply,
+  }
+  const sent = (fetchMock: ReturnType<typeof open>, method: string) =>
+    fetchMock.mock.calls.filter(([, o]) => o?.method === method)
+
+  it("starts with everything off and sends the version that was read", async () => {
+    const fetchMock = open("/perfil/privacidad", {
+      ...signedIn,
+      "GET /api/v1/me/privacy": [200, nothing],
+      "PUT /api/v1/me/privacy/PERSONAL_DATA": [200, keeping],
+    })
+    const switches = await screen.findAllByRole("switch")
+    switches.forEach((item) => expect(item).not.toBeChecked())
+    expect(
+      screen.getByRole("switch", { name: "Mostrar mi perfil" })
+    ).toBeDisabled()
+    expect(await screen.findByText(/Nadie de la comunidad/)).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("switch", { name: "Guardar mis datos" })
+    )
+    await waitFor(() => expect(sent(fetchMock, "PUT")).toHaveLength(1))
+    expect(sent(fetchMock, "PUT")[0][1]?.body).toBe(
+      '{"granted":true,"policyVersion":1}'
+    )
+  })
+
+  it("asks before deleting what the person wrote", async () => {
+    const fetchMock = open("/perfil/privacidad", {
+      ...signedIn,
+      "GET /api/v1/me/privacy": [200, keeping],
+      "PUT /api/v1/me/privacy/PERSONAL_DATA": [200, nothing],
+    })
+    await userEvent.click(
+      await screen.findByRole("switch", { name: "Guardar mis datos" })
+    )
+    expect(screen.getByText(/Borraremos el teléfono/)).toBeVisible()
+    expect(sent(fetchMock, "PUT")).toHaveLength(0)
+    await userEvent.click(
+      screen.getByRole("button", { name: "Borrar y desactivar" })
+    )
+    await waitFor(() => expect(sent(fetchMock, "PUT")).toHaveLength(1))
+  })
+
+  it("asks for permission before asking for data", async () => {
+    open("/perfil/datos", {
+      ...signedIn,
+      "GET /api/v1/me/privacy": [200, nothing],
+    })
+    expect(
+      await screen.findByRole("switch", { name: "Guardar mis datos" })
+    ).toBeVisible()
+    expect(screen.queryByLabelText("Teléfono")).not.toBeInTheDocument()
+    expect(screen.getByText("18 de agosto de 2019")).toBeVisible()
+  })
+
+  it("shows why the data could not be saved", async () => {
+    open("/perfil/datos", {
+      ...signedIn,
+      "GET /api/v1/me/privacy": [200, keeping],
+      "PUT /api/v1/me/data": [
+        422,
+        { code: "UNDERAGE", message: "Tienes menos de 18 años." },
+      ],
+    })
+    await userEvent.type(await screen.findByLabelText("Teléfono"), "300")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Guardar mis datos" })
+    )
+    expect(await screen.findByRole("alert")).toHaveTextContent(/menos de 18/)
+  })
+
+  it("lets anyone read the policy", async () => {
+    open("/privacidad", {
+      "GET /bff/session": session(false),
+      "GET /api/v1/privacy/policy": [
+        200,
+        {
+          version: 1,
+          title: "Política de datos",
+          body: "Qué guardamos\nLo que escribes.\n\nTus derechos\nVerlos.",
+          publishedAt: "2026-12-25T12:00:00Z",
+        },
+      ],
+    })
+    expect(
+      await screen.findByRole("heading", { name: "Tus derechos" })
+    ).toBeVisible()
+    expect(screen.getByText("Lo que escribes.")).toBeVisible()
+  })
+
+  it("saves the record with the version that was being edited", async () => {
+    const file = "/api/v1/admin/accounts/a1/record"
+    const fetchMock = open("/administracion/personas/a1", {
+      ...signedIn,
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${file}`]: [
+        200,
+        {
+          displayName: "Ana",
+          code: "0000AAAA",
+          self: false,
+          contact: null,
+          official: own.official,
+          history: [],
+        },
+      ],
+      [`PUT ${file}`]: [
+        409,
+        { code: "RECORD_CHANGED", message: "Otra persona cambió estos datos." },
+      ],
+    })
+    await userEvent.click(await screen.findByRole("button", { name: "Editar" }))
+    await userEvent.type(screen.getByLabelText("Motivo o soporte"), "Acta")
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Otra persona/)
+    expect(JSON.parse(String(sent(fetchMock, "PUT")[0][1]?.body))).toEqual({
+      ...own.official,
+      note: "Acta",
+    })
+  })
+})

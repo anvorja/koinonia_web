@@ -1,6 +1,7 @@
 import { useSearchParams } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { Button } from "@/components/ui/button"
+import { PolicyLink } from "@/features/privacy/components/PolicyLink"
 import { useAuth } from "@/hooks/useAuth"
 
 export function SignInPage() {
@@ -18,6 +19,9 @@ export function SignInPage() {
         </p>
       )}
       <Button onClick={signIn}>Continuar</Button>
+      <div>
+        <PolicyLink>Leer la política de datos</PolicyLink>
+      </div>
     </div>
   )
 }
