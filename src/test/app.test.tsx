@@ -35,6 +35,7 @@ const ana = {
   code: "0000AAAA",
   verification: "VERIFIED",
   self: false,
+  superAdmin: false,
   roles: [{ id: "r1", role: "SECRETARY", lastDay: "2099-01-04" }],
 }
 const people = "/api/v1/admin/accounts"
@@ -284,6 +285,16 @@ describe("roles", () => {
       [`GET ${people}?query=`]: [200, [{ ...ana, self: true }]],
     })
     expect(await screen.findByRole("heading", { name: /Ana/ })).toBeVisible()
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
+
+  it("explains why a super administrator cannot be changed", async () => {
+    open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [200, [{ ...ana, superAdmin: true }]],
+    })
+    expect(await screen.findByText(/se define en el servidor/)).toBeVisible()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 

@@ -1,5 +1,6 @@
 /** Same names as the backend, in the order they are shown. */
 export const roleLabels = {
+  SUPER_ADMIN: "Superadministrador",
   PASTOR: "Pastor",
   SECRETARY: "Secretaría",
   CARE_TEAM: "Equipo de protección",

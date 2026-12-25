@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import type { Person } from "@/features/roles/api/roles"
 import { AssignedRole } from "@/features/roles/components/AssignedRole"
 import { GrantRoleForm } from "@/features/roles/components/GrantRoleForm"
-import { rolesToOffer } from "@/lib/roles"
+import { roleLabels, rolesToOffer } from "@/lib/roles"
 import type { Role } from "@/lib/roles"
 
 export function PersonRoles({
@@ -14,7 +14,8 @@ export function PersonRoles({
   grantable: Role[]
 }) {
   const [adding, setAdding] = useState(false)
-  const options = person.self ? [] : rolesToOffer(grantable, person)
+  const locked = person.self || person.superAdmin
+  const options = locked ? [] : rolesToOffer(grantable, person)
   const name = person.displayName ?? "Sin nombre"
 
   return (
@@ -31,6 +32,12 @@ export function PersonRoles({
           {person.verification !== "VERIFIED" && ", sin verificar"}
         </p>
       </div>
+      {person.superAdmin && (
+        <p className="max-w-prose">
+          {roleLabels.SUPER_ADMIN}. Su acceso se define en el servidor y no se
+          puede cambiar desde aquí.
+        </p>
+      )}
       {person.roles.length > 0 && (
         <ul>
           {person.roles.map((assignment) => (
@@ -38,7 +45,7 @@ export function PersonRoles({
               key={assignment.id}
               person={person}
               assignment={assignment}
-              removable={!person.self && grantable.includes(assignment.role)}
+              removable={!locked && grantable.includes(assignment.role)}
             />
           ))}
         </ul>

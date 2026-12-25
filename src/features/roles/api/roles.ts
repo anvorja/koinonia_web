@@ -12,6 +12,8 @@ export type RoleAssignment = {
 export type Person = Pick<Account, "displayName" | "code" | "verification"> & {
   id: string
   self: boolean
+  /** Named by the server configuration: nobody can change this account. */
+  superAdmin: boolean
   roles: RoleAssignment[]
 }
 
