@@ -1,8 +1,8 @@
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
 import { AskAboutDataForm } from "@/features/people/components/AskAboutDataForm"
-import { PersonalDataForm } from "@/features/people/components/PersonalDataForm"
 import { RecordFacts } from "@/features/people/components/RecordFacts"
+import { WrittenData } from "@/features/people/components/WrittenData"
 import { useOwnData } from "@/features/people/hooks/usePeopleData"
 import { requestLabels, requestStates } from "@/features/people/labels"
 import { ConsentChoice } from "@/features/privacy/components/ConsentChoice"
@@ -36,7 +36,7 @@ export function OwnDataPage() {
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Lo que escribes tú</h2>
         {keeping?.status === "GIVEN" ? (
-          <PersonalDataForm saved={personal} />
+          <WrittenData saved={personal} />
         ) : (
           <>
             <p className="max-w-prose">

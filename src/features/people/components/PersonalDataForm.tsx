@@ -7,7 +7,15 @@ import type { PersonalData } from "@/features/people/api/people"
 import { useSaveOwnData } from "@/features/people/hooks/usePeopleData"
 import { today } from "@/lib/dates"
 
-export function PersonalDataForm({ saved }: { saved: PersonalData | null }) {
+export function PersonalDataForm({
+  saved,
+  onSaved,
+  onCancel,
+}: {
+  saved: PersonalData | null
+  onSaved: () => void
+  onCancel?: () => void
+}) {
   const [data, setData] = useState({
     phone: saved?.phone ?? "",
     neighborhood: saved?.neighborhood ?? "",
@@ -25,7 +33,10 @@ export function PersonalDataForm({ saved }: { saved: PersonalData | null }) {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!save.isPending)
-      save.mutate({ ...data, birthDate: data.birthDate || null })
+      save.mutate(
+        { ...data, birthDate: data.birthDate || null },
+        { onSuccess: onSaved }
+      )
   }
   return (
     <form onSubmit={submit} noValidate className="max-w-md space-y-5">
@@ -58,10 +69,22 @@ export function PersonalDataForm({ saved }: { saved: PersonalData | null }) {
         help="Una presentación corta. No pongas aquí teléfonos ni direcciones."
         {...field("about")}
       />
-      <Button type="submit" disabled={save.isPending}>
-        {save.isPending ? "Guardando…" : "Guardar mis datos"}
-      </Button>
-      <FormResult error={save.error} done={save.isSuccess && "Guardado"} />
+      <FormResult error={save.error} />
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" disabled={save.isPending}>
+          {save.isPending ? "Guardando…" : "Guardar mis datos"}
+        </Button>
+        {onCancel && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={save.isPending}
+            onClick={onCancel}
+          >
+            Volver
+          </Button>
+        )}
+      </div>
     </form>
   )
 }

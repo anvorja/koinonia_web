@@ -774,6 +774,35 @@ describe("privacy", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/menos de 18/)
   })
 
+  it("closes the form after saving and shows what was kept", async () => {
+    const personal = {
+      phone: "+573001234567",
+      neighborhood: null,
+      about: null,
+      birthDate: null,
+    }
+    open("/perfil/datos", {
+      ...signedIn,
+      "GET /api/v1/me/privacy": [200, keeping],
+      "PUT /api/v1/me/data": [200, { ...own, personal }],
+    })
+    await userEvent.type(await screen.findByLabelText("Teléfono"), "3001234567")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Guardar mis datos" })
+    )
+    expect(await screen.findByText("Datos guardados")).toBeVisible()
+    expect(screen.getByText("+573001234567")).toBeVisible()
+    expect(screen.queryByLabelText("Teléfono")).not.toBeInTheDocument()
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Editar mis datos" })
+    )
+    expect(screen.queryByText("Datos guardados")).not.toBeInTheDocument()
+    expect(screen.getByLabelText("Teléfono")).toHaveValue("+573001234567")
+    await userEvent.click(screen.getByRole("button", { name: "Volver" }))
+    expect(screen.queryByLabelText("Teléfono")).not.toBeInTheDocument()
+  })
+
   it("lets anyone read the policy", async () => {
     open("/privacidad", {
       "GET /bff/session": session(false),
