@@ -22,14 +22,17 @@ export function EditableFacts({
 }) {
   const [editing, setEditing] = useState(startEditing)
   const [justSaved, setJustSaved] = useState(false)
-  const [closings, setClosings] = useState(0)
+  const [changes, setChanges] = useState(0)
   const top = useRef<HTMLDivElement>(null)
-  // The button that had the focus goes away, and the page gets shorter.
+  // The button that had the focus goes away and the height changes: without this,
+  // the form or the result could stay out of the screen.
   useEffect(() => {
-    if (closings > 0) top.current?.focus()
-  }, [closings])
+    if (changes === 0) return
+    top.current?.focus({ preventScroll: true })
+    top.current?.scrollIntoView({ block: "start" })
+  }, [changes])
   const close = (saved: boolean) => {
-    setClosings((times) => times + 1)
+    setChanges((times) => times + 1)
     setJustSaved(saved)
     setEditing(false)
   }
@@ -60,6 +63,7 @@ export function EditableFacts({
             <Button
               variant="outline"
               onClick={() => {
+                setChanges((times) => times + 1)
                 setJustSaved(false)
                 setEditing(true)
               }}

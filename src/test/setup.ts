@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest"
 import { afterEach, beforeEach, vi } from "vitest"
 
+// jsdom has no layout, so there is nothing to scroll.
+Element.prototype.scrollIntoView = () => {}
+
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.className = ""
