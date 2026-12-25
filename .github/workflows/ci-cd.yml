@@ -1,0 +1,131 @@
+name: CI/CD
+
+# CI en cada PR a main o develop. Los rulesets exigen como status checks los jobs "Lint", "Calidad y build" e "Imagen Docker":
+# si se renombra uno, actualizar .github/rulesets/*.json.
+# CD, solo si la variable del repositorio PUBLISH_IMAGE es "true", con la misma imagen que probó CI:
+#   push a develop → Docker Hub `develop` + `<sha>`
+#   push a main    → Docker Hub `latest` + `<sha>`
+# Solo publica la imagen: no despliega en ningún servicio.
+# Secrets que necesita: DOCKER_USERNAME, DOCKER_TOKEN.
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    # El nombre del job es el status check que exigen los rulesets: mantenerlos sincronizados.
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # gitleaks revisa todo el historial
+      - name: Sin secretos en el código ni en el historial (gitleaks)
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.11.2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: ESLint
+        run: pnpm lint
+      - name: Formato (prettier)
+        run: pnpm exec prettier --check "src/**/*.{ts,tsx}" "!src/App.tsx"
+
+  quality:
+    name: Calidad y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.11.2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Análisis de tipos y build
+        run: pnpm build
+      - name: Pruebas (vitest)
+        run: pnpm test
+
+  docker:
+    name: Imagen Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Hadolint
+        run: docker run --rm -i hadolint/hadolint:v2.14.0-alpine < Dockerfile
+      - uses: docker/setup-buildx-action@v4
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          tags: koinonia-web:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Prueba de humo (nginx sirve la app y sus rutas)
+        run: |
+          docker run -d --name web -p 8080:8080 koinonia-web:ci
+          timeout 30 bash -c 'until curl -fs http://localhost:8080/ >/dev/null; do sleep 1; done'
+          curl -fs http://localhost:8080/ | grep -q '<div id="root">'
+          curl -fs http://localhost:8080/una/ruta/de/la/app | grep -q '<div id="root">'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/assets/no-existe.js)" = 404
+      # La imagen probada viaja al job de publicación, que corre cuando pasan todos los checks.
+      - name: Guardar la imagen probada
+        if: github.event_name == 'push' && vars.PUBLISH_IMAGE == 'true'
+        run: docker save koinonia-web:ci | gzip > image.tar.gz
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && vars.PUBLISH_IMAGE == 'true'
+        with:
+          name: image
+          path: image.tar.gz
+          retention-days: 1
+
+  publish:
+    name: Publicar imagen
+    if: github.event_name == 'push' && vars.PUBLISH_IMAGE == 'true'
+    needs: [lint, quality, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      IMAGE: docker.io/${{ secrets.DOCKER_USERNAME }}/koinonia-web
+      # latest = producción (main); develop = integración.
+      CHANNEL: ${{ github.ref == 'refs/heads/main' && 'latest' || 'develop' }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+      - name: Cargar la imagen probada (no se reconstruye)
+        run: gunzip -c image.tar.gz | docker load
+      - name: Login en Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+      - name: Push a Docker Hub (canal y <sha>)
+        run: |
+          for tag in "$CHANNEL" "${GITHUB_SHA::7}"; do
+            docker tag koinonia-web:ci "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
+          echo "Imagen publicada: \`$IMAGE:$CHANNEL\` y \`$IMAGE:${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
