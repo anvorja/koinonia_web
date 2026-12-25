@@ -9,6 +9,7 @@ import { pendingCode } from "@/features/invitations/pendingCode"
 import { OfficeSummary } from "@/features/office/components/OfficeSummary"
 import { ReviewRecordNotice } from "@/features/people/components/ReviewRecordNotice"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
+import { RecognitionNotice } from "@/features/verification/components/RecognitionNotice"
 import { useAuth } from "@/hooks/useAuth"
 
 export function HomePage() {
@@ -35,6 +36,9 @@ export function HomePage() {
           </h2>
           <ProfileNameForm />
         </section>
+      )}
+      {!account?.communityAccess && !account?.secondFactorNeeded && (
+        <RecognitionNotice />
       )}
       <div className="grid items-start gap-12 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="space-y-6">

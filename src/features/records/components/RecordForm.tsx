@@ -15,6 +15,7 @@ import { today } from "@/lib/dates"
 /** @param onAnyway only when the answer was that the person may be registered already */
 export function RecordForm({
   record,
+  suggested,
   pending,
   error,
   onSubmit,
@@ -23,6 +24,8 @@ export function RecordForm({
   onCancel,
 }: {
   record: OfficialRecord | null
+  /** To start a new one with something already written. */
+  suggested?: Pick<OfficialRecord, "legalName" | "birthDate" | "attendingSince">
   pending: boolean
   error: Error | null
   onSubmit: (draft: RecordDraft) => void
@@ -31,10 +34,10 @@ export function RecordForm({
   onCancel: () => void
 }) {
   const [data, setData] = useState({
-    legalName: record?.legalName ?? "",
+    legalName: (record ?? suggested)?.legalName ?? "",
     membership: record?.membership ?? ("NEWCOMER" as Membership),
-    birthDate: record?.birthDate ?? "",
-    attendingSince: record?.attendingSince ?? "",
+    birthDate: (record ?? suggested)?.birthDate ?? "",
+    attendingSince: (record ?? suggested)?.attendingSince ?? "",
     memberSince: record?.memberSince ?? "",
     baptism: record?.baptism ?? ("UNVERIFIED" as Baptism),
     baptizedOn: record?.baptizedOn ?? "",
@@ -67,7 +70,7 @@ export function RecordForm({
   const text = { maxLength: 80, autoComplete: "off" }
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
-      <div className="grid items-start gap-x-8 gap-y-5 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-start gap-x-8 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]">
         <LabeledInput
           label="Nombre completo"
           {...text}
@@ -122,7 +125,7 @@ export function RecordForm({
           type="email"
           inputMode="email"
           maxLength={160}
-          help="Con este correo ingresará cuando le des acceso."
+          help="Lo usa para ingresar quien recibe el acceso de la oficina."
           {...field("email")}
         />
         <LabeledInput label="Barrio" {...text} {...field("neighborhood")} />

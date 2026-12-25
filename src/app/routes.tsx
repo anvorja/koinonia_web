@@ -22,6 +22,9 @@ import { RecordsPage } from "@/features/records/pages/RecordsPage"
 import { RolesPage } from "@/features/roles/pages/RolesPage"
 import { ResponsibilityPage } from "@/features/scopes/pages/ResponsibilityPage"
 import { ScopesPage } from "@/features/scopes/pages/ScopesPage"
+import { DeclarePage } from "@/features/verification/pages/DeclarePage"
+import { ReviewPage } from "@/features/verification/pages/ReviewPage"
+import { WaitingPage } from "@/features/verification/pages/WaitingPage"
 import { WelcomePage } from "@/features/welcome/pages/WelcomePage"
 
 export const routes: RouteObject[] = [
@@ -42,11 +45,17 @@ export const routes: RouteObject[] = [
           { path: "/responsabilidades/:id", element: <ResponsibilityPage /> },
           { path: "/perfil/datos", element: <OwnDataPage /> },
           { path: "/perfil/privacidad", element: <PrivacyPage /> },
+          { path: "/verificacion", element: <DeclarePage /> },
           { path: "/administracion", element: <OfficePage /> },
           { path: "/administracion/roles", element: <RolesPage /> },
           {
             path: "/administracion/personas/:id",
             element: <PersonFilePage by="account" />,
+          },
+          { path: "/administracion/verificaciones", element: <WaitingPage /> },
+          {
+            path: "/administracion/verificaciones/:id",
+            element: <ReviewPage />,
           },
           { path: "/administracion/fichas", element: <RecordsPage /> },
           { path: "/administracion/fichas/nueva", element: <NewRecordPage /> },

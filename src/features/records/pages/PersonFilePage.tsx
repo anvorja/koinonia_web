@@ -34,6 +34,7 @@ function FileOf({ file: ref }: { file: FileRef }) {
   if (!file) return <FileLoading />
   const name =
     ("recordId" in ref ? file.official?.legalName : file.displayName) ??
+    file.official?.legalName ??
     "Sin nombre"
   return (
     <div className="space-y-8">

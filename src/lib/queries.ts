@@ -15,6 +15,8 @@ export const queryKeys = {
   records: ["records"],
   dataRequests: ["data-requests"],
   imports: ["imports"],
+  declarations: ["declarations"],
+  ownDeclaration: ["own-declaration"],
 } as const
 
 export const createQueryClient = () =>
