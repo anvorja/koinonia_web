@@ -22,6 +22,10 @@
   --input: #7d8f86;
   --ring: #1f5a48;
   --radius: 0.75rem;
+  /* The green of the mark, the same in both themes. */
+  --brand: #1f5a48;
+  --brand-foreground: #fdfefd;
+  --brand-muted: #cfe5db;
 }
 
 .dark {

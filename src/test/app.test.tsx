@@ -150,6 +150,31 @@ describe("session", () => {
   })
 })
 
+describe("an address that does not exist", () => {
+  it("takes anonymous people to the public start page", async () => {
+    open("/no-existe.png", { "GET /bff/session": session(false) })
+    expect(
+      await screen.findByRole("heading", { name: "No encontramos esta página" })
+    ).toBeVisible()
+    expect(document.title).toBe("No encontramos esta página | Koinonía")
+    expect(
+      screen.getByRole("link", { name: "Volver al inicio" })
+    ).toHaveAttribute("href", "/")
+  })
+
+  it("takes whoever signed in to their own start page", async () => {
+    open("/no-existe", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, visitor],
+    })
+    await waitFor(() =>
+      expect(
+        screen.getByRole("link", { name: "Volver al inicio" })
+      ).toHaveAttribute("href", "/inicio")
+    )
+  })
+})
+
 describe("home", () => {
   it("asks a new visitor for a name and greets with it", async () => {
     const fetchMock = open("/inicio", {
