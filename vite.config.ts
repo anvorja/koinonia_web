@@ -22,6 +22,9 @@ export default defineConfig({
       "@": resolve(import.meta.dirname, "./src"),
     },
   },
+  build: {
+    rolldownOptions: { input: ["index.html", "actualizando.html"] },
+  },
   server: { port: 5173, strictPort: true, proxy },
   test: {
     environment: "jsdom",

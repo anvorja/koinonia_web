@@ -22,6 +22,9 @@ const OFFLINE_MESSAGE =
   "No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo."
 const FAILURE_MESSAGE =
   "Algo falló de nuestro lado. Inténtalo de nuevo en unos minutos."
+// The backend always answers JSON. Without it, the page that covers an update answered in its place.
+const UPDATING_MESSAGE =
+  "Estamos actualizando Koinonía. Inténtalo de nuevo en uno o dos minutos."
 
 function csrfToken() {
   const cookie = document.cookie
@@ -64,7 +67,8 @@ export async function request<T>(
     throw new ApiError(
       response.status,
       content?.code ?? "UNEXPECTED",
-      content?.message ?? FAILURE_MESSAGE,
+      content?.message ??
+        (response.status === 503 ? UPDATING_MESSAGE : FAILURE_MESSAGE),
       content?.details
     )
   }

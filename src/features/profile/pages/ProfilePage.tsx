@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import { cn } from "cn"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
+import { ErrorNotice } from "@/components/QueryState"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import { OfficeLinks } from "@/features/office/components/OfficeLinks"
@@ -13,7 +14,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { useIsDesktop } from "@/hooks/useIsDesktop"
 
 export function ProfilePage() {
-  const { status, account, signIn, signOut } = useAuth()
+  const { status, account, error, retry, signIn, signOut } = useAuth()
   const { sections } = useOffice()
   const desktop = useIsDesktop()
   const leave = useMutation({ mutationFn: signOut })
@@ -23,6 +24,9 @@ export function ProfilePage() {
       <SecondFactorNotice />
       <div className="grid items-start gap-12 xl:grid-cols-2 xl:gap-x-16">
         <div className="space-y-12">
+          {status === "error" && error && (
+            <ErrorNotice error={error} onRetry={retry} />
+          )}
           {status === "authenticated" && (
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">Tu nombre</h2>
