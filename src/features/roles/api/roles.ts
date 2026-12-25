@@ -37,3 +37,14 @@ export const removeRole = ({ personId, assignmentId }: Removal) =>
   request<null>(`${accounts}/${personId}/roles/${assignmentId}`, {
     method: "DELETE",
   })
+
+export type VerificationChange = { personId: string; verified: boolean }
+
+export const changeVerification = ({
+  personId,
+  verified,
+}: VerificationChange) =>
+  request<null>(`${accounts}/${personId}/verification`, {
+    method: "PUT",
+    body: { verified },
+  })

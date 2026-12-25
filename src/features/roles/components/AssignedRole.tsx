@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { ConfirmPanel } from "@/components/ConfirmPanel"
 import { Button } from "@/components/ui/button"
 import { removeRole } from "@/features/roles/api/roles"
 import type { Person, RoleAssignment } from "@/features/roles/api/roles"
@@ -43,29 +44,20 @@ export function AssignedRole({
         )}
       </div>
       {confirming && (
-        <div role="group" aria-label={`Quitar ${label}`} className="space-y-3">
-          <p className="max-w-prose">
-            {person.displayName ?? "Esta persona"} perderá estos permisos de
-            inmediato.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              autoFocus
-              disabled={remove.isPending}
-              onClick={() =>
-                remove.mutate({
-                  personId: person.id,
-                  assignmentId: assignment.id,
-                })
-              }
-            >
-              {remove.isPending ? "Quitando…" : "Quitar rol"}
-            </Button>
-            <Button variant="outline" onClick={() => setConfirming(false)}>
-              Cancelar
-            </Button>
-          </div>
-        </div>
+        <ConfirmPanel
+          label={`Quitar ${label}`}
+          message={`${person.displayName ?? "Esta persona"} perderá estos permisos de inmediato.`}
+          confirmLabel="Quitar rol"
+          pendingLabel="Quitando…"
+          pending={remove.isPending}
+          onConfirm={() =>
+            remove.mutate({
+              personId: person.id,
+              assignmentId: assignment.id,
+            })
+          }
+          onCancel={() => setConfirming(false)}
+        />
       )}
       {remove.error && (
         <p role="alert" className="text-destructive">

@@ -16,6 +16,8 @@ export type Account = {
   roles: Role[]
   /** Roles this person may give or remove; empty for most people. */
   grantableRoles: Role[]
+  /** May invite people and verify them. */
+  verifiesPeople: boolean
 }
 
 export const fetchSession = () => request<Session>("/bff/session")
