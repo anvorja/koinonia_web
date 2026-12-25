@@ -38,10 +38,12 @@ export async function request<T>(
   } = {}
 ): Promise<T> {
   const { method = "GET", body } = options
+  const isFile = body instanceof FormData
   const headers: Record<string, string> = { Accept: "application/json" }
   if (method !== "GET") {
     headers["X-XSRF-TOKEN"] = csrfToken()
-    headers["Content-Type"] = "application/json"
+    // For a file, the browser writes the type with its separator.
+    if (!isFile) headers["Content-Type"] = "application/json"
   }
 
   let response: Response
@@ -50,7 +52,7 @@ export async function request<T>(
       method,
       headers,
       credentials: "same-origin",
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: isFile || body === undefined ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, "OFFLINE", OFFLINE_MESSAGE)

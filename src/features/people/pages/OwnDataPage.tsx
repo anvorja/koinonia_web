@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
 import { AskAboutDataForm } from "@/features/people/components/AskAboutDataForm"
-import { RecordFacts } from "@/features/people/components/RecordFacts"
+import { OwnRecord } from "@/features/people/components/OwnRecord"
 import { WrittenData } from "@/features/people/components/WrittenData"
 import { useOwnData } from "@/features/people/hooks/usePeopleData"
 import { requestLabels, requestStates } from "@/features/people/labels"
@@ -34,6 +34,14 @@ export function OwnDataPage() {
         description="Todo lo que la iglesia tiene de ti en la aplicación."
       />
       <section className="space-y-4">
+        <h2 className="text-xl font-semibold">Lo que lleva la iglesia</h2>
+        {official ? (
+          <OwnRecord record={official} />
+        ) : (
+          <p>La iglesia todavía no ha registrado datos oficiales tuyos.</p>
+        )}
+      </section>
+      <section className="space-y-4">
         <h2 className="text-xl font-semibold">Lo que escribes tú</h2>
         {keeping?.status === "GIVEN" ? (
           <WrittenData saved={personal} />
@@ -53,17 +61,9 @@ export function OwnDataPage() {
         )}
       </section>
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Lo que lleva la iglesia</h2>
-        {official ? (
-          <RecordFacts record={official} />
-        ) : (
-          <p>La iglesia todavía no ha registrado datos oficiales tuyos.</p>
-        )}
-      </section>
-      <section className="space-y-4">
         <h2 className="text-xl font-semibold">Pedir un cambio</h2>
         <p className="max-w-prose text-muted-foreground">
-          Los datos oficiales los cambia la iglesia. Te responderá aquí.
+          Los demás datos oficiales los cambia la iglesia. Te responderá aquí.
         </p>
         <AskAboutDataForm />
         {requests.length > 0 && (

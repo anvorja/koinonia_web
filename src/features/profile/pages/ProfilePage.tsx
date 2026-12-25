@@ -67,6 +67,14 @@ export function ProfilePage() {
             <div className="flex flex-wrap gap-3">
               {account.verifiesPeople && (
                 <Link
+                  to="/administracion/fichas"
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Fichas
+                </Link>
+              )}
+              {account.verifiesPeople && (
+                <Link
                   to="/administracion/invitaciones"
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >

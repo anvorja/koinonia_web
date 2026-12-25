@@ -686,8 +686,21 @@ describe("privacy", () => {
       membership: "MEMBER",
       attendingSince: null,
       memberSince: "2019-08-18",
+      baptism: "UNVERIFIED",
       baptizedOn: null,
+      email: "ana@ejemplo.test",
+      neighborhood: "Belén",
+      occupation: null,
+      campus: "Norte",
+      reviewed: true,
       version: 1,
+      figures: {
+        age: 36,
+        ageGroup: "ADULT",
+        nextBirthday: "2027-05-14",
+        yearsAttending: 0,
+        yearsAsMember: 7,
+      },
     },
     requests: [],
     visibility: "HIDDEN",
@@ -847,9 +860,246 @@ describe("privacy", () => {
     await userEvent.type(screen.getByLabelText("Motivo o soporte"), "Acta")
     await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
     expect(await screen.findByRole("alert")).toHaveTextContent(/Otra persona/)
+    const { reviewed, figures, ...facts } = own.official
+    expect(reviewed && figures).toBeTruthy()
     expect(JSON.parse(String(sent(fetchMock, "PUT")[0][1]?.body))).toEqual({
-      ...own.official,
+      ...facts,
+      occupation: "",
       note: "Acta",
     })
+  })
+
+  it("asks someone registered by the church to review their data", async () => {
+    const official = { ...own.official, reviewed: false }
+    const fetchMock = open("/inicio", {
+      ...signedIn,
+      "GET /api/v1/me/data": [200, { ...own, official }],
+      "GET /api/v1/me/privacy": [200, nothing],
+      "PUT /api/v1/me/record": [200, own],
+    })
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Revisar mis datos" })
+    )
+    expect(await screen.findByText("36 años (adultez)")).toBeVisible()
+    expect(screen.getByText("Menos de un año")).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Mis datos están bien" })
+    )
+    expect(await screen.findByText("Datos guardados")).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Mis datos están bien" })
+    ).not.toBeInTheDocument()
+    expect(sent(fetchMock, "PUT")[0][1]?.body).toBe(
+      '{"neighborhood":"Belén","occupation":null,"version":1}'
+    )
+  })
+})
+
+describe("records", () => {
+  const office = {
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, pastor] as Reply,
+  }
+  const jobs = "/api/v1/admin/import-jobs"
+  const job = {
+    id: "j1",
+    fileName: "personas.xlsx",
+    status: "PENDING",
+    ignoredColumns: ["contraseña"],
+    createdAt: "2026-12-25T12:00:00Z",
+    finishedAt: null,
+    totals: null,
+  }
+  const row = {
+    number: 2,
+    sourceCode: "K-1",
+    name: "Rosa Prueba",
+    birthDate: null,
+    status: "NEW",
+    problems: [],
+    differences: [],
+    matches: [],
+  }
+  const calls = (fetchMock: ReturnType<typeof open>, method: string) =>
+    fetchMock.mock.calls.filter(([, o]) => o?.method === method)
+
+  it("uploads the file and confirms only what was approved", async () => {
+    const fetchMock = open("/administracion/importar", {
+      ...office,
+      [`GET ${jobs}`]: [200, []],
+      [`POST ${jobs}`]: [201, job],
+      [`GET ${jobs}/j1`]: [
+        200,
+        {
+          job,
+          review: "seen",
+          results: [],
+          rows: [
+            row,
+            {
+              ...row,
+              number: 3,
+              name: "Luis Prueba",
+              status: "CHANGED",
+              differences: [
+                { field: "MEMBERSHIP", before: "NEWCOMER", after: "MEMBER" },
+              ],
+            },
+            {
+              ...row,
+              number: 4,
+              name: "Sin fecha",
+              status: "INVALID",
+              problems: ["fecha_nacimiento: usa una fecha."],
+            },
+          ],
+        },
+      ],
+      [`POST ${jobs}/j1/confirm`]: [
+        409,
+        { code: "IMPORT_OUTDATED", message: "Las fichas cambiaron." },
+      ],
+    })
+    await userEvent.upload(
+      await screen.findByLabelText("Archivo de Excel"),
+      new File(["x"], "personas.xlsx")
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Revisar el archivo" })
+    )
+    expect(
+      await screen.findByRole("heading", { name: "Vas a registrar 1" })
+    ).toBeVisible()
+    const [, sentFile] = calls(fetchMock, "POST")[0]
+    expect(sentFile?.body).toBeInstanceOf(FormData)
+    expect(sentFile?.headers).not.toHaveProperty("Content-Type")
+    expect(screen.getByText(/contraseña/)).toBeVisible()
+    expect(screen.getByText("fecha_nacimiento: usa una fecha.")).toBeVisible()
+    expect(screen.getByText(/de Nuevo congregante a/)).toBeVisible()
+    await userEvent.click(screen.getByRole("checkbox"))
+    expect(
+      screen.getByRole("heading", { name: "Vas a registrar 1 y actualizar 1" })
+    ).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Confirmar importación" })
+    )
+    expect(await screen.findByRole("alert")).toHaveTextContent(/cambiaron/)
+    expect(calls(fetchMock, "POST")[1][1]?.body).toBe(
+      '{"review":"seen","approvedRows":[3]}'
+    )
+  })
+
+  it("shows the temporary passwords only once", async () => {
+    open("/administracion/importar/j1", {
+      ...office,
+      [`GET ${jobs}/j1`]: [
+        200,
+        {
+          job: {
+            ...job,
+            status: "CONFIRMED",
+            totals: { created: 2, updated: 0, skipped: 0, rejected: 0 },
+          },
+          review: null,
+          rows: [],
+          results: ["r1", "r2"].map((recordId, index) => ({
+            number: index + 2,
+            sourceCode: null,
+            outcome: "CREATED",
+            recordId,
+            problems: [],
+          })),
+        },
+      ],
+      "POST /api/v1/admin/record-accesses": [
+        200,
+        [
+          {
+            recordId: "r1",
+            name: "Rosa Prueba",
+            email: "rosa@ejemplo.test",
+            temporaryPassword: "ABCD-EFGH-JKLM-NPQR",
+            problem: null,
+          },
+          {
+            recordId: "r2",
+            name: "Luis Prueba",
+            email: null,
+            temporaryPassword: null,
+            problem: "Falta su correo.",
+          },
+        ],
+      ],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Dar acceso a las nuevas" })
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Crear clave temporal" })
+    )
+    expect(await screen.findByText("ABCD-EFGH-JKLM-NPQR")).toBeVisible()
+    expect(screen.getByText(/Falta su correo/)).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Ya las anoté" }))
+    expect(screen.queryByText("ABCD-EFGH-JKLM-NPQR")).not.toBeInTheDocument()
+  })
+
+  it("warns before registering someone twice", async () => {
+    const fetchMock = open("/administracion/fichas/nueva", {
+      ...office,
+      "POST /api/v1/admin/records": [
+        409,
+        { code: "POSSIBLE_DUPLICATE", message: "Ya hay una ficha." },
+      ],
+    })
+    await userEvent.type(
+      await screen.findByLabelText("Nombre completo"),
+      "Rosa Prueba"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Es otra persona, guardar" })
+    )
+    await waitFor(() => expect(calls(fetchMock, "POST")).toHaveLength(2))
+    expect(
+      calls(fetchMock, "POST").map(
+        ([, o]) => JSON.parse(String(o?.body)).anyway
+      )
+    ).toEqual([false, true])
+  })
+
+  it("finds people by name and keeps the search in the address", async () => {
+    open("/administracion/fichas?nombre=rosa", {
+      ...office,
+      "GET /api/v1/admin/records?name=rosa&page=0": [
+        200,
+        {
+          total: 51,
+          pageSize: 50,
+          items: [
+            {
+              id: "r1",
+              legalName: "Rosa Prueba",
+              membership: "MEMBER",
+              campus: "Norte",
+              sourceCode: "K-1",
+              hasAccount: false,
+            },
+          ],
+        },
+      ],
+    })
+    expect(
+      await screen.findByText("Miembro, sede Norte, sin cuenta")
+    ).toBeVisible()
+    expect(screen.getByText("Página 1 de 2")).toBeVisible()
+    expect(screen.getByLabelText("Buscar por nombre")).toHaveValue("rosa")
+  })
+
+  it("does not open the records to other people", async () => {
+    open("/administracion/fichas", {
+      ...office,
+      "GET /api/v1/me": [200, visitor],
+    })
+    expect(await screen.findByText(/no lleva las fichas/)).toBeVisible()
   })
 })

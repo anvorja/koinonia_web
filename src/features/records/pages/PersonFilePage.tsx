@@ -1,30 +1,65 @@
-import { useState } from "react"
 import { useParams } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
-import { Button } from "@/components/ui/button"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import type { PersonFile } from "@/features/people/api/people"
-import { RecordFacts } from "@/features/people/components/RecordFacts"
-import { RecordForm } from "@/features/people/components/RecordForm"
-import { usePersonFile } from "@/features/people/hooks/usePeopleData"
+import { EditableFacts } from "@/features/people/components/EditableFacts"
+import { Facts } from "@/features/people/components/Facts"
+import { useOfficeChange } from "@/features/people/hooks/usePeopleData"
+import { recordRows } from "@/features/people/labels"
+import { saveRecord } from "@/features/records/api/records"
+import type { FileRef } from "@/features/records/api/records"
+import { GiveAccess } from "@/features/records/components/GiveAccess"
+import { RecordForm } from "@/features/records/components/RecordForm"
+import { usePersonFile } from "@/features/records/hooks/useRecords"
 import { useAuth } from "@/hooks/useAuth"
 import { dayOf, formatDate } from "@/lib/dates"
 
-export function PersonFilePage() {
+/** @param by what the id of the address is */
+export function PersonFilePage({ by }: { by: "account" | "record" }) {
   const { id = "" } = useParams()
+  return (
+    <FileOf
+      key={id}
+      file={by === "account" ? { accountId: id } : { recordId: id }}
+    />
+  )
+}
+
+function FileOf({ file: ref }: { file: FileRef }) {
   const { account } = useAuth()
-  const { data: file, error, refetch } = usePersonFile(id)
+  const { data: file, error, refetch } = usePersonFile(ref)
   if (account?.secondFactorNeeded) return <SecondFactorNotice />
   if (error) return <ErrorNotice error={error} onRetry={() => void refetch()} />
   if (!file) return <p role="status">Cargando…</p>
+  const name =
+    ("recordId" in ref ? file.official?.legalName : file.displayName) ??
+    "Sin nombre"
   return (
     <div className="space-y-12">
       <PageHeader
-        title={file.displayName ?? "Sin nombre"}
-        description={`Código ${file.code}. Queda registro de quién consulta esta ficha.`}
+        title={name}
+        description={`${file.code ? `Código ${file.code}.` : "Todavía no tiene cuenta."} Queda registro de quién consulta esta ficha.`}
       />
-      <Official key={id} accountId={id} file={file} />
+      <Official file={file} fileRef={ref} />
+      {file.recordId && !file.self && (
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold">Acceso a Koinonía</h2>
+          {file.code ? (
+            <GiveAccess
+              recordIds={[file.recordId]}
+              label="Dar otra clave temporal"
+              message="Solo sirve si la persona todavía no ha elegido su propia clave. La anterior dejará de funcionar."
+            />
+          ) : (
+            <GiveAccess
+              recordIds={[file.recordId]}
+              label="Dar acceso"
+              message="Crearemos su cuenta ya verificada, con una clave temporal que solo verás una vez."
+            />
+          )}
+        </section>
+      )}
       <Contact contact={file.contact} />
       {file.history.length > 0 && (
         <section className="space-y-4">
@@ -42,7 +77,7 @@ export function PersonFilePage() {
                     </span>
                   </summary>
                   <div className="py-3">
-                    <RecordFacts record={change.result} />
+                    <Facts rows={recordRows(change.result)} />
                   </div>
                 </details>
               </li>
@@ -54,40 +89,43 @@ export function PersonFilePage() {
   )
 }
 
-function Official({
-  accountId,
-  file,
-}: {
-  accountId: string
-  file: PersonFile
-}) {
-  const [editing, setEditing] = useState(false)
+function Official({ file, fileRef }: { file: PersonFile; fileRef: FileRef }) {
+  const save = useOfficeChange(saveRecord)
+  const rows = file.official ? recordRows(file.official) : []
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Datos oficiales</h2>
-      {editing ? (
-        <RecordForm
-          accountId={accountId}
-          record={file.official}
-          onClose={() => setEditing(false)}
-        />
-      ) : (
+      {file.self ? (
         <>
-          {file.official ? (
-            <RecordFacts record={file.official} />
-          ) : (
-            <p>Todavía no hay datos registrados.</p>
-          )}
-          {file.self ? (
-            <p className="max-w-prose text-muted-foreground">
-              Es tu propia ficha: la debe cambiar otra persona.
-            </p>
-          ) : (
-            <Button variant="outline" onClick={() => setEditing(true)}>
-              {file.official ? "Editar" : "Registrar"}
-            </Button>
-          )}
+          <Facts rows={rows} />
+          <p className="max-w-prose text-muted-foreground">
+            Es tu propia ficha: la debe cambiar otra persona.
+          </p>
         </>
+      ) : (
+        <EditableFacts
+          rows={rows}
+          empty="Todavía no hay datos registrados."
+          editLabel={file.official ? "Editar" : "Registrar"}
+          form={(close) => (
+            <RecordForm
+              record={file.official}
+              pending={save.isPending}
+              error={save.error}
+              onEdit={save.reset}
+              onSubmit={(draft) =>
+                save.mutate(
+                  { file: fileRef, draft },
+                  { onSuccess: () => close(true) }
+                )
+              }
+              onCancel={() => {
+                save.reset()
+                close(false)
+              }}
+            />
+          )}
+        />
       )}
     </section>
   )

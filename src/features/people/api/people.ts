@@ -17,8 +17,29 @@ export type OfficialRecord = {
   membership: Membership
   attendingSince: string | null
   memberSince: string | null
+  baptism: Baptism
   baptizedOn: string | null
+  email: string | null
+  neighborhood: string | null
+  occupation: string | null
+  campus: string | null
+  /** The person already looked at it. */
+  reviewed: boolean
   version: number
+  /** Calculated by the server each time; null in the history. */
+  figures: Figures | null
+}
+
+export type Baptism = "CONFIRMED" | "NOT_BAPTIZED" | "UNVERIFIED"
+
+export type AgeGroup = "CHILD" | "TEENAGER" | "YOUNG" | "ADULT" | "SENIOR"
+
+export type Figures = {
+  age: number | null
+  ageGroup: AgeGroup | null
+  nextBirthday: string | null
+  yearsAttending: number | null
+  yearsAsMember: number | null
 }
 
 export type RequestKind = "CORRECTION" | "DELETION"
@@ -49,8 +70,12 @@ export type OwnData = {
 }
 
 export type PersonFile = {
+  /** Null while the church keeps nothing about this account. */
+  recordId: string | null
   displayName: string | null
-  code: string
+  /** Null while the person has no account. */
+  code: string | null
+  sourceCode: string | null
   self: boolean
   /** Null when the person does not allow the church to keep it. */
   contact: {
@@ -78,20 +103,12 @@ export const fetchOwnData = () => request<OwnData>("/api/v1/me/data")
 export const saveOwnData = (body: PersonalData) =>
   request<OwnData>("/api/v1/me/data", { method: "PUT", body })
 
+export const updateOwnRecord = (
+  body: Pick<OfficialRecord, "neighborhood" | "occupation" | "version">
+) => request<OwnData>("/api/v1/me/record", { method: "PUT", body })
+
 export const askAboutData = (body: { kind: RequestKind; message: string }) =>
   request<DataRequest>("/api/v1/me/data-requests", { method: "POST", body })
-
-const recordOf = (accountId: string) =>
-  `/api/v1/admin/accounts/${encodeURIComponent(accountId)}/record`
-
-export const fetchPersonFile = (accountId: string) =>
-  request<PersonFile>(recordOf(accountId))
-
-export const saveRecord = ({
-  accountId,
-  ...body
-}: OfficialRecord & { accountId: string; note: string }) =>
-  request<null>(recordOf(accountId), { method: "PUT", body })
 
 export const fetchOpenRequests = () =>
   request<OpenRequest[]>("/api/v1/admin/data-requests")
