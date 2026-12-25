@@ -1159,3 +1159,191 @@ describe("records", () => {
     expect(await screen.findByText(/no lleva las fichas/)).toBeVisible()
   })
 })
+
+describe("verification", () => {
+  const own = "/api/v1/me/declaration"
+  const queue = "/api/v1/admin/declarations"
+  const declared = {
+    legalName: "Olga Prueba",
+    birthDate: "1970-04-05",
+    membership: "MEMBER",
+    attendingSince: null,
+    baptism: "CONFIRMED",
+    phone: null,
+    reference: "El coro",
+    status: "OPEN",
+    version: 3,
+    sentAt: "2026-12-25T12:00:00Z",
+    answer: null,
+  }
+  const allowed = {
+    policyVersion: 1,
+    choices: [{ purpose: "PERSONAL_DATA", status: "GIVEN", requires: null }],
+    history: [],
+  }
+  const outside = {
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, visitor] as Reply,
+    "GET /api/v1/me/privacy": [200, allowed] as Reply,
+  }
+  const office = {
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, pastor] as Reply,
+    [`GET ${queue}`]: [
+      200,
+      [
+        {
+          accountId: "o1",
+          legalName: "Olga Prueba",
+          displayName: "Olga",
+          code: "0000OLGA",
+          sentAt: "2026-12-25T12:00:00Z",
+        },
+      ],
+    ] as Reply,
+    [`GET ${queue}/o1`]: [
+      200,
+      {
+        declaration: declared,
+        displayName: "Olga",
+        code: "0000OLGA",
+        withdrawn: true,
+        self: false,
+        similar: [
+          {
+            id: "r1",
+            taken: false,
+            record: {
+              ...declared,
+              legalName: "Olga María Prueba",
+              baptism: "UNVERIFIED",
+              figures: null,
+            },
+          },
+        ],
+      },
+    ] as Reply,
+  }
+  const sent = (fetchMock: ReturnType<typeof open>, method: string) =>
+    fetchMock.mock.calls
+      .filter(([, o]) => o?.method === method)
+      .map(([url, o]) => [url, JSON.parse(String(o?.body))])
+
+  it("lets someone outside declare who they are and shows that it arrived", async () => {
+    const fetchMock = open("/verificacion", {
+      ...outside,
+      [`GET ${own}`]: [200, { declaration: null }],
+      [`PUT ${own}`]: [200, { declaration: declared }],
+    })
+    await userEvent.type(
+      await screen.findByLabelText("Nombre completo"),
+      "Olga Prueba"
+    )
+    await userEvent.selectOptions(
+      screen.getByLabelText("Tu relación con la iglesia"),
+      "Soy miembro"
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enviar a la iglesia" })
+    )
+    expect(await screen.findByText("Recibimos tus datos")).toBeVisible()
+    expect(screen.queryByLabelText("Nombre completo")).not.toBeInTheDocument()
+    expect(sent(fetchMock, "PUT")).toEqual([
+      [own, expect.objectContaining({ membership: "MEMBER", birthDate: null })],
+    ])
+  })
+
+  it("asks for permission before anything, and shows why it was not accepted", async () => {
+    open("/verificacion", {
+      ...outside,
+      "GET /api/v1/me/privacy": [
+        200,
+        {
+          ...allowed,
+          choices: [{ ...allowed.choices[0], status: "NOT_GIVEN" }],
+        },
+      ],
+      [`GET ${own}`]: [200, { declaration: null }],
+    })
+    expect(await screen.findByRole("switch")).not.toBeChecked()
+    expect(screen.queryByLabelText("Nombre completo")).not.toBeInTheDocument()
+    cleanup()
+    open("/verificacion", {
+      ...outside,
+      [`GET ${own}`]: [
+        200,
+        {
+          declaration: {
+            ...declared,
+            status: "REJECTED",
+            answer: "Falta tu apellido",
+          },
+        },
+      ],
+    })
+    expect(await screen.findByText("Falta tu apellido")).toBeVisible()
+    expect(screen.getByLabelText("Nombre completo")).toHaveValue("Olga Prueba")
+  })
+
+  it("joins an account to the record that the church had", async () => {
+    const fetchMock = open("/administracion/verificaciones", {
+      ...office,
+      [`POST ${queue}/o1/join`]: [204, null],
+      "GET /api/v1/admin/records/r1": [500, { code: "X", message: "La ficha" }],
+    })
+    await userEvent.click(await screen.findByRole("link", { name: /Olga/ }))
+    expect(await screen.findByText("Dice que sí")).toBeVisible()
+    expect(screen.getByText(/ya le retiró la verificación/)).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: /Es esta persona/ })
+    )
+    await userEvent.type(
+      screen.getByLabelText("¿Cómo confirmaste quién es?"),
+      "Vino a la oficina"
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Unir y verificar" })
+    )
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST")).toEqual([
+        [
+          `${queue}/o1/join`,
+          { recordId: "r1", note: "Vino a la oficina", version: 3 },
+        ],
+      ])
+    )
+    expect(await screen.findByText("La ficha")).toBeVisible()
+    expect(
+      fetchMock.mock.calls.filter(([url]) => url === `${queue}/o1`)
+    ).toHaveLength(1)
+  })
+
+  it("does not make official a baptism that was only declared", async () => {
+    const fetchMock = open("/administracion/verificaciones/o1", {
+      ...office,
+      [`POST ${queue}/o1/record`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Crear una ficha nueva" })
+    )
+    expect(screen.getByLabelText("Nombre completo")).toHaveValue("Olga Prueba")
+    await userEvent.type(
+      screen.getByLabelText("Motivo o soporte"),
+      "La conoce el pastor"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST")).toEqual([
+        [
+          `${queue}/o1/record`,
+          expect.objectContaining({
+            baptism: "UNVERIFIED",
+            membership: "NEWCOMER",
+            version: 3,
+            anyway: false,
+          }),
+        ],
+      ])
+    )
+  })
+})

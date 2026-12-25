@@ -20,9 +20,12 @@ export function useDecision() {
     onSuccess: (privacy) => client.setQueryData(queryKeys.privacy, privacy),
     onSettled: () =>
       Promise.all(
-        [queryKeys.privacy, queryKeys.ownData, queryKeys.policy].map(
-          (queryKey) => client.invalidateQueries({ queryKey })
-        )
+        [
+          queryKeys.privacy,
+          queryKeys.ownData,
+          queryKeys.ownDeclaration,
+          queryKeys.policy,
+        ].map((queryKey) => client.invalidateQueries({ queryKey }))
       ),
   })
 }

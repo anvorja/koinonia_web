@@ -45,8 +45,8 @@ export function useOfficeChange<I, O>(change: (input: I) => Promise<O>) {
     mutationFn: change,
     onSuccess: () =>
       Promise.all(
-        [queryKeys.records, queryKeys.dataRequests].map((queryKey) =>
-          client.invalidateQueries({ queryKey })
+        [queryKeys.records, queryKeys.dataRequests, queryKeys.declarations].map(
+          (queryKey) => client.invalidateQueries({ queryKey })
         )
       ),
   })

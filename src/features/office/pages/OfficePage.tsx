@@ -9,6 +9,7 @@ import { useOpenRequests } from "@/features/people/hooks/usePeopleData"
 import { requestLabels } from "@/features/people/labels"
 import { OfficeOnly } from "@/features/records/components/OfficeOnly"
 import { RecentImports } from "@/features/records/components/RecentImports"
+import { WaitingList } from "@/features/verification/components/WaitingList"
 import { dayOf, formatDate } from "@/lib/dates"
 
 export function OfficePage() {
@@ -39,6 +40,15 @@ export function OfficePage() {
       <OfficeOnly>
         <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="space-y-8">
+            <Block
+              title="Verificaciones"
+              more={{
+                to: "/administracion/verificaciones",
+                label: "Ver todas",
+              }}
+            >
+              <WaitingList limit={5} />
+            </Block>
             <Requests />
           </div>
           <div className="space-y-8">

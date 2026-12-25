@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { fetchOpenRequests } from "@/features/people/api/people"
+import { useWaiting } from "@/features/verification/hooks/useDeclarations"
 import { useAuth } from "@/hooks/useAuth"
 import { queryKeys } from "@/lib/queries"
 
@@ -15,5 +16,9 @@ export function useOfficeWork(): Record<string, number> {
     queryFn: fetchOpenRequests,
     enabled,
   })
-  return { "/administracion/solicitudes": requests.data?.length ?? 0 }
+  const waiting = useWaiting(enabled)
+  return {
+    "/administracion/verificaciones": waiting.data?.length ?? 0,
+    "/administracion/solicitudes": requests.data?.length ?? 0,
+  }
 }

@@ -6,6 +6,7 @@ import {
   Mail,
   Network,
   ShieldCheck,
+  UserCheck,
 } from "lucide-react"
 import type { Account } from "@/features/auth/api/session"
 import type { Role } from "@/lib/roles"
@@ -33,6 +34,15 @@ export const officeSections: OfficeSection[] = [
     label: "Panel",
     hint: "Lo que espera respuesta",
     Icon: LayoutDashboard,
+    roles: keepers,
+    opens: keepsRecords,
+  },
+  {
+    to: "/administracion/verificaciones",
+    label: "Verificaciones",
+    hint: "Confirmar a quien se registró",
+    Icon: UserCheck,
+    covers: ["/administracion/verificaciones/"],
     roles: keepers,
     opens: keepsRecords,
   },
