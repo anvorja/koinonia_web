@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
+import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import { InvitationItem } from "@/features/invitations/components/InvitationItem"
 import { InviteForm } from "@/features/invitations/components/InviteForm"
 import { useInvitations } from "@/features/invitations/hooks/useInvitations"
@@ -12,6 +13,8 @@ export function InvitationsPage() {
       <PageHeader title="Invitaciones" />
       {account?.verifiesPeople ? (
         <Invitations />
+      ) : account?.secondFactorNeeded ? (
+        <SecondFactorNotice />
       ) : (
         <p className="max-w-prose">
           Tu cuenta no puede invitar personas. Si crees que debería, habla con

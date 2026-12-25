@@ -18,10 +18,19 @@ export type Account = {
   grantableRoles: Role[]
   /** May invite people and verify them. */
   verifiesPeople: boolean
+  /** May suspend accounts and see why they are suspended. */
+  suspendsPeople: boolean
+  /** Some roles wait until this person signs in with a second factor. */
+  secondFactorNeeded: boolean
 }
 
 export const fetchSession = () => request<Session>("/bff/session")
 export const fetchAccount = () => request<Account>("/api/v1/me")
+
+/** The provider asks for the second factor, or helps to set it up. */
+export function goToSecondFactor() {
+  window.location.assign("/oauth2/authorization/koinonia?mfa")
+}
 
 export function goToSignIn() {
   window.location.assign("/oauth2/authorization/koinonia")

@@ -4,6 +4,7 @@ import { QueryState } from "@/components/QueryState"
 import { buttonVariants } from "@/components/ui/button"
 import { EventList } from "@/features/agenda/components/EventList"
 import { useEvents } from "@/features/agenda/hooks/useEvents"
+import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import { pendingCode } from "@/features/invitations/pendingCode"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { useAuth } from "@/hooks/useAuth"
@@ -23,6 +24,7 @@ export function HomePage() {
             : "Te damos la bienvenida a Koinonía."
         }
       />
+      <SecondFactorNotice />
       {!account?.displayName && (
         <section className="space-y-4 rounded-2xl bg-secondary p-6">
           <h2 className="text-xl font-semibold">
@@ -43,7 +45,7 @@ export function HomePage() {
           Ver toda la agenda
         </Link>
       </section>
-      {!account?.communityAccess && (
+      {!account?.communityAccess && !account?.secondFactorNeeded && (
         <section className="max-w-prose space-y-2">
           <h2 className="text-xl font-semibold">Todo a su tiempo</h2>
           <p>

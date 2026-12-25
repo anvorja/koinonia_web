@@ -14,6 +14,9 @@ export type Person = Pick<Account, "displayName" | "code" | "verification"> & {
   self: boolean
   /** Named by the server configuration: nobody can change this account. */
   superAdmin: boolean
+  suspended: boolean
+  /** Only for those who may suspend. */
+  suspension: { reason: string; since: string } | null
   roles: RoleAssignment[]
 }
 
@@ -48,3 +51,14 @@ export const changeVerification = ({
     method: "PUT",
     body: { verified },
   })
+
+export type Suspension = { personId: string; reason: string }
+
+export const suspendAccount = ({ personId, reason }: Suspension) =>
+  request<null>(`${accounts}/${personId}/suspension`, {
+    method: "PUT",
+    body: { reason },
+  })
+
+export const reactivateAccount = (personId: string) =>
+  request<null>(`${accounts}/${personId}/suspension`, { method: "DELETE" })

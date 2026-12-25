@@ -7,6 +7,7 @@ export type AuthContextValue = {
   error: Error | null
   retry: () => void
   signIn: () => void
+  confirmIdentity: () => void
   signOut: () => Promise<void>
 }
 

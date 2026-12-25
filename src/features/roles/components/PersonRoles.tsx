@@ -3,8 +3,10 @@ import { Button } from "@/components/ui/button"
 import type { Person } from "@/features/roles/api/roles"
 import { AssignedRole } from "@/features/roles/components/AssignedRole"
 import { GrantRoleForm } from "@/features/roles/components/GrantRoleForm"
+import { PersonSuspension } from "@/features/roles/components/PersonSuspension"
 import { PersonVerification } from "@/features/roles/components/PersonVerification"
 import { useAuth } from "@/hooks/useAuth"
+import { dayOf, formatDate } from "@/lib/dates"
 import { roleLabels, rolesToOffer } from "@/lib/roles"
 import type { Role } from "@/lib/roles"
 
@@ -18,12 +20,11 @@ export function PersonRoles({
   const [adding, setAdding] = useState(false)
   const { account } = useAuth()
   const locked = person.self || person.superAdmin
-  const options = locked ? [] : rolesToOffer(grantable, person)
-  // Without verification the roles stop working, so it needs power over them.
-  const canVerify =
-    !locked &&
-    account?.verifiesPeople === true &&
-    person.roles.every(({ role }) => grantable.includes(role))
+  const options =
+    locked || person.suspended ? [] : rolesToOffer(grantable, person)
+  // Both changes stop the roles of the person, so they need power over them.
+  const hasAuthority =
+    !locked && person.roles.every(({ role }) => grantable.includes(role))
   const name = person.displayName ?? "Sin nombre"
 
   return (
@@ -40,6 +41,13 @@ export function PersonRoles({
           {person.verification !== "VERIFIED" && ", sin verificar"}
         </p>
       </div>
+      {person.suspended && (
+        <p className="max-w-prose break-words">
+          <span className="font-medium">Cuenta suspendida</span>
+          {person.suspension &&
+            ` desde el ${formatDate(dayOf(person.suspension.since))}. Motivo: ${person.suspension.reason}`}
+        </p>
+      )}
       {person.superAdmin && (
         <p className="max-w-prose">
           {roleLabels.SUPER_ADMIN}. Su acceso se define en el servidor y no se
@@ -75,7 +83,14 @@ export function PersonRoles({
           </Button>
         )
       )}
-      {canVerify && !adding && <PersonVerification person={person} />}
+      {hasAuthority && !adding && (
+        <div className="space-y-2">
+          {account?.verifiesPeople && !person.suspended && (
+            <PersonVerification person={person} />
+          )}
+          {account?.suspendsPeople && <PersonSuspension person={person} />}
+        </div>
+      )}
     </li>
   )
 }

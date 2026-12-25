@@ -2,6 +2,7 @@ import { useId, useState } from "react"
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
 import { fieldClass } from "@/components/ui/field"
+import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import { PersonRoles } from "@/features/roles/components/PersonRoles"
 import { usePeople } from "@/features/roles/hooks/usePeople"
 import { useAuth } from "@/hooks/useAuth"
@@ -22,6 +23,8 @@ export function RolesPage() {
       />
       {grantable.length > 0 ? (
         <PeopleWithRoles grantable={grantable} />
+      ) : account?.secondFactorNeeded ? (
+        <SecondFactorNotice />
       ) : (
         <p className="max-w-prose">
           Tu cuenta no puede asignar roles. Si crees que debería, habla con la

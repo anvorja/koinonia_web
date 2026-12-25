@@ -22,6 +22,8 @@ const visitor = {
   roles: [],
   grantableRoles: [],
   verifiesPeople: false,
+  suspendsPeople: false,
+  secondFactorNeeded: false,
 }
 const pastor = {
   ...visitor,
@@ -30,6 +32,7 @@ const pastor = {
   roles: ["PASTOR"],
   grantableRoles: ["PASTOR", "SECRETARY", "GROUP_LEADER"],
   verifiesPeople: true,
+  suspendsPeople: true,
 }
 const ana = {
   id: "a1",
@@ -38,6 +41,8 @@ const ana = {
   verification: "VERIFIED",
   self: false,
   superAdmin: false,
+  suspended: false,
+  suspension: null,
   roles: [{ id: "r1", role: "SECRETARY", lastDay: "2099-01-04" }],
 }
 const people = "/api/v1/admin/accounts"
@@ -473,5 +478,78 @@ describe("invitations", () => {
       const put = fetchMock.mock.calls.find(([, o]) => o?.method === "PUT")
       expect(put?.[1]?.body).toBe('{"verified":false}')
     })
+  })
+})
+
+describe("account protection", () => {
+  it("asks for a second factor before opening a privileged role", async () => {
+    vi.stubGlobal("location", { ...window.location, assign: vi.fn() })
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [
+        200,
+        {
+          ...pastor,
+          grantableRoles: [],
+          verifiesPeople: false,
+          suspendsPeople: false,
+          secondFactorNeeded: true,
+        },
+      ],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Confirmar con un código" })
+    )
+    expect(window.location.assign).toHaveBeenCalledWith(
+      "/oauth2/authorization/koinonia?mfa"
+    )
+    expect(fetchMock.mock.calls.some(([url]) => url.startsWith(people))).toBe(
+      false
+    )
+  })
+
+  it("suspends an account with a reason", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [200, [ana]],
+      [`PUT ${people}/a1/suspension`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Suspender la cuenta de Ana",
+      })
+    )
+    await userEvent.type(screen.getByLabelText("Motivo"), "Cuenta robada")
+    await userEvent.click(screen.getByRole("button", { name: "Suspender" }))
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Motivo")).not.toBeInTheDocument()
+    )
+    const put = fetchMock.mock.calls.find(([, o]) => o?.method === "PUT")
+    expect(put?.[1]?.body).toBe('{"reason":"Cuenta robada"}')
+  })
+
+  it("shows why an account is suspended and only offers to reactivate it", async () => {
+    open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [
+        200,
+        [
+          {
+            ...ana,
+            suspended: true,
+            suspension: { reason: "Robada", since: "2026-12-25T12:00:00Z" },
+          },
+        ],
+      ],
+    })
+    expect(await screen.findByText(/Motivo: Robada/)).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Reactivar la cuenta de Ana" })
+    ).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: /Dar un rol|verificación/ })
+    ).not.toBeInTheDocument()
   })
 })

@@ -6,6 +6,7 @@ import type { AuthContextValue } from "@/contexts/AuthContext"
 import {
   fetchAccount,
   fetchSession,
+  goToSecondFactor,
   goToSignIn,
   signOut,
 } from "@/features/auth/api/session"
@@ -39,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       error,
       retry: () => void (session.error ? session.refetch() : account.refetch()),
       signIn: goToSignIn,
+      confirmIdentity: goToSecondFactor,
       signOut,
     }
   }, [session, account])

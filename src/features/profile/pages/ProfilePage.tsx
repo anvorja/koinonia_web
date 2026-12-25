@@ -3,6 +3,7 @@ import { cn } from "cn"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import { AccountSummary } from "@/features/profile/components/AccountSummary"
 import { AppearanceSetting } from "@/features/profile/components/AppearanceSetting"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
@@ -14,6 +15,7 @@ export function ProfilePage() {
   return (
     <div className="space-y-12">
       <PageHeader title="Perfil" />
+      <SecondFactorNotice />
       {status === "authenticated" && (
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">Tu nombre</h2>
@@ -21,7 +23,7 @@ export function ProfilePage() {
         </section>
       )}
       {account && <AccountSummary account={account} />}
-      {account && !account.communityAccess && (
+      {account && !account.communityAccess && !account.secondFactorNeeded && (
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">Invitación</h2>
           <p className="max-w-prose">
