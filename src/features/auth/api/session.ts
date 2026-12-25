@@ -1,0 +1,35 @@
+import { request } from "@/lib/api"
+
+export type Session = {
+  authenticated: boolean
+  csrfParameter: string
+  csrfToken: string
+}
+
+export type Account = {
+  displayName: string | null
+  verification: "NOT_STARTED" | "PENDING" | "VERIFIED" | "REJECTED" | "REVOKED"
+  communityAccess: boolean
+}
+
+export const fetchSession = () => request<Session>("/bff/session")
+export const fetchAccount = () => request<Account>("/api/v1/me")
+
+export function goToSignIn() {
+  window.location.assign("/oauth2/authorization/koinonia")
+}
+
+/** A real form post: the browser must follow the provider's own sign out page. */
+export async function signOut() {
+  const session = await fetchSession()
+  const form = document.createElement("form")
+  form.method = "post"
+  form.action = "/logout"
+  const token = document.createElement("input")
+  token.type = "hidden"
+  token.name = session.csrfParameter
+  token.value = session.csrfToken
+  form.append(token)
+  document.body.append(form)
+  form.submit()
+}

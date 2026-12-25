@@ -1,0 +1,55 @@
+import { Link } from "react-router"
+import { cn } from "@/lib/utils"
+import { QueryState } from "@/components/QueryState"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { EventList } from "@/features/agenda/components/EventList"
+import { useEvents } from "@/features/agenda/hooks/useEvents"
+import { useAuth } from "@/hooks/useAuth"
+
+export function LandingPage() {
+  const events = useEvents()
+  const { signIn } = useAuth()
+  return (
+    <div className="space-y-14">
+      <title>Koinonía</title>
+      <section className="space-y-6 rounded-3xl bg-[#1f5a48] px-6 py-12 text-[#fdfefd] md:px-12 md:py-16">
+        <h1 className="max-w-[16ch] text-4xl leading-tight font-bold tracking-tight md:text-5xl">
+          Bienvenido, estamos felices de recibirte
+        </h1>
+        <p className="max-w-[45ch] text-lg text-[#dfebe5]">
+          Conoce la iglesia, mira cuándo nos reunimos y acércate cuando quieras.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/primeros-pasos"
+            className={cn(
+              buttonVariants(),
+              "bg-highlight text-highlight-foreground hover:bg-highlight/90"
+            )}
+          >
+            Conocer la iglesia
+          </Link>
+          <Button
+            variant="ghost"
+            className="border-[#dfebe5]/60 text-[#fdfefd] hover:bg-white/10 hover:text-[#fdfefd] dark:hover:bg-white/10"
+            onClick={signIn}
+          >
+            Ingresar
+          </Button>
+        </div>
+      </section>
+      <section className="space-y-6">
+        <h2 className="text-2xl font-bold">Próximos encuentros</h2>
+        <QueryState
+          query={events}
+          empty="Todavía no hay encuentros publicados."
+        >
+          {(items) => <EventList events={items.slice(0, 3)} />}
+        </QueryState>
+        <Link to="/agenda" className={buttonVariants({ variant: "secondary" })}>
+          Ver toda la agenda
+        </Link>
+      </section>
+    </div>
+  )
+}

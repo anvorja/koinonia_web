@@ -1,0 +1,61 @@
+import { Link } from "react-router"
+import { PageHeader } from "@/components/PageHeader"
+import { QueryState } from "@/components/QueryState"
+import { buttonVariants } from "@/components/ui/button"
+import { EventList } from "@/features/agenda/components/EventList"
+import { useEvents } from "@/features/agenda/hooks/useEvents"
+import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
+import { useAuth } from "@/hooks/useAuth"
+
+export function HomePage() {
+  const { account } = useAuth()
+  const events = useEvents()
+  return (
+    <div className="space-y-12">
+      <PageHeader
+        title={account?.displayName ? `Hola, ${account.displayName}` : "Hola"}
+        description={
+          account?.displayName
+            ? "Qué bueno encontrarnos de nuevo."
+            : "Te damos la bienvenida a Koinonía."
+        }
+      />
+      {!account?.displayName && (
+        <section className="space-y-4 rounded-2xl bg-secondary p-6">
+          <h2 className="text-xl font-semibold">
+            ¿Cómo quieres que te llamemos?
+          </h2>
+          <ProfileNameForm />
+        </section>
+      )}
+      <section className="space-y-6">
+        <h2 className="text-2xl font-bold">Próximos encuentros</h2>
+        <QueryState
+          query={events}
+          empty="Todavía no hay encuentros publicados."
+        >
+          {(items) => <EventList events={items.slice(0, 3)} />}
+        </QueryState>
+        <Link to="/agenda" className={buttonVariants({ variant: "secondary" })}>
+          Ver toda la agenda
+        </Link>
+      </section>
+      {!account?.communityAccess && (
+        <section className="max-w-prose space-y-2">
+          <h2 className="text-xl font-semibold">Todo a su tiempo</h2>
+          <p>
+            El directorio de la comunidad se abre cuando la iglesia confirma tu
+            identidad. Mientras tanto puedes leer{" "}
+            <Link
+              to="/primeros-pasos"
+              className="font-semibold text-secondary-foreground underline underline-offset-4"
+            >
+              Primeros Pasos
+            </Link>{" "}
+            y venir a los encuentros abiertos.
+          </p>
+        </section>
+      )}
+    </div>
+  )
+}
