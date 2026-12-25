@@ -5,6 +5,8 @@ export type Session = {
   authenticated: boolean
   csrfParameter: string
   csrfToken: string
+  /** The provider has no page to set up the authenticator app. */
+  secondFactorHere?: boolean
 }
 
 export type Account = {
@@ -28,6 +30,11 @@ export type Account = {
 
 export const fetchSession = () => request<Session>("/bff/session")
 export const fetchAccount = () => request<Account>("/api/v1/me")
+
+/** To set up the authenticator app, for a provider that does not do it. */
+export function goToAuthenticatorApp() {
+  window.location.assign("/segundo-factor")
+}
 
 /** The provider asks for the second factor, or helps to set it up. */
 export function goToSecondFactor() {

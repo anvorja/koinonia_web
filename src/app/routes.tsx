@@ -3,6 +3,7 @@ import { AppLayout } from "@/app/AppLayout"
 import { NotFoundPage } from "@/app/NotFoundPage"
 import { RequireAuth } from "@/app/RequireAuth"
 import { AgendaPage } from "@/features/agenda/pages/AgendaPage"
+import { SecondFactorPage } from "@/features/auth/pages/SecondFactorPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
 import { HomePage } from "@/features/home/pages/HomePage"
 import { LandingPage } from "@/features/home/pages/LandingPage"
@@ -45,6 +46,7 @@ export const routes: RouteObject[] = [
           { path: "/responsabilidades/:id", element: <ResponsibilityPage /> },
           { path: "/perfil/datos", element: <OwnDataPage /> },
           { path: "/perfil/privacidad", element: <PrivacyPage /> },
+          { path: "/segundo-factor", element: <SecondFactorPage /> },
           { path: "/verificacion", element: <DeclarePage /> },
           { path: "/administracion", element: <OfficePage /> },
           { path: "/administracion/roles", element: <RolesPage /> },

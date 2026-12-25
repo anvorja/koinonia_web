@@ -572,6 +572,42 @@ describe("account protection", () => {
     )
   })
 
+  it("sets up the authenticator app when the provider does not", async () => {
+    vi.stubGlobal("location", { ...window.location, assign: vi.fn() })
+    const fetchMock = open("/segundo-factor", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      "GET /bff/second-factor": [200, { pending: true }],
+      "POST /bff/second-factor": [
+        200,
+        { secret: "ABCDEFGH", uri: "otpauth://totp/x?secret=ABCDEFGH" },
+      ],
+      "PUT /bff/second-factor": [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ya tengo la app" })
+    )
+    expect(await screen.findByText("ABCD EFGH")).toBeVisible()
+    await userEvent.type(
+      screen.getByLabelText("Código de 6 números"),
+      "123 456"
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Comprobar el código" })
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ingresar con el código" })
+    )
+    expect(screen.queryByText("ABCD EFGH")).toBeNull()
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/bff/second-factor",
+      expect.objectContaining({ body: JSON.stringify({ code: "123 456" }) })
+    )
+    expect(window.location.assign).toHaveBeenCalledWith(
+      "/oauth2/authorization/koinonia?mfa"
+    )
+  })
+
   it("suspends an account with a reason", async () => {
     const fetchMock = open("/administracion/roles", {
       "GET /bff/session": session(true),

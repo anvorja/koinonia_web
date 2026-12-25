@@ -4,6 +4,7 @@ import { ApiError } from "@/lib/api"
 export const queryKeys = {
   session: ["session"],
   account: ["account"],
+  secondFactor: ["second-factor"],
   events: ["events"],
   welcome: ["welcome"],
   people: ["people"],
