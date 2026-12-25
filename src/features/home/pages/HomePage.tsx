@@ -6,6 +6,7 @@ import { EventList } from "@/features/agenda/components/EventList"
 import { useEvents } from "@/features/agenda/hooks/useEvents"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import { pendingCode } from "@/features/invitations/pendingCode"
+import { ReviewRecordNotice } from "@/features/people/components/ReviewRecordNotice"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { useAuth } from "@/hooks/useAuth"
 
@@ -25,6 +26,7 @@ export function HomePage() {
         }
       />
       <SecondFactorNotice />
+      <ReviewRecordNotice />
       {!account?.displayName && (
         <section className="space-y-4 rounded-2xl bg-secondary p-6">
           <h2 className="text-xl font-semibold">

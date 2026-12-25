@@ -10,10 +10,14 @@ import { InvitationPage } from "@/features/invitations/pages/InvitationPage"
 import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
 import { DataRequestsPage } from "@/features/people/pages/DataRequestsPage"
 import { OwnDataPage } from "@/features/people/pages/OwnDataPage"
-import { PersonFilePage } from "@/features/people/pages/PersonFilePage"
 import { PrivacyPage } from "@/features/people/pages/PrivacyPage"
 import { PolicyPage } from "@/features/privacy/pages/PolicyPage"
 import { ProfilePage } from "@/features/profile/pages/ProfilePage"
+import { ImportPage } from "@/features/records/pages/ImportPage"
+import { ImportsPage } from "@/features/records/pages/ImportsPage"
+import { NewRecordPage } from "@/features/records/pages/NewRecordPage"
+import { PersonFilePage } from "@/features/records/pages/PersonFilePage"
+import { RecordsPage } from "@/features/records/pages/RecordsPage"
 import { RolesPage } from "@/features/roles/pages/RolesPage"
 import { ResponsibilityPage } from "@/features/scopes/pages/ResponsibilityPage"
 import { ScopesPage } from "@/features/scopes/pages/ScopesPage"
@@ -40,8 +44,16 @@ export const routes: RouteObject[] = [
           { path: "/administracion/roles", element: <RolesPage /> },
           {
             path: "/administracion/personas/:id",
-            element: <PersonFilePage />,
+            element: <PersonFilePage by="account" />,
           },
+          { path: "/administracion/fichas", element: <RecordsPage /> },
+          { path: "/administracion/fichas/nueva", element: <NewRecordPage /> },
+          {
+            path: "/administracion/fichas/:id",
+            element: <PersonFilePage by="record" />,
+          },
+          { path: "/administracion/importar", element: <ImportsPage /> },
+          { path: "/administracion/importar/:id", element: <ImportPage /> },
           {
             path: "/administracion/solicitudes",
             element: <DataRequestsPage />,

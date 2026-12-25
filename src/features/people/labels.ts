@@ -1,4 +1,6 @@
 import type {
+  AgeGroup,
+  Baptism,
   DataRequest,
   Membership,
   OfficialRecord,
@@ -13,6 +15,27 @@ export const membershipLabels: Record<Membership, string> = {
   MEMBER: "Miembro",
   INACTIVE: "Inactivo",
 }
+
+export const baptismLabels: Record<Baptism, string> = {
+  CONFIRMED: "Confirmado",
+  NOT_BAPTIZED: "No se ha bautizado",
+  UNVERIFIED: "Sin verificar",
+}
+
+const ageGroupLabels: Record<AgeGroup, string> = {
+  CHILD: "niñez",
+  TEENAGER: "adolescencia",
+  YOUNG: "juventud",
+  ADULT: "adultez",
+  SENIOR: "persona mayor",
+}
+
+const years = (count: number | null | undefined) =>
+  count == null
+    ? null
+    : count === 0
+      ? "Menos de un año"
+      : `${count} ${count === 1 ? "año" : "años"}`
 
 export const requestLabels: Record<RequestKind, string> = {
   CORRECTION: "Corregir un dato",
@@ -44,9 +67,29 @@ export const recordRows = (record: OfficialRecord) =>
     ["Relación con la iglesia", membershipLabels[record.membership]],
     ["Fecha de nacimiento", record.birthDate && formatDate(record.birthDate)],
     [
+      "Edad",
+      record.figures?.ageGroup &&
+        `${years(record.figures.age)} (${ageGroupLabels[record.figures.ageGroup]})`,
+    ],
+    [
+      "Próximo cumpleaños",
+      record.figures?.nextBirthday && formatDate(record.figures.nextBirthday),
+    ],
+    [
       "Asiste desde",
       record.attendingSince && formatDate(record.attendingSince),
     ],
+    ["Años congregándose", years(record.figures?.yearsAttending)],
     ["Miembro desde", record.memberSince && formatDate(record.memberSince)],
-    ["Bautismo", record.baptizedOn && formatDate(record.baptizedOn)],
+    ["Antigüedad como miembro", years(record.figures?.yearsAsMember)],
+    [
+      "Bautismo",
+      record.baptizedOn
+        ? formatDate(record.baptizedOn)
+        : baptismLabels[record.baptism],
+    ],
+    ["Sede", record.campus],
+    ["Correo", record.email],
+    ["Barrio", record.neighborhood],
+    ["Ocupación", record.occupation],
   ])

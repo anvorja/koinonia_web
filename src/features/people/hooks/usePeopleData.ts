@@ -3,8 +3,8 @@ import {
   askAboutData,
   fetchOpenRequests,
   fetchOwnData,
-  fetchPersonFile,
   saveOwnData,
+  updateOwnRecord,
 } from "@/features/people/api/people"
 import { queryKeys } from "@/lib/queries"
 
@@ -19,6 +19,14 @@ export function useSaveOwnData() {
   })
 }
 
+export function useUpdateOwnRecord() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: updateOwnRecord,
+    onSuccess: (data) => client.setQueryData(queryKeys.ownData, data),
+  })
+}
+
 export function useAskAboutData() {
   const client = useQueryClient()
   return useMutation({
@@ -27,19 +35,11 @@ export function useAskAboutData() {
   })
 }
 
-/** Every reading is registered, so it is not repeated just because the window gets the focus. */
-export const usePersonFile = (accountId: string) =>
-  useQuery({
-    queryKey: [...queryKeys.records, accountId],
-    queryFn: () => fetchPersonFile(accountId),
-    refetchOnWindowFocus: false,
-  })
-
 export const useOpenRequests = () =>
   useQuery({ queryKey: queryKeys.dataRequests, queryFn: fetchOpenRequests })
 
 /** Changes that the office makes. */
-export function useOfficeChange<I>(change: (input: I) => Promise<null>) {
+export function useOfficeChange<I, O>(change: (input: I) => Promise<O>) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: change,
