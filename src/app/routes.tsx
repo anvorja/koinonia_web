@@ -1,0 +1,28 @@
+import type { RouteObject } from "react-router"
+import { AppLayout } from "@/app/AppLayout"
+import { NotFoundPage } from "@/app/NotFoundPage"
+import { RequireAuth } from "@/app/RequireAuth"
+import { AgendaPage } from "@/features/agenda/pages/AgendaPage"
+import { SignInPage } from "@/features/auth/pages/SignInPage"
+import { HomePage } from "@/features/home/pages/HomePage"
+import { LandingPage } from "@/features/home/pages/LandingPage"
+import { ProfilePage } from "@/features/profile/pages/ProfilePage"
+import { WelcomePage } from "@/features/welcome/pages/WelcomePage"
+
+export const routes: RouteObject[] = [
+  {
+    element: <AppLayout />,
+    children: [
+      { path: "/", element: <LandingPage /> },
+      { path: "/ingresar", element: <SignInPage /> },
+      { path: "/primeros-pasos", element: <WelcomePage /> },
+      { path: "/agenda", element: <AgendaPage /> },
+      { path: "/perfil", element: <ProfilePage /> },
+      {
+        element: <RequireAuth />,
+        children: [{ path: "/inicio", element: <HomePage /> }],
+      },
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+]

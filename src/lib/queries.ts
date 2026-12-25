@@ -1,0 +1,23 @@
+import { QueryClient } from "@tanstack/react-query"
+import { ApiError } from "@/lib/api"
+
+export const queryKeys = {
+  session: ["session"],
+  account: ["account"],
+  events: ["events"],
+  welcome: ["welcome"],
+} as const
+
+export const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 30_000,
+        // Only failures that can heal by themselves are repeated.
+        retry: (attempts, error) =>
+          attempts < 2 &&
+          error instanceof ApiError &&
+          (error.status === 0 || error.status >= 500),
+      },
+    },
+  })

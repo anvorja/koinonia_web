@@ -1,0 +1,49 @@
+/* Koinonía colors. Shapes: pill buttons, 16px surfaces, 12px fields. */
+:root {
+  color-scheme: light;
+  --background: #f4f7f5;
+  --foreground: #17251f;
+  --card: #fdfefd;
+  --card-foreground: #17251f;
+  --popover: #fdfefd;
+  --popover-foreground: #17251f;
+  --primary: #1f5a48;
+  --primary-foreground: #fdfefd;
+  --secondary: #dfebe5;
+  --secondary-foreground: #1f5a48;
+  --muted: #e8eeeb;
+  --muted-foreground: #4c5f56;
+  --accent: #dfebe5;
+  --accent-foreground: #1f5a48;
+  --highlight: #e9be62;
+  --highlight-foreground: #17251f;
+  --destructive: #b3261e;
+  --border: #d3ddd8;
+  --input: #7d8f86;
+  --ring: #1f5a48;
+  --radius: 0.75rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #101a16;
+  --foreground: #e8efeb;
+  --card: #1a2721;
+  --card-foreground: #e8efeb;
+  --popover: #1a2721;
+  --popover-foreground: #e8efeb;
+  --primary: #8fd3b6;
+  --primary-foreground: #0e1f18;
+  --secondary: #26382f;
+  --secondary-foreground: #b5e3cf;
+  --muted: #22312a;
+  --muted-foreground: #afc0b7;
+  --accent: #26382f;
+  --accent-foreground: #b5e3cf;
+  --highlight: #e9be62;
+  --highlight-foreground: #17251f;
+  --destructive: #ffb4ab;
+  --border: #2f4138;
+  --input: #7b8f85;
+  --ring: #8fd3b6;
+}
