@@ -1,4 +1,6 @@
 import {
+  CalendarPlus,
+  FilePenLine,
   FileSpreadsheet,
   Files,
   Inbox,
@@ -79,6 +81,24 @@ export const officeSections: OfficeSection[] = [
     Icon: Inbox,
     roles: keepers,
     opens: keepsRecords,
+  },
+  {
+    to: "/administracion/agenda",
+    label: "Editar la agenda",
+    hint: "Publicar y cancelar encuentros",
+    Icon: CalendarPlus,
+    covers: ["/administracion/agenda/"],
+    roles: keepers,
+    opens: ({ editsAgenda }) => editsAgenda,
+  },
+  {
+    to: "/administracion/primeros-pasos",
+    label: "Editar Primeros Pasos",
+    hint: "Escribir y aprobar los textos",
+    Icon: FilePenLine,
+    covers: ["/administracion/primeros-pasos/"],
+    roles: [...keepers, "WELCOME_TEAM"],
+    opens: ({ writesWelcome }) => writesWelcome,
   },
   {
     to: "/administracion/roles",

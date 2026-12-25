@@ -7,6 +7,8 @@ export const queryKeys = {
   secondFactor: ["second-factor"],
   events: ["events"],
   welcome: ["welcome"],
+  managedEvents: ["managed-events"],
+  managedTexts: ["managed-texts"],
   people: ["people"],
   invitations: ["invitations"],
   scopes: ["scopes"],

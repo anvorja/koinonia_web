@@ -25,6 +25,9 @@ export type Account = {
   /** Groups, ministries and sectors this person leads. */
   responsibilities: { role: Role; scopeId: string; scopeName: string }[]
   /** Some roles wait until this person signs in with a second factor. */
+  editsAgenda: boolean
+  writesWelcome: boolean
+  approvesWelcome: boolean
   secondFactorNeeded: boolean
 }
 

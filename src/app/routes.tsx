@@ -15,6 +15,12 @@ import { OwnDataPage } from "@/features/people/pages/OwnDataPage"
 import { PrivacyPage } from "@/features/people/pages/PrivacyPage"
 import { PolicyPage } from "@/features/privacy/pages/PolicyPage"
 import { ProfilePage } from "@/features/profile/pages/ProfilePage"
+import { EventPage } from "@/features/publishing/pages/EventPage"
+import { ManageAgendaPage } from "@/features/publishing/pages/ManageAgendaPage"
+import { ManageWelcomePage } from "@/features/publishing/pages/ManageWelcomePage"
+import { NewEventPage } from "@/features/publishing/pages/NewEventPage"
+import { NewTextPage } from "@/features/publishing/pages/NewTextPage"
+import { TextPage } from "@/features/publishing/pages/TextPage"
 import { ImportPage } from "@/features/records/pages/ImportPage"
 import { ImportsPage } from "@/features/records/pages/ImportsPage"
 import { NewRecordPage } from "@/features/records/pages/NewRecordPage"
@@ -70,6 +76,21 @@ export const routes: RouteObject[] = [
           {
             path: "/administracion/solicitudes",
             element: <DataRequestsPage />,
+          },
+          { path: "/administracion/agenda", element: <ManageAgendaPage /> },
+          { path: "/administracion/agenda/nuevo", element: <NewEventPage /> },
+          { path: "/administracion/agenda/:id", element: <EventPage /> },
+          {
+            path: "/administracion/primeros-pasos",
+            element: <ManageWelcomePage />,
+          },
+          {
+            path: "/administracion/primeros-pasos/nuevo",
+            element: <NewTextPage />,
+          },
+          {
+            path: "/administracion/primeros-pasos/:slug",
+            element: <TextPage />,
           },
           { path: "/administracion/grupos", element: <ScopesPage /> },
           {

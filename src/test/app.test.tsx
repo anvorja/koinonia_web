@@ -24,6 +24,9 @@ const visitor = {
   grantableRoles: [],
   verifiesPeople: false,
   suspendsPeople: false,
+  editsAgenda: false,
+  writesWelcome: false,
+  approvesWelcome: false,
   secondFactorNeeded: false,
 }
 const pastor = {
@@ -34,6 +37,9 @@ const pastor = {
   grantableRoles: ["PASTOR", "SECRETARY", "GROUP_LEADER"],
   verifiesPeople: true,
   suspendsPeople: true,
+  editsAgenda: true,
+  writesWelcome: true,
+  approvesWelcome: true,
 }
 const ana = {
   id: "a1",
@@ -63,6 +69,7 @@ const service = {
   endsAt: "2099-01-04T16:00:00Z",
   place: "Sede principal",
   audience: "PUBLIC",
+  cancelled: false,
 }
 
 function open(path: string, replies: Record<string, Reply>) {
@@ -180,7 +187,7 @@ describe("home", () => {
     const fetchMock = open("/inicio", {
       "GET /bff/session": session(true),
       "GET /api/v1/me": [200, visitor],
-      "GET /api/v1/events": [200, [service]],
+      "GET /api/v1/events?cancelled=true": [200, [service]],
       "PATCH /api/v1/me/profile": [200, { ...visitor, displayName: "Ana" }],
     })
     await userEvent.type(await screen.findByLabelText("Nombre visible"), "Ana")
@@ -198,7 +205,7 @@ describe("home", () => {
     open("/inicio", {
       "GET /bff/session": session(true),
       "GET /api/v1/me": [200, visitor],
-      "GET /api/v1/events": [200, []],
+      "GET /api/v1/events?cancelled=true": [200, []],
       "PATCH /api/v1/me/profile": [
         400,
         {
@@ -222,7 +229,7 @@ describe("agenda", () => {
   it("shows events in the church's time", async () => {
     open("/agenda", {
       "GET /bff/session": session(false),
-      "GET /api/v1/events": [200, [service]],
+      "GET /api/v1/events?cancelled=true": [200, [service]],
     })
     expect(await screen.findByText("Culto de celebración")).toBeVisible()
     expect(screen.getByText(/^9:00/)).toBeVisible()
@@ -234,14 +241,17 @@ describe("agenda", () => {
   it("offers to try again when it fails", async () => {
     const fetchMock = open("/agenda", {
       "GET /bff/session": session(false),
-      "GET /api/v1/events": [500, { code: "INTERNAL_ERROR", message: "Falló" }],
+      "GET /api/v1/events?cancelled=true": [
+        500,
+        { code: "INTERNAL_ERROR", message: "Falló" },
+      ],
     })
     await userEvent.click(
       await screen.findByRole("button", { name: "Intentar de nuevo" })
     )
     await waitFor(() =>
       expect(
-        fetchMock.mock.calls.filter(([url]) => url === "/api/v1/events")
+        fetchMock.mock.calls.filter(([url]) => url.startsWith("/api/v1/events"))
       ).toHaveLength(2)
     )
   })
@@ -531,7 +541,7 @@ describe("office on a large screen", () => {
     open("/inicio", {
       "GET /bff/session": session(true),
       "GET /api/v1/me": [200, locked],
-      "GET /api/v1/events": [200, []],
+      "GET /api/v1/events?cancelled=true": [200, []],
     })
     expect(
       await screen.findByRole("link", { name: /Fichas.*falta confirmar/ })
@@ -1406,5 +1416,135 @@ describe("verification", () => {
         ],
       ])
     )
+  })
+})
+
+describe("publishing", () => {
+  const events = "/api/v1/admin/events"
+  const texts = "/api/v1/admin/welcome"
+  const vigil = {
+    id: "e1",
+    title: "Vigilia",
+    description: null,
+    place: "Sede",
+    startsAt: "2099-01-04T19:00:00",
+    endsAt: "2099-01-04T21:00:00",
+    audience: "PUBLIC",
+    status: "PUBLISHED",
+    version: 2,
+  }
+  const steps = {
+    slug: "horarios",
+    approved: { title: "Horarios", summary: "Cuándo", body: "Domingos" },
+    approvedAt: "2026-01-04T14:00:00Z",
+    visible: true,
+    draft: {
+      title: "Horarios nuevos",
+      summary: "Cuándo",
+      body: "Sábados",
+      version: 3,
+      writtenBy: "Camilo",
+      writtenAt: "2026-02-04T14:00:00Z",
+    },
+  }
+  const signedIn = (account: object) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+  })
+  const sent = (mock: ReturnType<typeof open>, method: string) =>
+    mock.mock.calls
+      .filter(([, options]) => options?.method === method)
+      .map(([url, options]) => [url, JSON.parse(String(options?.body ?? null))])
+
+  it("publishes an event of several weeks with the hours of the church", async () => {
+    const mock = open("/administracion/agenda/nuevo", {
+      ...signedIn(pastor),
+      [`GET ${events}`]: [200, [vigil]],
+      [`POST ${events}`]: [201, [vigil, vigil]],
+    })
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText("Título"), "Vigilia")
+    await user.type(screen.getByLabelText("Día"), "2099-01-04")
+    await user.type(screen.getByLabelText("Empieza"), "19:00")
+    await user.type(screen.getByLabelText("Termina"), "21:00")
+    await user.selectOptions(screen.getByLabelText("Se repite"), "2")
+    await user.click(screen.getByRole("button", { name: "Publicar" }))
+    expect(
+      await screen.findByText("Publicamos 2 encuentros en la agenda.")
+    ).toBeVisible()
+    expect(sent(mock, "POST")[0][1]).toMatchObject({
+      startsAt: "2099-01-04T19:00",
+      endsAt: "2099-01-04T21:00",
+      weeks: 2,
+      publish: true,
+    })
+    expect(screen.getByText(/7:00/)).toBeVisible()
+  })
+
+  it("explains that a cancelled event is still announced", async () => {
+    const mock = open("/administracion/agenda/e1", {
+      ...signedIn(pastor),
+      [`GET ${events}`]: [200, [vigil]],
+      [`POST ${events}/e1/cancellation`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Cancelar el encuentro" })
+    )
+    expect(screen.getByText(/con el aviso «Cancelado»/)).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Sí, cancelarlo" })
+    )
+    expect(await screen.findByText(/La agenda ya lo avisa/)).toBeVisible()
+    expect(sent(mock, "POST")[0][1]).toEqual({ version: 2 })
+  })
+
+  it("tells everyone when an event was cancelled", async () => {
+    open("/agenda", {
+      "GET /bff/session": session(false),
+      "GET /api/v1/events?cancelled=true": [
+        200,
+        [{ ...service, cancelled: true }],
+      ],
+    })
+    expect(await screen.findByText("Cancelado")).toBeVisible()
+  })
+
+  it("lets the welcome team write but not approve", async () => {
+    open("/administracion/primeros-pasos/horarios", {
+      ...signedIn({
+        ...pastor,
+        roles: ["WELCOME_TEAM"],
+        verifiesPeople: false,
+        approvesWelcome: false,
+        editsAgenda: false,
+      }),
+      [`GET ${texts}`]: [200, [steps]],
+    })
+    expect(await screen.findByText("Sábados")).toBeVisible()
+    expect(screen.getByText("Domingos")).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Aprobar y publicar" })
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Editar" })).toBeVisible()
+  })
+
+  it("approves exactly the version that was read", async () => {
+    const mock = open("/administracion/primeros-pasos/horarios", {
+      ...signedIn(pastor),
+      [`GET ${texts}`]: [200, [steps]],
+      [`POST ${texts}/horarios/publication`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Aprobar y publicar" })
+    )
+    expect(await screen.findByText("El texto ya está publicado.")).toBeVisible()
+    expect(sent(mock, "POST")[0][1]).toEqual({ version: 3 })
+  })
+
+  it("is closed to who does not publish", async () => {
+    open("/administracion/agenda", signedIn(visitor))
+    expect(
+      await screen.findByText(/Tu cuenta no publica en la agenda/)
+    ).toBeVisible()
   })
 })
