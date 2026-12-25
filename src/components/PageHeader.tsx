@@ -1,5 +1,5 @@
-import { useEffect } from "react"
 import type { ReactNode } from "react"
+import { useDocumentTitle } from "@/hooks/useDocumentTitle"
 
 export function PageHeader({
   title,
@@ -11,9 +11,7 @@ export function PageHeader({
   /** On a large screen they stay beside the title. */
   actions?: ReactNode
 }) {
-  useEffect(() => {
-    document.title = `${title} | Koinonía`
-  }, [title])
+  useDocumentTitle(title)
   return (
     <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
       <div className="min-w-0 space-y-2">

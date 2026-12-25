@@ -10,6 +10,15 @@
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'DM Sans Variable', sans-serif;
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-brand-muted: var(--brand-muted);
+    --animate-wander: wander 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s backwards;
+    @keyframes wander {
+      from {
+        translate: 0 0;
+      }
+    }
     --color-highlight: var(--highlight);
     --color-highlight-foreground: var(--highlight-foreground);
     --color-ring: var(--ring);
