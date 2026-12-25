@@ -36,6 +36,7 @@ src/
 
 - **Estado:** Context + Provider + Hook para la sesión y el tema; TanStack Query para los datos del servidor. Los componentes no llaman a la API directamente: usan un hook de su funcionalidad.
 - **Sesión:** cookie `HttpOnly` más token CSRF. Los tokens del proveedor de identidad se quedan en el backend.
+- **Actualizaciones:** `actualizando.html` es una página aparte, sin React. CloudFront la muestra cuando el backend no responde; ella espera y devuelve a la persona a donde iba. Usa los mismos colores y la misma letra.
 - **Permisos:** los decide el servidor. La web solo elige qué mostrar.
 - **Tema:** claro, oscuro o el del dispositivo. La elección se guarda solo en ese navegador.
 
