@@ -55,6 +55,12 @@ export function ProfilePage() {
                 >
                   Privacidad
                 </Link>
+                <Link
+                  to="/perfil/seguridad"
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Seguridad
+                </Link>
               </div>
             </section>
           )}
