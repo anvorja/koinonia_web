@@ -19,8 +19,8 @@ export function useImportChange<I, O>(change: (input: I) => Promise<O>) {
     mutationFn: change,
     onSuccess: () =>
       Promise.all(
-        [queryKeys.imports, queryKeys.records].map((queryKey) =>
-          client.invalidateQueries({ queryKey })
+        [queryKeys.imports, queryKeys.records, queryKeys.indicators].map(
+          (queryKey) => client.invalidateQueries({ queryKey })
         )
       ),
   })

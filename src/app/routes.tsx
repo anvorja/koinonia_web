@@ -7,6 +7,7 @@ import { SecondFactorPage } from "@/features/auth/pages/SecondFactorPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
 import { HomePage } from "@/features/home/pages/HomePage"
 import { LandingPage } from "@/features/home/pages/LandingPage"
+import { IndicatorsPage } from "@/features/indicators/pages/IndicatorsPage"
 import { InvitationPage } from "@/features/invitations/pages/InvitationPage"
 import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
 import { ManualPage } from "@/features/manual/pages/ManualPage"
@@ -103,6 +104,7 @@ export const routes: RouteObject[] = [
             path: "/administracion/fichas/:id",
             element: <PersonFilePage by="record" />,
           },
+          { path: "/administracion/cifras", element: <IndicatorsPage /> },
           { path: "/administracion/importar", element: <ImportsPage /> },
           { path: "/administracion/importar/:id", element: <ImportPage /> },
           {
