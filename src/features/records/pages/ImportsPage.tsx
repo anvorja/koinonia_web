@@ -65,7 +65,8 @@ function Upload() {
         />
         <p id="people-file-help" className="text-muted-foreground">
           Un libro .xlsx de máximo 500 personas y 1 MB. Necesita las columnas
-          id_origen, nombres, apellidos y estado_membresia.
+          id_origen, nombres, apellidos y estado_membresia. La columna direccion
+          es opcional y solo sirve para las visitas.
         </p>
       </div>
       <Button type="submit" disabled={!file || upload.isPending}>

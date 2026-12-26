@@ -12,6 +12,7 @@ import type { FileRef } from "@/features/records/api/records"
 import { GiveAccess } from "@/features/records/components/GiveAccess"
 import { RecordForm } from "@/features/records/components/RecordForm"
 import { usePersonFile } from "@/features/records/hooks/useRecords"
+import { OpenVisit } from "@/features/visits/components/OpenVisit"
 import { useAuth } from "@/hooks/useAuth"
 import { dayOf, formatDate } from "@/lib/dates"
 
@@ -89,6 +90,7 @@ function FileOf({ file: ref }: { file: FileRef }) {
               )}
             </section>
           )}
+          {file.recordId && <OpenVisit recordId={file.recordId} />}
           <Contact contact={file.contact} />
         </div>
       </div>
@@ -143,6 +145,7 @@ function Contact({ contact }: { contact: PersonFile["contact"] }) {
     ? [
         ["Teléfono", contact.phone],
         ["Barrio", contact.neighborhood],
+        ["Dirección", contact.address],
         [
           "Fecha de nacimiento",
           contact.birthDate && formatDate(contact.birthDate),

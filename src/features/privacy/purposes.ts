@@ -25,4 +25,8 @@ export const purposes: Record<Purpose, { title: string; text: string }> = {
     title: "Mostrar mis talentos",
     text: "Las personas verificadas encuentran lo que escribes en «Tus talentos» y pueden pedirte contacto. Tu teléfono no se muestra.",
   },
+  COMMUNITY_NEARBY: {
+    title: "Aparecer en Cerca de Ti",
+    text: "Las personas verificadas que viven cerca ven tu nombre y un punto aproximado en el mapa, movido unos 40 metros, a veces más y a veces menos. Nunca tu casa ni tu dirección.",
+  },
 }

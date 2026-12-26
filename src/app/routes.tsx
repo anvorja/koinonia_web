@@ -10,6 +10,7 @@ import { LandingPage } from "@/features/home/pages/LandingPage"
 import { InvitationPage } from "@/features/invitations/pages/InvitationPage"
 import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
 import { ManualPage } from "@/features/manual/pages/ManualPage"
+import { NearbyPage } from "@/features/nearby/pages/NearbyPage"
 import { OfficePage } from "@/features/office/pages/OfficePage"
 import { DataRequestsPage } from "@/features/people/pages/DataRequestsPage"
 import { OwnDataPage } from "@/features/people/pages/OwnDataPage"
@@ -44,6 +45,8 @@ import { TalentsPage } from "@/features/talents/pages/TalentsPage"
 import { DeclarePage } from "@/features/verification/pages/DeclarePage"
 import { ReviewPage } from "@/features/verification/pages/ReviewPage"
 import { WaitingPage } from "@/features/verification/pages/WaitingPage"
+import { ManageVisitsPage } from "@/features/visits/pages/ManageVisitsPage"
+import { VisitsPage } from "@/features/visits/pages/VisitsPage"
 import { WelcomePage } from "@/features/welcome/pages/WelcomePage"
 
 export const routes: RouteObject[] = [
@@ -65,8 +68,11 @@ export const routes: RouteObject[] = [
           { path: "/perfil/datos", element: <OwnDataPage /> },
           { path: "/perfil/talentos", element: <OwnTalentsPage /> },
           { path: "/perfil/familia", element: <FamilyPage /> },
+          { path: "/perfil/visitas", element: <VisitsPage /> },
           { path: "/perfil/manual", element: <ManualPage /> },
           { path: "/administracion/menores", element: <MinorsPage /> },
+          { path: "/administracion/visitas", element: <ManageVisitsPage /> },
+          { path: "/comunidad/cerca", element: <NearbyPage /> },
           { path: "/comunidad/talentos", element: <TalentsPage /> },
           { path: "/comunidad/contactos", element: <ContactsPage /> },
           { path: "/administracion/talentos", element: <TalentReviewsPage /> },

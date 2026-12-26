@@ -31,3 +31,6 @@ dist-ssr
 # Personal notes: never committed
 Hooks - manual.pdf
 nota_importante.txt
+
+# 54 MB: koinonia_infra/scripts/mapa.sh downloads it and publishes it
+public/mapas/*.pmtiles

@@ -5,6 +5,7 @@ import { useManagedTexts } from "@/features/publishing/hooks/usePublishing"
 import { useReports } from "@/features/safety/hooks/useReports"
 import { useTalentReviews } from "@/features/talents/hooks/useTalents"
 import { useWaiting } from "@/features/verification/hooks/useDeclarations"
+import { useOpenVisits } from "@/features/visits/hooks/useVisits"
 import { useAuth } from "@/hooks/useAuth"
 import { queryKeys } from "@/lib/queries"
 
@@ -25,7 +26,10 @@ export function useOfficeWork(): Record<string, number> {
   const reports = useReports(false, account?.attendsReports === true)
   const talents = useTalentReviews(enabled)
   const minors = useMinorCases(enabled)
+  const visits = useOpenVisits(enabled)
   return {
+    "/administracion/visitas":
+      visits.data?.filter(({ status }) => status === "REQUESTED").length ?? 0,
     "/administracion/talentos": talents.data?.length ?? 0,
     "/administracion/menores":
       minors.data?.filter(({ status }) => status === "OPEN").length ?? 0,

@@ -12,6 +12,7 @@ import { ReviewRecordNotice } from "@/features/people/components/ReviewRecordNot
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { ContactsNotice } from "@/features/talents/components/ContactsNotice"
 import { RecognitionNotice } from "@/features/verification/components/RecognitionNotice"
+import { AssignedVisitsNotice } from "@/features/visits/components/AssignedVisitsNotice"
 import { useAuth } from "@/hooks/useAuth"
 
 export function HomePage() {
@@ -33,6 +34,7 @@ export function HomePage() {
       <ReviewRecordNotice />
       <ContactsNotice />
       <FamilyNotice />
+      <AssignedVisitsNotice />
       {!account?.displayName && (
         <section className="space-y-4 rounded-2xl bg-secondary p-6">
           <h2 className="text-xl font-semibold">
@@ -83,7 +85,24 @@ export function HomePage() {
             </p>
           </section>
         )}
-        {account?.verifiesPeople && <OfficeSummary />}
+        <div className="space-y-12">
+          {account?.communityAccess && (
+            <section className="max-w-prose space-y-4">
+              <h2 className="text-2xl font-bold">Cerca de Ti</h2>
+              <p>
+                Mira quién de la comunidad vive en tu cuadra o en tu barrio. En
+                el mapa nadie ve la casa de nadie.
+              </p>
+              <Link
+                to="/comunidad/cerca"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Ver quién vive cerca
+              </Link>
+            </section>
+          )}
+          {account?.verifiesPeople && <OfficeSummary />}
+        </div>
       </div>
     </div>
   )

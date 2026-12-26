@@ -62,6 +62,12 @@ export function ProfilePage() {
                   Familia y hogar
                 </Link>
                 <Link
+                  to="/perfil/visitas"
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Visitas
+                </Link>
+                <Link
                   to="/perfil/privacidad"
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >

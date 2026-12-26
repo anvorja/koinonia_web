@@ -4,6 +4,7 @@ import {
   HandHelping,
   House,
   LockKeyhole,
+  MapPinned,
   UserRound,
 } from "lucide-react"
 import type { ReactNode } from "react"
@@ -64,7 +65,11 @@ export function DesktopNavigation() {
   const work = useOfficeWork()
   const { pathname } = useLocation()
   // The profile is the person at the foot of the bar.
+  const { account } = useAuth()
   const main = useMainItems().filter(({ to }) => to !== "/perfil")
+  // A phone has no room for a sixth place: there, the home page leads to it.
+  if (account?.communityAccess)
+    main.push({ to: "/comunidad/cerca", label: "Cerca de Ti", Icon: MapPinned })
   return (
     <div className="sticky top-0 flex h-dvh flex-col border-r bg-card">
       <Brand className="px-6 pt-7 pb-5" />

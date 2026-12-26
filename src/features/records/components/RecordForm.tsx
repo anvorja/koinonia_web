@@ -45,6 +45,7 @@ export function RecordForm({
     neighborhood: record?.neighborhood ?? "",
     occupation: record?.occupation ?? "",
     campus: record?.campus ?? "",
+    address: record?.address ?? "",
     note: "",
   })
   const field = (name: keyof typeof data) => ({
@@ -130,6 +131,13 @@ export function RecordForm({
         />
         <LabeledInput label="Barrio" {...text} {...field("neighborhood")} />
         <LabeledInput label="Ocupación" {...text} {...field("occupation")} />
+        <LabeledInput
+          label="Dirección"
+          {...text}
+          maxLength={160}
+          help="Solo para las visitas. La comunidad nunca la ve."
+          {...field("address")}
+        />
       </div>
       <LabeledInput
         label="Motivo o soporte"

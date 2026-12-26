@@ -1,0 +1,4 @@
+Mapa: datos de OpenStreetMap, © colaboradores de OpenStreetMap, licencia ODbL
+(https://www.openstreetmap.org/copyright), en teselas de Protomaps (https://protomaps.com).
+Letra: Noto Sans, © The Noto Project Authors, licencia SIL Open Font License 1.1
+(https://openfontlicense.org).

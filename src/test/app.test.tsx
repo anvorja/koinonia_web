@@ -16,6 +16,11 @@ import { AuthProvider } from "@/providers/AuthProvider"
 import { ThemeProvider } from "@/providers/ThemeProvider"
 import { setDeviceTheme } from "./setup"
 
+// jsdom cannot draw. What the maps show is also in the list, and it is tested there.
+vi.mock("@/features/nearby/map/createMap", () => ({
+  loadStyle: () => Promise.reject(new Error("There is no WebGL here")),
+}))
+
 type Reply = [status: number, body: unknown]
 const session = (authenticated: boolean): Reply => [
   200,
@@ -1079,6 +1084,7 @@ describe("privacy", () => {
     expect(JSON.parse(String(sent(fetchMock, "PUT")[0][1]?.body))).toEqual({
       ...facts,
       occupation: "",
+      address: "",
       note: "Acta",
     })
   })
@@ -2232,5 +2238,158 @@ describe("family", () => {
     expect(
       await screen.findByText("Tienes una solicitud de familia u hogar")
     ).toBeVisible()
+  })
+})
+
+describe("near you", () => {
+  const own = "/api/v1/me/nearby"
+  const home = { latitude: 3.3712, longitude: -76.5304 }
+  const near = {
+    accountId: "a1",
+    displayName: "Luis",
+    neighborhood: "Laureles",
+    point: { latitude: 3.3715, longitude: -76.5301 },
+    closeness: "STEPS",
+  }
+  const signedIn = (answer: object): Record<string, Reply> => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, { ...pastor, communityAccess: true }],
+    [`GET ${own}`]: [200, answer],
+  })
+
+  it("lists who lives near by steps, and keeps working without a map", async () => {
+    const far = { ...near, accountId: "a2", displayName: "Eva" }
+    const fetchMock = open("/comunidad/cerca", {
+      ...signedIn({ need: null, home }),
+      "GET /api/v1/community/nearby?within=ONE_KM": [
+        200,
+        { found: [near, { ...far, closeness: "ONE_KM" }], more: true },
+      ],
+      "GET /api/v1/community/nearby?within=STEPS": [
+        200,
+        { found: [near], more: false },
+      ],
+    })
+    expect(await screen.findByRole("link", { name: /Eva/ })).toHaveAttribute(
+      "href",
+      "/comunidad/personas/a2"
+    )
+    expect(screen.getByText(/A unos pasos/)).toBeVisible()
+    expect(screen.getByText(/Hay más personas/)).toBeVisible()
+    expect(await screen.findByText(/no pudo mostrar el mapa/)).toBeVisible()
+    await userEvent.click(screen.getByRole("radio", { name: "Mi cuadra" }))
+    await waitFor(() =>
+      expect(screen.queryByRole("link", { name: /Eva/ })).toBeNull()
+    )
+    expect(await screen.findByRole("link", { name: /Luis/ })).toBeVisible()
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/community/nearby?within=STEPS",
+      expect.anything()
+    )
+  })
+
+  it("does not search while the person does not appear", async () => {
+    const fetchMock = open(
+      "/comunidad/cerca",
+      signedIn({ need: "APPEAR", home })
+    )
+    expect(await screen.findByText(/todos se ven entre sí/)).toBeVisible()
+    expect(
+      fetchMock.mock.calls.some(([url]) => url.includes("/community/nearby"))
+    ).toBe(false)
+  })
+
+  it("asks for the home before anything else", async () => {
+    open("/comunidad/cerca", signedIn({ need: "HOME", home: null }))
+    expect(
+      await screen.findByRole("button", { name: "Vivo aquí" })
+    ).toBeDisabled()
+    expect(screen.getByText(/Nadie ve tu casa/)).toBeVisible()
+  })
+})
+
+describe("visits", () => {
+  const visit = {
+    id: "v1",
+    name: "Olga Prueba",
+    status: "REQUESTED",
+    visitor: null,
+    createdAt: "2026-12-26T15:00:00Z",
+    version: 1,
+  }
+  const signedIn = (more: Record<string, Reply>) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, pastor] as Reply,
+    "GET /api/v1/me/visit": [200, { visit: null }] as Reply,
+    "GET /api/v1/me/assigned-visits": [200, []] as Reply,
+    ...more,
+  })
+  const urls = (mock: ReturnType<typeof open>) =>
+    mock.mock.calls.map(([url]) => url)
+
+  it("opens an address only when it is asked for", async () => {
+    const address = "/api/v1/me/assigned-visits/v1/address"
+    const fetchMock = open(
+      "/perfil/visitas",
+      signedIn({
+        "GET /api/v1/me/assigned-visits": [
+          200,
+          [{ ...visit, status: "ASSIGNED" }],
+        ],
+        [`GET ${address}`]: [
+          200,
+          { address: "Calle Inventada 1", phone: null },
+        ],
+      })
+    )
+    const read = await screen.findByRole("button", { name: "Ver la dirección" })
+    expect(urls(fetchMock)).not.toContain(address)
+    await userEvent.click(read)
+    expect(await screen.findByText("Calle Inventada 1")).toBeVisible()
+    expect(screen.getByText(/No ha autorizado/)).toBeVisible()
+  })
+
+  it("asks for a visit and says what is missing", async () => {
+    open(
+      "/perfil/visitas",
+      signedIn({
+        "POST /api/v1/me/visit": [
+          409,
+          {
+            code: "ADDRESS_NEEDED",
+            message: "Primero hace falta la dirección.",
+          },
+        ],
+      })
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Quiero que me visiten" })
+    )
+    expect(await screen.findByRole("alert")).toHaveTextContent(/dirección/)
+  })
+
+  it("lets the office choose who goes", async () => {
+    const chosen = "/api/v1/admin/visits/v1/visitor"
+    const fetchMock = open(
+      "/administracion/visitas",
+      signedIn({
+        "GET /api/v1/admin/visits": [200, [visit]],
+        [`PUT ${chosen}`]: [204, null],
+      })
+    )
+    await userEvent.type(
+      await screen.findByLabelText("Código de quien va"),
+      "00000005"
+    )
+    expect(screen.queryByRole("button", { name: "Ya se hizo" })).toBeNull()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Asignar la visita" })
+    )
+    await waitFor(() => expect(urls(fetchMock)).toContain(chosen))
+    const sent = fetchMock.mock.calls.find(([url]) => url === chosen)
+    expect(JSON.parse(String(sent?.[1]?.body))).toEqual({
+      code: "00000005",
+      version: 1,
+    })
   })
 })

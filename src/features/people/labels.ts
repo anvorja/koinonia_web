@@ -57,6 +57,7 @@ export const personalRows = (data: PersonalData | null) =>
   filled([
     ["Teléfono", data?.phone],
     ["Barrio", data?.neighborhood],
+    ["Dirección", data?.address],
     ["Fecha de nacimiento", data?.birthDate && formatDate(data.birthDate)],
     ["Sobre ti", data?.about],
   ])
@@ -92,6 +93,7 @@ export const recordRows = (record: OfficialRecord) =>
     ["Sede", record.campus],
     ["Correo", record.email],
     ["Barrio", record.neighborhood],
+    ["Dirección", record.address],
     ["Ocupación", record.occupation],
   ])
 

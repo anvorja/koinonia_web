@@ -19,6 +19,7 @@ export function PersonalDataForm({
   const [data, setData] = useState({
     phone: saved?.phone ?? "",
     neighborhood: saved?.neighborhood ?? "",
+    address: saved?.address ?? "",
     about: saved?.about ?? "",
     birthDate: saved?.birthDate ?? "",
   })
@@ -54,6 +55,13 @@ export function PersonalDataForm({
         autoComplete="off"
         help="Solo el barrio, sin la dirección."
         {...field("neighborhood")}
+      />
+      <LabeledInput
+        label="Dirección"
+        maxLength={160}
+        autoComplete="street-address"
+        help="Solo para que la iglesia pueda visitarte. La comunidad nunca la ve."
+        {...field("address")}
       />
       <LabeledInput
         label="Fecha de nacimiento"
