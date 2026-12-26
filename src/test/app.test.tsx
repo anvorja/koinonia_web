@@ -2349,23 +2349,76 @@ describe("visits", () => {
     expect(screen.getByText(/No ha autorizado/)).toBeVisible()
   })
 
-  it("asks for a visit and says what is missing", async () => {
-    open(
-      "/perfil/visitas",
-      signedIn({
-        "POST /api/v1/me/visit": [
-          409,
-          {
-            code: "ADDRESS_NEEDED",
-            message: "Primero hace falta la dirección.",
-          },
-        ],
-      })
+  const personal = {
+    phone: "3001234567",
+    neighborhood: null,
+    about: "Hola",
+    address: null as string | null,
+    birthDate: null,
+  }
+  const asking = (address: string | null, status = "GIVEN") =>
+    signedIn({
+      "GET /api/v1/me/data": [
+        200,
+        { personal: { ...personal, address }, official: null, requests: [] },
+      ],
+      "GET /api/v1/me/privacy": [
+        200,
+        {
+          policyVersion: 1,
+          choices: [{ purpose: "PERSONAL_DATA", status, requires: null }],
+          history: [],
+        },
+      ],
+      "PUT /api/v1/me/data": [200, {}],
+      "POST /api/v1/me/visit": [204, null],
+    })
+  const changes = (mock: ReturnType<typeof open>) =>
+    mock.mock.calls
+      .filter(([, options]) => ["PUT", "POST"].includes(options?.method ?? ""))
+      .map(([url, options]) => [options?.method, url])
+
+  it("keeps the address written there and asks for the visit", async () => {
+    const fetchMock = open("/perfil/visitas", asking(null))
+    const field = await screen.findByLabelText("¿A qué dirección vamos?")
+    const button = screen.getByRole("button", {
+      name: "Quiero que me visiten",
+    })
+    expect(button).toBeDisabled()
+    await userEvent.type(field, "Calle Inventada 1")
+    await userEvent.click(button)
+    await waitFor(() =>
+      expect(changes(fetchMock)).toEqual([
+        ["PUT", "/api/v1/me/data"],
+        ["POST", "/api/v1/me/visit"],
+      ])
     )
+    const saved = fetchMock.mock.calls.find(([, o]) => o?.method === "PUT")
+    expect(JSON.parse(String(saved?.[1]?.body))).toEqual({
+      ...personal,
+      address: "Calle Inventada 1",
+    })
+  })
+
+  it("does not save again an address that is already known", async () => {
+    const fetchMock = open("/perfil/visitas", asking("Calle Inventada 1"))
+    expect(await screen.findByText("Calle Inventada 1")).toBeVisible()
     await userEvent.click(
-      await screen.findByRole("button", { name: "Quiero que me visiten" })
+      screen.getByRole("button", { name: "Quiero que me visiten" })
     )
-    expect(await screen.findByRole("alert")).toHaveTextContent(/dirección/)
+    await waitFor(() =>
+      expect(changes(fetchMock)).toEqual([["POST", "/api/v1/me/visit"]])
+    )
+  })
+
+  it("asks for the permission before the address", async () => {
+    open("/perfil/visitas", asking(null, "NOT_GIVEN"))
+    expect(
+      await screen.findByRole("switch", { name: "Guardar mis datos" })
+    ).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Quiero que me visiten" })
+    ).toBeNull()
   })
 
   it("lets the office choose who goes", async () => {
