@@ -849,6 +849,33 @@ describe("groups", () => {
   })
 })
 
+describe("manual", () => {
+  it("shows the chapters the server gives for the roles of the person", async () => {
+    open("/perfil", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, visitor],
+      "GET /api/v1/me/manual": [
+        200,
+        [
+          {
+            title: "Empezar",
+            topics: [
+              { title: "Crear tu cuenta", text: "1. Pulsa «Ingresar»." },
+            ],
+          },
+        ],
+      ],
+    })
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Manual de usuario" })
+    )
+    const chapter = await screen.findByRole("heading", { name: "Empezar" })
+    expect(screen.getByText("1. Pulsa «Ingresar».")).not.toBeVisible()
+    await userEvent.click(chapter)
+    expect(screen.getByText("1. Pulsa «Ingresar».")).toBeVisible()
+  })
+})
+
 describe("privacy", () => {
   const choice = (purpose: string, status = "NOT_GIVEN") => ({
     purpose,

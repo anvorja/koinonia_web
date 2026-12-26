@@ -29,6 +29,7 @@ export const queryKeys = {
   contacts: ["contacts"],
   family: ["family"],
   minorCases: ["minor-cases"],
+  manual: ["manual"],
 } as const
 
 export const createQueryClient = () =>
