@@ -39,8 +39,7 @@ export function AccountSummary({ account }: { account: Account }) {
           <dt className="text-muted-foreground">Código de tu cuenta</dt>
           <dd className="font-medium tabular-nums">{account.code}</dd>
           <dd className="text-muted-foreground">
-            Sirve para que la iglesia te reconozca si alguien más tiene tu
-            nombre.
+            Con él la iglesia te reconoce y tu familia puede agregarte.
           </dd>
         </div>
       </dl>

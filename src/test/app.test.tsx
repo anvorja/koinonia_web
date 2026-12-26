@@ -1,5 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { RouterProvider, createMemoryRouter } from "react-router"
 import { describe, expect, it, vi } from "vitest"
@@ -1983,6 +1990,219 @@ describe("talents", () => {
     open("/inicio", signedIn())
     expect(
       await screen.findByText("Una persona quiere hablar contigo")
+    ).toBeVisible()
+  })
+})
+
+describe("family", () => {
+  const own = "/api/v1/me/family"
+  const cases = "/api/v1/admin/minors"
+  const relative = {
+    id: "r1",
+    name: "Paola",
+    kind: "STEP_PARENT",
+    status: "PENDING",
+    sent: false,
+  }
+  const minor = {
+    id: "m1",
+    kind: "PARENT",
+    status: "CONFIRMED",
+    legalName: "Sofía Prueba",
+    birthDate: "2015-03-10",
+    attendingSince: null,
+    baptizedOn: null,
+    answer: null,
+  }
+  const me = {
+    id: "h1",
+    name: "Marcela",
+    minor: false,
+    minorId: null,
+    active: true,
+    self: true,
+    removable: true,
+  }
+  const empty = {
+    needs: null,
+    relatives: [],
+    home: null,
+    invitations: [],
+    minors: [],
+  }
+  const signedIn = (family: object): Record<string, Reply> => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, { ...visitor, communityAccess: true }],
+    "GET /api/v1/privacy/policy": [
+      200,
+      { version: 2, title: "", body: "", publishedAt: "" },
+    ],
+    [`GET ${own}`]: [200, { ...empty, ...family }],
+  })
+  const sent = (fetchMock: ReturnType<typeof open>, url: string) => {
+    const call = fetchMock.mock.calls.find(
+      ([to, init]) => to === url && init?.method === "POST"
+    )
+    return call ? JSON.parse(String(call[1]?.body)) : null
+  }
+
+  it("lets the other person confirm the tie", async () => {
+    const fetchMock = open("/perfil/familia", {
+      ...signedIn({ relatives: [relative] }),
+      [`POST ${own}/relatives/r1/answer`]: [204, null],
+    })
+    expect(await screen.findByText(/Dice que para ti es/)).toHaveTextContent(
+      "Padrastro o madrastra"
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Confirmar: Paola" })
+    )
+    await waitFor(() =>
+      expect(sent(fetchMock, `${own}/relatives/r1/answer`)).toEqual({
+        accepted: true,
+      })
+    )
+  })
+
+  it("asks for a relative by code and shows why it could not", async () => {
+    const fetchMock = open("/perfil/familia", {
+      ...signedIn({}),
+      [`POST ${own}/relatives`]: [
+        404,
+        { message: "No encontramos a nadie con ese código." },
+      ],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Agregar familiar" })
+    )
+    await userEvent.type(
+      screen.getByLabelText("Código de su cuenta"),
+      "00000005"
+    )
+    await userEvent.selectOptions(
+      screen.getByLabelText("¿Qué es de ti?"),
+      "Hermanastro o hermanastra"
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Pedir que confirme" })
+    )
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No encontramos a nadie"
+    )
+    expect(sent(fetchMock, `${own}/relatives`)).toEqual({
+      code: "00000005",
+      kind: "STEP_SIBLING",
+    })
+  })
+
+  it("does not send a minor without the authorization", async () => {
+    const fetchMock = open("/perfil/familia", {
+      ...signedIn({}),
+      [`POST ${own}/minors`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Agregar menor" })
+    )
+    await userEvent.type(
+      screen.getByLabelText("Nombre completo del menor"),
+      "Sofía Prueba"
+    )
+    fireEvent.change(screen.getByLabelText("Fecha de nacimiento"), {
+      target: { value: "2015-03-10" },
+    })
+    await userEvent.selectOptions(
+      screen.getByLabelText("¿Qué eres del menor?"),
+      "Padre o madre"
+    )
+    const send = screen.getByRole("button", { name: "Enviar a la iglesia" })
+    expect(send).toBeDisabled()
+    await userEvent.click(screen.getByRole("checkbox"))
+    await userEvent.click(send)
+    await waitFor(() =>
+      expect(sent(fetchMock, `${own}/minors`)).toEqual({
+        kind: "PARENT",
+        legalName: "Sofía Prueba",
+        birthDate: "2015-03-10",
+        authorized: true,
+        policyVersion: 2,
+      })
+    )
+  })
+
+  it("offers to bring only a minor who is not at home yet", async () => {
+    const child = { ...me, id: "h2", name: "Sofía", minor: true, self: false }
+    const home = { name: "Casa Ejemplo", residents: [me] }
+    const first = open("/perfil/familia", signedIn({ home, minors: [minor] }))
+    expect(
+      await screen.findByRole("button", { name: "Agregar a Sofía Prueba" })
+    ).toBeVisible()
+    expect(first).toHaveBeenCalled()
+    cleanup()
+    open(
+      "/perfil/familia",
+      signedIn({
+        home: { ...home, residents: [me, { ...child, minorId: "m1" }] },
+        minors: [minor],
+      })
+    )
+    expect(await screen.findByText("Menor de edad")).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Agregar a Sofía Prueba" })
+    ).not.toBeInTheDocument()
+  })
+
+  it("says what is missing and offers nothing else", async () => {
+    open("/perfil/familia", signedIn({ needs: "CONSENT" }))
+    expect(await screen.findByText(/guarde tus datos/)).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: /Agregar|Crear/ })
+    ).not.toBeInTheDocument()
+  })
+
+  it("makes the office choose between the records that are alike", async () => {
+    const found = {
+      ...minor,
+      status: "OPEN",
+      adultId: "a1",
+      adultName: "Marcela",
+      adultCode: "00000001",
+      self: false,
+      version: 1,
+      createdAt: "2026-12-20T15:00:00Z",
+    }
+    const similar = [{ ...minor, id: "s1", legalName: "Sofia Prueba" }]
+    const fetchMock = open("/administracion/menores", {
+      ...signedIn({}),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${cases}`]: [200, [found, { ...found, id: "m2", self: true }]],
+      [`GET ${cases}/m1`]: [200, { found, similar }],
+      [`POST ${cases}/m1/confirmation`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Vi el documento" })
+    )
+    await userEvent.type(
+      await screen.findByLabelText("¿Qué documento viste?"),
+      "Registro civil"
+    )
+    const confirm = screen.getByRole("button", { name: "Confirmar" })
+    expect(confirm).toBeDisabled()
+    await userEvent.click(screen.getByRole("radio", { name: /Sofia Prueba/ }))
+    await userEvent.click(confirm)
+    await waitFor(() =>
+      expect(sent(fetchMock, `${cases}/m1/confirmation`)).toEqual({
+        recordId: "s1",
+        note: "Registro civil",
+        version: 1,
+        anyway: true,
+      })
+    )
+  })
+
+  it("tells at home that someone waits", async () => {
+    open("/inicio", signedIn({ relatives: [relative] }))
+    expect(
+      await screen.findByText("Tienes una solicitud de familia u hogar")
     ).toBeVisible()
   })
 })

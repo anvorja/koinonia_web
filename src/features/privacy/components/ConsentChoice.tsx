@@ -68,7 +68,7 @@ export function ConsentChoice({
       {confirming && (
         <ConfirmPanel
           label="Dejar de guardar mis datos"
-          message="Borraremos el teléfono, el barrio, la fecha de nacimiento y la presentación que escribiste, tus talentos y tus contactos, y tu solicitud de verificación si espera respuesta. Se apagarán los demás permisos. Los datos oficiales de la iglesia no cambian."
+          message="Borraremos el teléfono, el barrio, la fecha de nacimiento y la presentación que escribiste, tus talentos, tus contactos, tu familia y tu hogar, y tu solicitud de verificación si espera respuesta. Se apagarán los demás permisos. Los datos oficiales de la iglesia no cambian."
           confirmLabel="Borrar y desactivar"
           pendingLabel="Borrando…"
           pending={decision.isPending}

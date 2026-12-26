@@ -34,6 +34,8 @@ import { ReportsPage } from "@/features/safety/pages/ReportsPage"
 import { SafetyPage } from "@/features/safety/pages/SafetyPage"
 import { ResponsibilityPage } from "@/features/scopes/pages/ResponsibilityPage"
 import { ScopesPage } from "@/features/scopes/pages/ScopesPage"
+import { FamilyPage } from "@/features/family/pages/FamilyPage"
+import { MinorsPage } from "@/features/family/pages/MinorsPage"
 import { ContactsPage } from "@/features/talents/pages/ContactsPage"
 import { OwnTalentsPage } from "@/features/talents/pages/OwnTalentsPage"
 import { TalentReviewsPage } from "@/features/talents/pages/TalentReviewsPage"
@@ -61,6 +63,8 @@ export const routes: RouteObject[] = [
           { path: "/responsabilidades/:id", element: <ResponsibilityPage /> },
           { path: "/perfil/datos", element: <OwnDataPage /> },
           { path: "/perfil/talentos", element: <OwnTalentsPage /> },
+          { path: "/perfil/familia", element: <FamilyPage /> },
+          { path: "/administracion/menores", element: <MinorsPage /> },
           { path: "/comunidad/talentos", element: <TalentsPage /> },
           { path: "/comunidad/contactos", element: <ContactsPage /> },
           { path: "/administracion/talentos", element: <TalentReviewsPage /> },

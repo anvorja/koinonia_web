@@ -1,4 +1,5 @@
 import {
+  Baby,
   BadgeCheck,
   CalendarPlus,
   FilePenLine,
@@ -89,6 +90,14 @@ export const officeSections: OfficeSection[] = [
     label: "Profesiones por comprobar",
     hint: "Revisar el documento de quien lo pide",
     Icon: BadgeCheck,
+    roles: keepers,
+    opens: keepsRecords,
+  },
+  {
+    to: "/administracion/menores",
+    label: "Representantes de menores",
+    hint: "Ver el documento y confirmar",
+    Icon: Baby,
     roles: keepers,
     opens: keepsRecords,
   },
