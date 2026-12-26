@@ -32,6 +32,7 @@ export const queryKeys = {
   manual: ["manual"],
   nearby: ["nearby"],
   visits: ["visits"],
+  notices: ["notices"],
 } as const
 
 export const createQueryClient = () =>

@@ -1,0 +1,86 @@
+import { Bell, HandHelping, House, MapPinned, ShieldAlert } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
+import { Link } from "react-router"
+import { PageHeader } from "@/components/PageHeader"
+import { QueryState } from "@/components/QueryState"
+import type { Notice } from "@/features/notices/api/notices"
+import { useReadInbox } from "@/features/notices/hooks/useNotices"
+import { formatDay, formatTime } from "@/lib/dates"
+
+const places: Record<string, { to: string; Icon: LucideIcon }> = {
+  URGENT_REPORT: { to: "/administracion/denuncias", Icon: ShieldAlert },
+  CONTACT_ASKED: { to: "/comunidad/contactos", Icon: HandHelping },
+  CONTACT_ANSWERED: { to: "/comunidad/contactos", Icon: HandHelping },
+  FAMILY_ASKED: { to: "/perfil/familia", Icon: House },
+  HOME_INVITED: { to: "/perfil/familia", Icon: House },
+  VISIT_ASSIGNED: { to: "/perfil/visitas", Icon: MapPinned },
+}
+
+export function NoticesPage() {
+  const { data, error, refetch } = useReadInbox()
+  return (
+    <div className="space-y-8">
+      <PageHeader title="Avisos" />
+      <QueryState
+        query={{ data: data?.notices, error, refetch }}
+        empty="No tienes avisos. Aquí verás lo que espera tu respuesta."
+      >
+        {(notices) => (
+          <ul className="max-w-3xl divide-y overflow-hidden rounded-2xl bg-card">
+            {notices.map((notice) => (
+              <NoticeRow key={notice.id} notice={notice} />
+            ))}
+          </ul>
+        )}
+      </QueryState>
+    </div>
+  )
+}
+
+function NoticeRow({ notice }: { notice: Notice }) {
+  const place = places[notice.kind]
+  const Icon = place?.Icon ?? Bell
+  const content = (
+    <>
+      <span
+        aria-hidden
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"
+      >
+        <Icon className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">
+          {notice.title}
+          {!notice.read && (
+            <>
+              <span
+                aria-hidden
+                className="ml-2 inline-block size-2 rounded-full bg-highlight align-middle"
+              />
+              <span className="sr-only">, nuevo</span>
+            </>
+          )}
+        </span>
+        <span className="block text-muted-foreground">{notice.text}</span>
+        <span className="mt-1 block text-sm text-muted-foreground">
+          {formatDay(notice.createdAt)}, {formatTime(notice.createdAt)}
+        </span>
+      </span>
+    </>
+  )
+  const row = "flex items-start gap-4 px-5 py-4"
+  return (
+    <li>
+      {place ? (
+        <Link
+          to={place.to}
+          className={`${row} outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset`}
+        >
+          {content}
+        </Link>
+      ) : (
+        <div className={row}>{content}</div>
+      )}
+    </li>
+  )
+}

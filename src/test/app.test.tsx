@@ -2308,6 +2308,62 @@ describe("near you", () => {
   })
 })
 
+describe("notices", () => {
+  const notice = {
+    id: "n2",
+    kind: "URGENT_REPORT",
+    title: "Denuncia urgente",
+    text: "Hay una denuncia urgente por revisar.",
+    createdAt: "2026-12-26T15:00:00.123456Z",
+    read: false,
+  }
+  const inbox = (more: Record<string, Reply> = {}) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, pastor] as Reply,
+    "GET /api/v1/me/notices": [
+      200,
+      {
+        unread: 1,
+        notices: [
+          notice,
+          { ...notice, id: "n1", kind: "NEW", title: "Algo nuevo", read: true },
+        ],
+      },
+    ] as Reply,
+    "PUT /api/v1/me/notices/read": [204, null] as Reply,
+    ...more,
+  })
+
+  it("counts what is not read, and opening the list reads it", async () => {
+    const fetchMock = open("/perfil/manual", inbox())
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Avisos, 1 sin leer" })
+    )
+    expect(
+      await screen.findByRole("link", { name: /Denuncia urgente.*nuevo/ })
+    ).toHaveAttribute("href", "/administracion/denuncias")
+    // One that this version does not know can be read, but leads nowhere.
+    expect(screen.getByText("Algo nuevo")).toBeVisible()
+    expect(screen.queryByRole("link", { name: /Algo nuevo/ })).toBeNull()
+    expect(await screen.findByRole("link", { name: "Avisos" })).toBeVisible()
+    const read = fetchMock.mock.calls.filter(([url]) => url.endsWith("/read"))
+    expect(read).toHaveLength(1)
+    expect(read[0][1]?.body).toBe(JSON.stringify({ until: notice.createdAt }))
+  })
+
+  it("is not there without a session", async () => {
+    const fetchMock = open("/agenda", {
+      "GET /bff/session": session(false),
+      "GET /api/v1/events?cancelled=true": [200, []],
+    })
+    expect(await screen.findByText(/Todavía no hay/)).toBeVisible()
+    expect(screen.queryByRole("link", { name: /Avisos/ })).toBeNull()
+    expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain(
+      "/api/v1/me/notices"
+    )
+  })
+})
+
 describe("visits", () => {
   const visit = {
     id: "v1",

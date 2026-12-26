@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link, NavLink, useLocation } from "react-router"
+import { NoticeBell } from "@/features/notices/components/NoticeBell"
 import { useOffice } from "@/features/office/hooks/useOffice"
 import { useOfficeWork } from "@/features/office/hooks/useOfficeWork"
 import { useAuth } from "@/hooks/useAuth"
@@ -124,12 +125,13 @@ export function DesktopNavigation() {
 
 function Brand({ className }: { className: string }) {
   return (
-    <Link to="/" className={`block ${className}`}>
-      <span className="flex items-center gap-3 text-xl font-bold">
+    <div className={`flex items-center justify-between gap-3 ${className}`}>
+      <Link to="/" className="flex items-center gap-3 text-xl font-bold">
         <img src="/favicon.svg" alt="" className="size-9" />
         Koinonía
-      </span>
-    </Link>
+      </Link>
+      <NoticeBell />
+    </div>
   )
 }
 
