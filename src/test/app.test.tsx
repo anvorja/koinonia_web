@@ -184,6 +184,59 @@ describe("an address that does not exist", () => {
   })
 })
 
+describe("the way back", () => {
+  const signedIn = {
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, visitor] as Reply,
+  }
+
+  it.each([
+    ["/perfil/privacidad", "/perfil"],
+    ["/privacidad", "/perfil"],
+    ["/perfil/seguridad/denunciar", "/perfil/seguridad"],
+    ["/comunidad/personas/p1", "/comunidad/talentos"],
+    ["/administracion/personas/p1", "/administracion/roles"],
+    ["/administracion/agenda/nuevo", "/administracion/agenda"],
+    ["/administracion/agenda", "/administracion"],
+  ])("goes from %s up to %s", async (path, parent) => {
+    open(path, signedIn)
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: "Volver" })).toHaveAttribute(
+        "href",
+        parent
+      )
+    )
+  })
+
+  it("takes a visitor who reads the policy to the public start page", async () => {
+    open("/privacidad", { "GET /bff/session": session(false) })
+    expect(await screen.findByRole("link", { name: "Volver" })).toHaveAttribute(
+      "href",
+      "/"
+    )
+  })
+
+  it("is not on the pages of the navigation", async () => {
+    open("/agenda", signedIn)
+    await screen.findByRole("heading", { level: 1 })
+    expect(screen.queryByRole("link", { name: "Volver" })).toBeNull()
+  })
+
+  it("returns to the earlier page, whichever it was", async () => {
+    open("/ingresar", { "GET /bff/session": session(false) })
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Leer la política de datos" })
+    )
+    // The memory router of the tests does not count pages; the browser does.
+    window.history.replaceState({ idx: 1 }, "")
+    await userEvent.click(screen.getByRole("link", { name: "Volver" }))
+    window.history.replaceState(null, "")
+    expect(
+      await screen.findByRole("heading", { name: "Ingresar" })
+    ).toBeVisible()
+  })
+})
+
 describe("home", () => {
   it("asks a new visitor for a name and greets with it", async () => {
     const fetchMock = open("/inicio", {
