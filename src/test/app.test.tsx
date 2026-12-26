@@ -464,7 +464,8 @@ describe("invitations", () => {
     expect(await screen.findByLabelText("Código de invitación")).toHaveValue(
       code
     )
-    expect(sessionStorage).toHaveLength(0)
+    // It is forgotten right after the screen shows it.
+    await waitFor(() => expect(sessionStorage).toHaveLength(0))
   })
 
   it("never uses an invitation without asking, and then opens the community", async () => {
