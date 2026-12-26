@@ -33,13 +33,12 @@ function csrfToken() {
   return cookie ? decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)) : ""
 }
 
-export async function request<T>(
-  path: string,
-  options: {
-    method?: "GET" | "PATCH" | "POST" | "PUT" | "DELETE"
-    body?: unknown
-  } = {}
-): Promise<T> {
+type Options = {
+  method?: "GET" | "PATCH" | "POST" | "PUT" | "DELETE"
+  body?: unknown
+}
+
+async function send(path: string, options: Options) {
   const { method = "GET", body } = options
   const isFile = body instanceof FormData
   const headers: Record<string, string> = { Accept: "application/json" }
@@ -49,9 +48,8 @@ export async function request<T>(
     if (!isFile) headers["Content-Type"] = "application/json"
   }
 
-  let response: Response
   try {
-    response = await fetch(path, {
+    return await fetch(path, {
       method,
       headers,
       credentials: "same-origin",
@@ -60,17 +58,34 @@ export async function request<T>(
   } catch {
     throw new ApiError(0, "OFFLINE", OFFLINE_MESSAGE)
   }
+}
 
-  if (response.status === 204) return null as T
+async function failure(response: Response) {
   const content = await response.json().catch(() => null)
-  if (!response.ok || content === null) {
-    throw new ApiError(
-      response.status,
-      content?.code ?? "UNEXPECTED",
-      content?.message ??
-        (response.status === 503 ? UPDATING_MESSAGE : FAILURE_MESSAGE),
-      content?.details
-    )
-  }
+  return new ApiError(
+    response.status,
+    content?.code ?? "UNEXPECTED",
+    content?.message ??
+      (response.status === 503 ? UPDATING_MESSAGE : FAILURE_MESSAGE),
+    content?.details
+  )
+}
+
+export async function request<T>(
+  path: string,
+  options: Options = {}
+): Promise<T> {
+  const response = await send(path, options)
+  if (response.status === 204) return null as T
+  if (!response.ok) throw await failure(response)
+  const content = await response.json().catch(() => null)
+  if (content === null) throw await failure(response)
   return content as T
+}
+
+/** For an answer that is a file and not JSON. */
+export async function requestFile(path: string, options: Options = {}) {
+  const response = await send(path, options)
+  if (!response.ok) throw await failure(response)
+  return response.blob()
 }

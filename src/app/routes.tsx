@@ -5,6 +5,7 @@ import { RequireAuth } from "@/app/RequireAuth"
 import { AgendaPage } from "@/features/agenda/pages/AgendaPage"
 import { SecondFactorPage } from "@/features/auth/pages/SecondFactorPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
+import { ExportPage } from "@/features/exports/pages/ExportPage"
 import { HomePage } from "@/features/home/pages/HomePage"
 import { LandingPage } from "@/features/home/pages/LandingPage"
 import { IndicatorsPage } from "@/features/indicators/pages/IndicatorsPage"
@@ -99,6 +100,7 @@ export const routes: RouteObject[] = [
             element: <ReviewPage />,
           },
           { path: "/administracion/fichas", element: <RecordsPage /> },
+          { path: "/administracion/fichas/exportar", element: <ExportPage /> },
           { path: "/administracion/fichas/nueva", element: <NewRecordPage /> },
           {
             path: "/administracion/fichas/:id",
