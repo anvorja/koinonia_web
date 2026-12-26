@@ -75,3 +75,17 @@
     touch-action: manipulation;
   }
 }
+
+/* The credit of the map with our colors. The styles of its library arrive later, so these are more specific. */
+div.maplibregl-map {
+  font: inherit;
+}
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-ctrl {
+  padding: 0.125rem 0.625rem;
+  border-top-right-radius: 0.75rem;
+  background: var(--card);
+}
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-ctrl a {
+  color: var(--foreground);
+  font-size: 0.875rem;
+}

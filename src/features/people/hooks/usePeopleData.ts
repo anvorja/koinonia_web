@@ -17,8 +17,9 @@ export function useSaveOwnData() {
     mutationFn: saveOwnData,
     onSuccess: (data) => {
       client.setQueryData(queryKeys.ownData, data)
-      // The birth date decides who takes part in a family.
+      // The birth date decides who takes part in a family or appears near.
       void client.invalidateQueries({ queryKey: queryKeys.family })
+      void client.invalidateQueries({ queryKey: queryKeys.nearby })
     },
   })
 }

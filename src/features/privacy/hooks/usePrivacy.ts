@@ -28,6 +28,8 @@ export function useDecision() {
           queryKeys.talents,
           queryKeys.contacts,
           queryKeys.family,
+          queryKeys.nearby,
+          queryKeys.visits,
         ].map((queryKey) => client.invalidateQueries({ queryKey }))
       ),
   })

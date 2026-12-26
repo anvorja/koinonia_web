@@ -3,10 +3,12 @@ import { request } from "@/lib/api"
 export type Membership = "NEWCOMER" | "RECOGNIZED" | "MEMBER" | "INACTIVE"
 
 export type PersonalData = {
-  /** The four are null when the person left them empty. */
+  /** All are null when the person left them empty. */
   phone: string | null
   neighborhood: string | null
   about: string | null
+  /** Never for the community. */
+  address: string | null
   /** YYYY-MM-DD, like every other day here. */
   birthDate: string | null
 }
@@ -23,6 +25,7 @@ export type OfficialRecord = {
   neighborhood: string | null
   occupation: string | null
   campus: string | null
+  address: string | null
   /** The person already looked at it. */
   reviewed: boolean
   version: number
@@ -87,6 +90,7 @@ export type PersonFile = {
   contact: {
     phone: string | null
     neighborhood: string | null
+    address: string | null
     birthDate: string | null
     mayContact: boolean
   } | null
