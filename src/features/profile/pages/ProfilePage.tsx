@@ -101,6 +101,20 @@ export function ProfilePage() {
           )}
         </div>
         <div className="space-y-12">
+          {account && (
+            <section className="space-y-4">
+              <h2 className="text-xl font-semibold">Ayuda</h2>
+              <p className="max-w-prose">
+                Paso a paso, lo que puedes hacer con tu cuenta y tus roles.
+              </p>
+              <Link
+                to="/perfil/manual"
+                className={cn(buttonVariants({ variant: "outline" }))}
+              >
+                Manual de usuario
+              </Link>
+            </section>
+          )}
           <AppearanceSetting />
           {status === "anonymous" && (
             <section className="space-y-4">

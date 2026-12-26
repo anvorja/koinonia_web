@@ -9,6 +9,7 @@ import { HomePage } from "@/features/home/pages/HomePage"
 import { LandingPage } from "@/features/home/pages/LandingPage"
 import { InvitationPage } from "@/features/invitations/pages/InvitationPage"
 import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
+import { ManualPage } from "@/features/manual/pages/ManualPage"
 import { OfficePage } from "@/features/office/pages/OfficePage"
 import { DataRequestsPage } from "@/features/people/pages/DataRequestsPage"
 import { OwnDataPage } from "@/features/people/pages/OwnDataPage"
@@ -64,6 +65,7 @@ export const routes: RouteObject[] = [
           { path: "/perfil/datos", element: <OwnDataPage /> },
           { path: "/perfil/talentos", element: <OwnTalentsPage /> },
           { path: "/perfil/familia", element: <FamilyPage /> },
+          { path: "/perfil/manual", element: <ManualPage /> },
           { path: "/administracion/menores", element: <MinorsPage /> },
           { path: "/comunidad/talentos", element: <TalentsPage /> },
           { path: "/comunidad/contactos", element: <ContactsPage /> },
