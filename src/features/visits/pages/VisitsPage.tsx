@@ -1,17 +1,14 @@
-import { Link } from "react-router"
-import { FormResult } from "@/components/FormResult"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
-import { Button } from "@/components/ui/button"
 import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
 import {
-  askForVisit,
   finishVisit,
   readAssignedAddress,
   withdrawVisit,
 } from "@/features/visits/api/visits"
 import type { Visit } from "@/features/visits/api/visits"
 import { AddressReader } from "@/features/visits/components/AddressReader"
+import { AskVisit } from "@/features/visits/components/AskVisit"
 import {
   useAssignedVisits,
   useOwnVisit,
@@ -80,7 +77,6 @@ function Assigned({ visit }: { visit: Visit }) {
 
 function Own() {
   const { data, error, refetch } = useOwnVisit()
-  const ask = useVisitChange(askForVisit)
   const withdraw = useVisitChange(withdrawVisit)
   if (error) return <ErrorNotice error={error} onRetry={() => void refetch()} />
   if (!data) return <p role="status">Cargando…</p>
@@ -105,33 +101,7 @@ function Own() {
           />
         </>
       ) : (
-        <>
-          <p>
-            Si estás pasando por una enfermedad, una pérdida o un momento
-            difícil, alguien puede ir a verte. No hace falta que escribas el
-            motivo.
-          </p>
-          <p>
-            Usamos la dirección que está en{" "}
-            <Link
-              to="/perfil/datos"
-              className="font-semibold text-secondary-foreground underline underline-offset-4"
-            >
-              Tus datos
-            </Link>
-            . La ven la oficina y quien vaya a tu casa.
-          </p>
-          <Button
-            disabled={ask.isPending}
-            onClick={() => ask.mutate(undefined)}
-          >
-            {ask.isPending ? "Enviando…" : "Quiero que me visiten"}
-          </Button>
-          <FormResult error={ask.error} />
-          <p className="text-muted-foreground">
-            En una emergencia, llama primero al 123.
-          </p>
-        </>
+        <AskVisit />
       )}
     </section>
   )
