@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration, useLocation } from "react-router"
+import { BackLink } from "@/app/BackLink"
 import { CompactNavigation, DesktopNavigation } from "@/app/Navigation"
 import { useIsDesktop } from "@/hooks/useIsDesktop"
 
@@ -22,6 +23,7 @@ export function AppLayout() {
           office ? "lg:max-w-[100rem]" : "lg:max-w-[84rem]"
         }`}
       >
+        <BackLink />
         <Outlet />
       </main>
       <ScrollRestoration />

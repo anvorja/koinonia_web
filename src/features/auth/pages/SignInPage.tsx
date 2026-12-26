@@ -18,6 +18,11 @@ export function SignInPage() {
           No pudimos completar el ingreso. Inténtalo de nuevo.
         </p>
       )}
+      <p className="max-w-prose">
+        Al crear tu cuenta te enviamos un código por correo. Si pides otro,
+        puede tardar un minuto: usa el último que recibas y revisa el correo no
+        deseado.
+      </p>
       <Button onClick={signIn}>Continuar</Button>
       <div>
         <PolicyLink>Leer la política de datos</PolicyLink>
