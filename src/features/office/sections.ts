@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   CalendarPlus,
   FilePenLine,
   FileSpreadsheet,
@@ -80,6 +81,14 @@ export const officeSections: OfficeSection[] = [
     label: "Solicitudes sobre datos",
     hint: "Correcciones y borrados",
     Icon: Inbox,
+    roles: keepers,
+    opens: keepsRecords,
+  },
+  {
+    to: "/administracion/talentos",
+    label: "Profesiones por comprobar",
+    hint: "Revisar el documento de quien lo pide",
+    Icon: BadgeCheck,
     roles: keepers,
     opens: keepsRecords,
   },

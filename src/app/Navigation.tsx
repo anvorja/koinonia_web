@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   Footprints,
+  HandHelping,
   House,
   LockKeyhole,
   UserRound,
@@ -13,7 +14,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { initials, roleNames } from "@/lib/people"
 
 function useMainItems() {
-  const { status } = useAuth()
+  const { status, account } = useAuth()
   return [
     {
       to: status === "authenticated" ? "/inicio" : "/",
@@ -22,11 +23,14 @@ function useMainItems() {
     },
     { to: "/primeros-pasos", label: "Primeros Pasos", Icon: Footprints },
     { to: "/agenda", label: "Agenda", Icon: CalendarDays },
+    ...(account?.communityAccess
+      ? [{ to: "/comunidad/talentos", label: "Talentos", Icon: HandHelping }]
+      : []),
     { to: "/perfil", label: "Perfil", Icon: UserRound },
   ]
 }
 
-/** Phones and tablets: four places within reach of the thumb. */
+/** Phones and tablets: a few places within reach of the thumb. */
 export function CompactNavigation() {
   return (
     <>
@@ -35,9 +39,9 @@ export function CompactNavigation() {
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom,0px)]"
       >
-        <ul className="mx-auto grid max-w-xl grid-cols-4">
+        <ul className="mx-auto flex max-w-xl">
           {useMainItems().map(({ to, label, Icon }) => (
-            <li key={to}>
+            <li key={to} className="min-w-0 flex-1">
               <NavLink
                 to={to}
                 end

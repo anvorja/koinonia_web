@@ -1698,3 +1698,238 @@ describe("safety", () => {
     )
   })
 })
+
+describe("talents", () => {
+  const accountId = "0193f000-0000-7000-a000-000000000005"
+  const talent = {
+    id: "t1",
+    kind: "TRADE",
+    category: "HOME_REPAIR",
+    title: "Electricista",
+    description: null,
+    terms: "PAID",
+    verified: false,
+  }
+  const found = {
+    talent,
+    accountId,
+    displayName: "Paola",
+    neighborhood: null,
+  }
+  const contact = {
+    id: "c1",
+    sent: false,
+    accountId,
+    displayName: "Paola",
+    talent: "Guitarra",
+    message: "¿Me enseñas a tocar?",
+    status: "PENDING",
+    answer: null,
+    phone: null,
+    sharing: false,
+    createdAt: "2026-12-20T15:00:00Z",
+  }
+  const member = { ...visitor, communityAccess: true }
+  const search = "/api/v1/community/talents?"
+  const contacts = "/api/v1/connections"
+  const signedIn = (account: object = member): Record<string, Reply> => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account],
+    [`GET ${contacts}`]: [200, [contact]],
+    [`GET ${search}`]: [200, { found: [found], next: "t1" }],
+  })
+  const body = (fetchMock: ReturnType<typeof open>, url: string) => {
+    const call = fetchMock.mock.calls.find(
+      ([to, init]) => to === url && init?.method && init.method !== "GET"
+    )
+    return call ? JSON.parse(String(call[1]?.body)) : null
+  }
+
+  it("does not present a declaration as checked, and goes on", async () => {
+    open("/comunidad/talentos", {
+      ...signedIn(),
+      [`GET ${search}after=t1`]: [
+        200,
+        {
+          found: [
+            { ...found, talent: { ...talent, id: "t2", verified: true } },
+          ],
+          next: null,
+        },
+      ],
+    })
+    expect(
+      await screen.findByText(/La iglesia no lo ha comprobado/)
+    ).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Ver más" }))
+    expect(
+      await screen.findByText("Documento revisado por la iglesia")
+    ).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Ver más" })
+    ).not.toBeInTheDocument()
+  })
+
+  it("searches only when asked to", async () => {
+    const fetchMock = open("/comunidad/talentos", {
+      ...signedIn(),
+      [`GET ${search}text=luz`]: [200, { found: [], next: null }],
+    })
+    await userEvent.type(await screen.findByLabelText("¿Qué necesitas?"), "luz")
+    expect(
+      fetchMock.mock.calls.filter(([url]) => url.startsWith(search))
+    ).toHaveLength(1)
+    await userEvent.click(screen.getByRole("button", { name: "Buscar" }))
+    expect(await screen.findByText(/con esos filtros/)).toBeVisible()
+  })
+
+  it("stays closed until the church verifies the account", async () => {
+    const fetchMock = open("/comunidad/talentos", signedIn(visitor))
+    expect(await screen.findByText(/cuando la iglesia verifica/)).toBeVisible()
+    expect(fetchMock.mock.calls.some(([url]) => url.startsWith(search))).toBe(
+      false
+    )
+  })
+
+  it("asks for contact without sharing the phone unless told", async () => {
+    const fetchMock = open(`/comunidad/personas/${accountId}`, {
+      ...signedIn(),
+      [`GET /api/v1/community/people/${accountId}`]: [
+        200,
+        {
+          accountId,
+          displayName: "Paola",
+          about: null,
+          neighborhood: null,
+          member: false,
+          memberSinceYear: null,
+          baptized: false,
+        },
+      ],
+      [`GET /api/v1/community/people/${accountId}/talents`]: [200, [talent]],
+      [`POST ${contacts}`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: /Pedir contacto/ })
+    )
+    await userEvent.type(
+      screen.getByLabelText("Mensaje para Paola"),
+      "Se dañó una lámpara"
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enviar solicitud" })
+    )
+    expect(await screen.findByText(/Enviamos tu solicitud/)).toBeVisible()
+    expect(body(fetchMock, contacts)).toEqual({
+      talentId: "t1",
+      message: "Se dañó una lámpara",
+      sharePhone: false,
+    })
+  })
+
+  it("answers who wrote, and shows a phone only when there is one", async () => {
+    const fetchMock = open("/comunidad/contactos", {
+      ...signedIn(),
+      [`GET ${contacts}`]: [
+        200,
+        [
+          contact,
+          {
+            ...contact,
+            id: "c2",
+            sent: true,
+            status: "ACCEPTED",
+            displayName: "Luis",
+            phone: "+573001234567",
+          },
+        ],
+      ],
+      [`POST ${contacts}/c1/answer`]: [204, null],
+    })
+    expect(
+      await screen.findByRole("link", { name: "+573001234567" })
+    ).toHaveAttribute("href", "tel:+573001234567")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Aceptar a Paola" })
+    )
+    await userEvent.click(screen.getByLabelText("Compartir mi teléfono"))
+    await userEvent.click(
+      screen.getByRole("button", { name: "Aceptar contacto" })
+    )
+    await waitFor(() =>
+      expect(body(fetchMock, `${contacts}/c1/answer`)).toEqual({
+        accepted: true,
+        answer: "",
+        sharePhone: true,
+      })
+    )
+  })
+
+  it("adds a talent and says that nobody sees it yet", async () => {
+    const own = "/api/v1/me/talents"
+    const fetchMock = open("/perfil/talentos", {
+      ...signedIn(),
+      [`GET ${own}`]: [200, { shown: false, talents: [] }],
+      [`POST ${own}`]: [201, { shown: false, talents: [] }],
+    })
+    expect(await screen.findByText(/Ahora nadie/)).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Agregar" }))
+    await userEvent.type(screen.getByLabelText("Nombre"), "Guitarra")
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("Elige qué es")
+    await userEvent.selectOptions(screen.getByLabelText("¿Qué es?"), "TALENT")
+    await userEvent.selectOptions(screen.getByLabelText("Área"), "MUSIC")
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(body(fetchMock, own)).toEqual({
+        kind: "TALENT",
+        category: "MUSIC",
+        title: "Guitarra",
+        description: "",
+        terms: "NOT_OFFERED",
+      })
+    )
+  })
+
+  it("lets the office confirm others and not themselves", async () => {
+    const reviews = "/api/v1/admin/talent-reviews"
+    const review = {
+      ...talent,
+      version: 2,
+      accountId,
+      displayName: "Paola",
+      code: "00000005",
+    }
+    const fetchMock = open("/administracion/talentos", {
+      ...signedIn(pastor),
+      [`GET ${reviews}`]: [
+        200,
+        [review, { ...review, id: "t9", code: pastor.code }],
+      ],
+      [`POST ${reviews}/t1`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Comprobado" })
+    )
+    expect(screen.getByText(/lo debe revisar otra persona/)).toBeVisible()
+    await userEvent.type(
+      screen.getByLabelText("¿Qué documento viste?"),
+      "Tarjeta profesional"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(body(fetchMock, `${reviews}/t1`)).toEqual({
+        accepted: true,
+        note: "Tarjeta profesional",
+        version: 2,
+      })
+    )
+  })
+
+  it("tells at home that someone waits", async () => {
+    open("/inicio", signedIn())
+    expect(
+      await screen.findByText("Una persona quiere hablar contigo")
+    ).toBeVisible()
+  })
+})

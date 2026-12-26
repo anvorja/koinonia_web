@@ -9,6 +9,7 @@ import { pendingCode } from "@/features/invitations/pendingCode"
 import { OfficeSummary } from "@/features/office/components/OfficeSummary"
 import { ReviewRecordNotice } from "@/features/people/components/ReviewRecordNotice"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
+import { ContactsNotice } from "@/features/talents/components/ContactsNotice"
 import { RecognitionNotice } from "@/features/verification/components/RecognitionNotice"
 import { useAuth } from "@/hooks/useAuth"
 
@@ -29,6 +30,7 @@ export function HomePage() {
       />
       <SecondFactorNotice />
       <ReviewRecordNotice />
+      <ContactsNotice />
       {!account?.displayName && (
         <section className="space-y-4 rounded-2xl bg-secondary p-6">
           <h2 className="text-xl font-semibold">

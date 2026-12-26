@@ -34,6 +34,10 @@ import { ReportsPage } from "@/features/safety/pages/ReportsPage"
 import { SafetyPage } from "@/features/safety/pages/SafetyPage"
 import { ResponsibilityPage } from "@/features/scopes/pages/ResponsibilityPage"
 import { ScopesPage } from "@/features/scopes/pages/ScopesPage"
+import { ContactsPage } from "@/features/talents/pages/ContactsPage"
+import { OwnTalentsPage } from "@/features/talents/pages/OwnTalentsPage"
+import { TalentReviewsPage } from "@/features/talents/pages/TalentReviewsPage"
+import { TalentsPage } from "@/features/talents/pages/TalentsPage"
 import { DeclarePage } from "@/features/verification/pages/DeclarePage"
 import { ReviewPage } from "@/features/verification/pages/ReviewPage"
 import { WaitingPage } from "@/features/verification/pages/WaitingPage"
@@ -56,6 +60,10 @@ export const routes: RouteObject[] = [
           { path: "/inicio", element: <HomePage /> },
           { path: "/responsabilidades/:id", element: <ResponsibilityPage /> },
           { path: "/perfil/datos", element: <OwnDataPage /> },
+          { path: "/perfil/talentos", element: <OwnTalentsPage /> },
+          { path: "/comunidad/talentos", element: <TalentsPage /> },
+          { path: "/comunidad/contactos", element: <ContactsPage /> },
+          { path: "/administracion/talentos", element: <TalentReviewsPage /> },
           { path: "/perfil/privacidad", element: <PrivacyPage /> },
           { path: "/perfil/seguridad", element: <SafetyPage /> },
           { path: "/perfil/seguridad/denunciar", element: <NewReportPage /> },

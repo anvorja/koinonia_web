@@ -8,6 +8,7 @@ import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
 import { useLeaveWith } from "@/features/publishing/hooks/useDoneNotice"
 import { blockPerson } from "@/features/safety/api/safety"
 import type { CommunityPerson } from "@/features/safety/api/safety"
+import { PersonTalents } from "@/features/talents/components/PersonTalents"
 import {
   useCommunityPerson,
   useSafetyChange,
@@ -53,6 +54,7 @@ function Profile({ person }: { person: CommunityPerson }) {
           </p>
         ))}
       </div>
+      <PersonTalents accountId={person.accountId} name={name} own={own} />
       <section className="max-w-prose space-y-2 rounded-2xl bg-card p-5">
         <h2 className="text-lg font-semibold">Qué revisó la iglesia</h2>
         <p>

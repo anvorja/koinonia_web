@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { fetchOpenRequests } from "@/features/people/api/people"
 import { useManagedTexts } from "@/features/publishing/hooks/usePublishing"
 import { useReports } from "@/features/safety/hooks/useReports"
+import { useTalentReviews } from "@/features/talents/hooks/useTalents"
 import { useWaiting } from "@/features/verification/hooks/useDeclarations"
 import { useAuth } from "@/hooks/useAuth"
 import { queryKeys } from "@/lib/queries"
@@ -21,7 +22,9 @@ export function useOfficeWork(): Record<string, number> {
   const waiting = useWaiting(enabled)
   const texts = useManagedTexts({ enabled: account?.approvesWelcome === true })
   const reports = useReports(false, account?.attendsReports === true)
+  const talents = useTalentReviews(enabled)
   return {
+    "/administracion/talentos": talents.data?.length ?? 0,
     "/administracion/denuncias": reports.data?.length ?? 0,
     "/administracion/verificaciones": waiting.data?.length ?? 0,
     "/administracion/solicitudes": requests.data?.length ?? 0,
