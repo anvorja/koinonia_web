@@ -11,6 +11,7 @@ import { InvitationPage } from "@/features/invitations/pages/InvitationPage"
 import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
 import { ManualPage } from "@/features/manual/pages/ManualPage"
 import { NearbyPage } from "@/features/nearby/pages/NearbyPage"
+import { NoticesPage } from "@/features/notices/pages/NoticesPage"
 import { OfficePage } from "@/features/office/pages/OfficePage"
 import { DataRequestsPage } from "@/features/people/pages/DataRequestsPage"
 import { OwnDataPage } from "@/features/people/pages/OwnDataPage"
@@ -64,6 +65,7 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           { path: "/inicio", element: <HomePage /> },
+          { path: "/avisos", element: <NoticesPage /> },
           { path: "/responsabilidades/:id", element: <ResponsibilityPage /> },
           { path: "/perfil/datos", element: <OwnDataPage /> },
           { path: "/perfil/talentos", element: <OwnTalentsPage /> },
