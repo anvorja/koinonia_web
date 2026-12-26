@@ -24,6 +24,9 @@ export const queryKeys = {
   ownReports: ["own-reports"],
   blocked: ["blocked"],
   reports: ["reports"],
+  talents: ["talents"],
+  talentReviews: ["talent-reviews"],
+  contacts: ["contacts"],
 } as const
 
 export const createQueryClient = () =>

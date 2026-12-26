@@ -30,6 +30,8 @@ export function useSafetyChange<I, O>(change: (input: I) => Promise<O>) {
         queryKeys.ownReports,
         queryKeys.blocked,
         queryKeys.community,
+        queryKeys.talents,
+        queryKeys.contacts,
       ])
         void client.invalidateQueries({ queryKey })
     },

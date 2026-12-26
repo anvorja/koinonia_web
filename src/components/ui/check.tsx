@@ -1,0 +1,36 @@
+import { useId } from "react"
+import type { ReactNode } from "react"
+
+/** A yes or no that starts as it is given. */
+export function Check({
+  label,
+  help,
+  checked,
+  onChange,
+}: {
+  label: string
+  help?: ReactNode
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  const id = useId()
+  return (
+    <div>
+      <label className="flex min-h-12 cursor-pointer items-center gap-3 font-medium">
+        <input
+          type="checkbox"
+          checked={checked}
+          aria-describedby={help ? id : undefined}
+          onChange={(event) => onChange(event.target.checked)}
+          className="size-6 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        />
+        {label}
+      </label>
+      {help && (
+        <p id={id} className="pl-9 text-muted-foreground">
+          {help}
+        </p>
+      )}
+    </div>
+  )
+}

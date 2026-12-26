@@ -21,4 +21,8 @@ export const purposes: Record<Purpose, { title: string; text: string }> = {
     title: "Mostrar mi membresía y mi bautismo",
     text: "Solo lo que confirmó la iglesia: si eres miembro, desde qué año y si te bautizaste.",
   },
+  COMMUNITY_TALENTS: {
+    title: "Mostrar mis talentos",
+    text: "Las personas verificadas encuentran lo que escribes en «Tus talentos» y pueden pedirte contacto. Tu teléfono no se muestra.",
+  },
 }

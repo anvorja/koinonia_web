@@ -6,6 +6,7 @@ export type Purpose =
   | "COMMUNITY_PROFILE"
   | "COMMUNITY_NEIGHBORHOOD"
   | "COMMUNITY_MEMBERSHIP"
+  | "COMMUNITY_TALENTS"
 
 export type Choice = {
   purpose: Purpose

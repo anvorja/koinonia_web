@@ -50,6 +50,12 @@ export function ProfilePage() {
                   Tus datos
                 </Link>
                 <Link
+                  to="/perfil/talentos"
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Tus talentos
+                </Link>
+                <Link
                   to="/perfil/privacidad"
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >
