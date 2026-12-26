@@ -27,6 +27,7 @@ export function useDecision() {
           queryKeys.policy,
           queryKeys.talents,
           queryKeys.contacts,
+          queryKeys.family,
         ].map((queryKey) => client.invalidateQueries({ queryKey }))
       ),
   })

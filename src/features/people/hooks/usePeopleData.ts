@@ -15,7 +15,11 @@ export function useSaveOwnData() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: saveOwnData,
-    onSuccess: (data) => client.setQueryData(queryKeys.ownData, data),
+    onSuccess: (data) => {
+      client.setQueryData(queryKeys.ownData, data)
+      // The birth date decides who takes part in a family.
+      void client.invalidateQueries({ queryKey: queryKeys.family })
+    },
   })
 }
 

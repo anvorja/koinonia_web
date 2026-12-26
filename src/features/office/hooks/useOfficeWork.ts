@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { useMinorCases } from "@/features/family/hooks/useFamily"
 import { fetchOpenRequests } from "@/features/people/api/people"
 import { useManagedTexts } from "@/features/publishing/hooks/usePublishing"
 import { useReports } from "@/features/safety/hooks/useReports"
@@ -23,8 +24,11 @@ export function useOfficeWork(): Record<string, number> {
   const texts = useManagedTexts({ enabled: account?.approvesWelcome === true })
   const reports = useReports(false, account?.attendsReports === true)
   const talents = useTalentReviews(enabled)
+  const minors = useMinorCases(enabled)
   return {
     "/administracion/talentos": talents.data?.length ?? 0,
+    "/administracion/menores":
+      minors.data?.filter(({ status }) => status === "OPEN").length ?? 0,
     "/administracion/denuncias": reports.data?.length ?? 0,
     "/administracion/verificaciones": waiting.data?.length ?? 0,
     "/administracion/solicitudes": requests.data?.length ?? 0,

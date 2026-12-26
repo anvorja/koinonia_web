@@ -56,6 +56,12 @@ export function ProfilePage() {
                   Tus talentos
                 </Link>
                 <Link
+                  to="/perfil/familia"
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Familia y hogar
+                </Link>
+                <Link
                   to="/perfil/privacidad"
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >

@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { EventList } from "@/features/agenda/components/EventList"
 import { useEvents } from "@/features/agenda/hooks/useEvents"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
+import { FamilyNotice } from "@/features/family/components/FamilyNotice"
 import { pendingCode } from "@/features/invitations/pendingCode"
 import { OfficeSummary } from "@/features/office/components/OfficeSummary"
 import { ReviewRecordNotice } from "@/features/people/components/ReviewRecordNotice"
@@ -31,6 +32,7 @@ export function HomePage() {
       <SecondFactorNotice />
       <ReviewRecordNotice />
       <ContactsNotice />
+      <FamilyNotice />
       {!account?.displayName && (
         <section className="space-y-4 rounded-2xl bg-secondary p-6">
           <h2 className="text-xl font-semibold">
