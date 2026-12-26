@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from "react"
 import { ErrorNotice } from "@/components/QueryState"
 import { Button } from "@/components/ui/button"
 import type { Closeness, Neighbour, Place } from "@/features/nearby/api/nearby"
+import { MapLegend } from "@/features/nearby/components/MapLegend"
 import { NeighbourList } from "@/features/nearby/components/NeighbourList"
 import { RangeChoice } from "@/features/nearby/components/RangeChoice"
 import { useNeighbours } from "@/features/nearby/hooks/useNearby"
@@ -25,19 +26,22 @@ export function Neighbours({ home }: { home: Place }) {
         }}
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <Suspense
-          fallback={
-            <div className="h-[min(24rem,50svh)] rounded-2xl bg-muted lg:h-[min(40rem,70svh)]" />
-          }
-        >
-          <NeighbourMap
-            home={home}
-            found={found}
-            meters={rangeMeters[within]}
-            selected={selected}
-            onSelect={setSelected}
-          />
-        </Suspense>
+        <div className="space-y-3">
+          <Suspense
+            fallback={
+              <div className="h-[min(24rem,50svh)] rounded-2xl bg-muted lg:h-[min(40rem,70svh)]" />
+            }
+          >
+            <NeighbourMap
+              home={home}
+              found={found}
+              meters={rangeMeters[within]}
+              selected={selected}
+              onSelect={setSelected}
+            />
+          </Suspense>
+          <MapLegend />
+        </div>
         <div className="space-y-4">
           {selected && (
             <Button variant="outline" onClick={() => setSelected(null)}>
