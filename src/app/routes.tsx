@@ -27,6 +27,11 @@ import { NewRecordPage } from "@/features/records/pages/NewRecordPage"
 import { PersonFilePage } from "@/features/records/pages/PersonFilePage"
 import { RecordsPage } from "@/features/records/pages/RecordsPage"
 import { RolesPage } from "@/features/roles/pages/RolesPage"
+import { CommunityPersonPage } from "@/features/safety/pages/CommunityPersonPage"
+import { NewReportPage } from "@/features/safety/pages/NewReportPage"
+import { ReportPage } from "@/features/safety/pages/ReportPage"
+import { ReportsPage } from "@/features/safety/pages/ReportsPage"
+import { SafetyPage } from "@/features/safety/pages/SafetyPage"
 import { ResponsibilityPage } from "@/features/scopes/pages/ResponsibilityPage"
 import { ScopesPage } from "@/features/scopes/pages/ScopesPage"
 import { DeclarePage } from "@/features/verification/pages/DeclarePage"
@@ -52,6 +57,11 @@ export const routes: RouteObject[] = [
           { path: "/responsabilidades/:id", element: <ResponsibilityPage /> },
           { path: "/perfil/datos", element: <OwnDataPage /> },
           { path: "/perfil/privacidad", element: <PrivacyPage /> },
+          { path: "/perfil/seguridad", element: <SafetyPage /> },
+          { path: "/perfil/seguridad/denunciar", element: <NewReportPage /> },
+          { path: "/comunidad/personas/:id", element: <CommunityPersonPage /> },
+          { path: "/administracion/denuncias", element: <ReportsPage /> },
+          { path: "/administracion/denuncias/:id", element: <ReportPage /> },
           { path: "/segundo-factor", element: <SecondFactorPage /> },
           { path: "/verificacion", element: <DeclarePage /> },
           { path: "/administracion", element: <OfficePage /> },

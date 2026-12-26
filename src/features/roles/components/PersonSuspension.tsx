@@ -7,15 +7,27 @@ import type { Person } from "@/features/roles/api/roles"
 import { useRoleChange } from "@/features/roles/hooks/useRoleChange"
 import { ApiError } from "@/lib/api"
 
-export function PersonSuspension({ person }: { person: Person }) {
+type Suspendable = Pick<Person, "id" | "displayName" | "suspended">
+
+export function PersonSuspension({
+  person,
+  onChanged,
+}: {
+  person: Suspendable
+  onChanged?: () => void
+}) {
   const [open, setOpen] = useState(false)
   const name = person.displayName ?? "esta persona"
   const close = () => setOpen(false)
+  const done = () => {
+    close()
+    onChanged?.()
+  }
   if (open) {
     return person.suspended ? (
-      <Reactivate person={person} name={name} onClose={close} />
+      <Reactivate {...{ person, name }} onDone={done} onClose={close} />
     ) : (
-      <SuspendForm person={person} name={name} onClose={close} />
+      <SuspendForm {...{ person, name }} onDone={done} onClose={close} />
     )
   }
   return (
@@ -33,9 +45,14 @@ export function PersonSuspension({ person }: { person: Person }) {
   )
 }
 
-type Props = { person: Person; name: string; onClose: () => void }
+type Props = {
+  person: Suspendable
+  name: string
+  onDone: () => void
+  onClose: () => void
+}
 
-function Reactivate({ person, name, onClose }: Props) {
+function Reactivate({ person, name, onDone, onClose }: Props) {
   const reactivate = useRoleChange(reactivateAccount)
   return (
     <div className="space-y-3">
@@ -45,7 +62,7 @@ function Reactivate({ person, name, onClose }: Props) {
         confirmLabel="Reactivar"
         pendingLabel="Reactivando…"
         pending={reactivate.isPending}
-        onConfirm={() => reactivate.mutate(person.id, { onSuccess: onClose })}
+        onConfirm={() => reactivate.mutate(person.id, { onSuccess: onDone })}
         onCancel={onClose}
       />
       {reactivate.error && (
@@ -57,14 +74,14 @@ function Reactivate({ person, name, onClose }: Props) {
   )
 }
 
-function SuspendForm({ person, name, onClose }: Props) {
+function SuspendForm({ person, name, onDone, onClose }: Props) {
   const id = useId()
   const [reason, setReason] = useState("")
   const suspend = useRoleChange(suspendAccount)
   const save = (event: FormEvent) => {
     event.preventDefault()
     if (suspend.isPending) return
-    suspend.mutate({ personId: person.id, reason }, { onSuccess: onClose })
+    suspend.mutate({ personId: person.id, reason }, { onSuccess: onDone })
   }
   return (
     <form

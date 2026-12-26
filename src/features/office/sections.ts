@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Mail,
   Network,
+  ShieldAlert,
   ShieldCheck,
   UserCheck,
 } from "lucide-react"
@@ -81,6 +82,15 @@ export const officeSections: OfficeSection[] = [
     Icon: Inbox,
     roles: keepers,
     opens: keepsRecords,
+  },
+  {
+    to: "/administracion/denuncias",
+    label: "Denuncias",
+    hint: "Lo que preocupa a la comunidad",
+    Icon: ShieldAlert,
+    covers: ["/administracion/denuncias/"],
+    roles: ["SUPER_ADMIN", "PASTOR", "CARE_TEAM"],
+    opens: ({ attendsReports }) => attendsReports,
   },
   {
     to: "/administracion/agenda",

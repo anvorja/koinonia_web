@@ -20,6 +20,10 @@ export const queryKeys = {
   imports: ["imports"],
   declarations: ["declarations"],
   ownDeclaration: ["own-declaration"],
+  community: ["community"],
+  ownReports: ["own-reports"],
+  blocked: ["blocked"],
+  reports: ["reports"],
 } as const
 
 export const createQueryClient = () =>

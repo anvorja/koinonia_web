@@ -4,6 +4,7 @@ import type {
   DataRequest,
   Membership,
   OfficialRecord,
+  OwnData,
   PersonalData,
   RequestKind,
 } from "@/features/people/api/people"
@@ -93,3 +94,17 @@ export const recordRows = (record: OfficialRecord) =>
     ["Barrio", record.neighborhood],
     ["Ocupación", record.occupation],
   ])
+
+/** What a community profile says besides the name and the presentation. */
+export const profileFacts = ({
+  neighborhood,
+  member,
+  memberSinceYear,
+  baptized,
+}: Omit<OwnData["community"], "accountId" | "displayName" | "about">) =>
+  [
+    neighborhood && `Barrio ${neighborhood}`,
+    member &&
+      (memberSinceYear ? `Miembro desde ${memberSinceYear}` : "Miembro"),
+    baptized && "Bautismo confirmado por la iglesia",
+  ].filter((fact) => typeof fact === "string" && fact !== "") as string[]

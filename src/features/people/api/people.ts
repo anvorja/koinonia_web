@@ -58,8 +58,14 @@ export type OwnData = {
   official: OfficialRecord | null
   requests: DataRequest[]
   visibility:
-    "VISIBLE" | "HIDDEN" | "NOT_VERIFIED" | "BIRTH_DATE_MISSING" | "UNDERAGE"
+    | "WITHHELD"
+    | "VISIBLE"
+    | "HIDDEN"
+    | "NOT_VERIFIED"
+    | "BIRTH_DATE_MISSING"
+    | "UNDERAGE"
   community: {
+    accountId: string
     displayName: string | null
     about: string | null
     neighborhood: string | null

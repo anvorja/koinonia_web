@@ -24,6 +24,7 @@ const visitor = {
   grantableRoles: [],
   verifiesPeople: false,
   suspendsPeople: false,
+  attendsReports: false,
   editsAgenda: false,
   writesWelcome: false,
   approvesWelcome: false,
@@ -37,6 +38,7 @@ const pastor = {
   grantableRoles: ["PASTOR", "SECRETARY", "GROUP_LEADER"],
   verifiesPeople: true,
   suspendsPeople: true,
+  attendsReports: true,
   editsAgenda: true,
   writesWelcome: true,
   approvesWelcome: true,
@@ -1478,7 +1480,7 @@ describe("publishing", () => {
       weeks: 2,
       publish: true,
     })
-    expect(screen.getByText(/7:00/)).toBeVisible()
+    expect(await screen.findByText(/7:00/)).toBeVisible()
   })
 
   it("explains that a cancelled event is still announced", async () => {
@@ -1546,5 +1548,153 @@ describe("publishing", () => {
     expect(
       await screen.findByText(/Tu cuenta no publica en la agenda/)
     ).toBeVisible()
+  })
+})
+
+describe("safety", () => {
+  const person = {
+    accountId: "0193f000-0000-7000-a000-000000000005",
+    displayName: "Paola",
+    about: "Me gusta cantar",
+    neighborhood: null,
+    member: true,
+    memberSinceYear: 2019,
+    baptized: false,
+  }
+  const profile = `/comunidad/personas/${person.accountId}`
+  const community = `GET /api/v1/community/people/${person.accountId}`
+  const signedIn = (account: object = visitor): Record<string, Reply> => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account],
+    "GET /api/v1/safety/reports": [200, []],
+    "GET /api/v1/safety/blocks": [200, []],
+    [community]: [200, person],
+  })
+  const report = {
+    id: "d1",
+    category: "MINOR_AT_RISK",
+    urgent: true,
+    status: "IN_REVIEW",
+    account: { id: person.accountId, displayName: "Paola", code: "00000005" },
+    responsible: "Esteban",
+    outcome: null,
+    createdAt: "2026-12-20T15:00:00Z",
+    description: "Algo que pasó",
+    person: "Paola",
+    avoid: "NOBODY",
+    answer: null,
+    version: 2,
+    reporter: { id: "a1", displayName: "Ana", code: "0000AAAA" },
+    mine: true,
+    suspended: false,
+    profileHidden: false,
+    steps: [
+      { kind: "TAKEN", note: null, by: "Esteban", at: "2026-12-20T16:00:00Z" },
+    ],
+  }
+  const body = (fetchMock: ReturnType<typeof open>, url: string) => {
+    const call = fetchMock.mock.calls.find(
+      ([to, init]) => to === url && init?.method && init.method !== "GET"
+    )
+    return call ? JSON.parse(String(call[1]?.body)) : null
+  }
+
+  it("says what the church verified and reports from the profile", async () => {
+    const fetchMock = open(profile, {
+      ...signedIn(),
+      "POST /api/v1/safety/reports": [201, {}],
+    })
+    expect(await screen.findByText(/no garantiza cómo actúa/)).toBeVisible()
+    await userEvent.click(screen.getByRole("link", { name: "Denunciar" }))
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Enviar denuncia" })
+    )
+    expect(screen.getByRole("alert")).toHaveTextContent("Elige qué pasó.")
+    await userEvent.selectOptions(screen.getByLabelText("¿Qué pasó?"), "FRAUD")
+    await userEvent.type(screen.getByLabelText("Cuéntanos"), "Me pidió dinero")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enviar denuncia" })
+    )
+    expect(await screen.findByText(/La recibimos/)).toBeVisible()
+    expect(body(fetchMock, "/api/v1/safety/reports")).toEqual({
+      category: "FRAUD",
+      description: "Me pidió dinero",
+      person: "Paola",
+      accountId: person.accountId,
+      avoid: "NOBODY",
+    })
+  })
+
+  it("explains a block before doing it", async () => {
+    const block = `/api/v1/safety/blocks/${person.accountId}`
+    const fetchMock = open(profile, {
+      ...signedIn(),
+      [`PUT ${block}`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Bloquear" })
+    )
+    expect(screen.getByText(/No le avisamos/)).toBeVisible()
+    expect(fetchMock.mock.calls.some(([url]) => url === block)).toBe(false)
+    await userEvent.click(screen.getByRole("button", { name: "Sí, bloquear" }))
+    expect(await screen.findByText("Bloqueaste a Paola.")).toBeVisible()
+  })
+
+  it("does not offer to report or block oneself", async () => {
+    open(profile, signedIn({ ...visitor, code: "00000005" }))
+    expect(await screen.findByText(/Así te ve la comunidad/)).toBeVisible()
+    expect(screen.queryByText("Denunciar")).not.toBeInTheDocument()
+  })
+
+  it("shows the answer to who reported", async () => {
+    open("/perfil/seguridad", {
+      ...signedIn(),
+      "GET /api/v1/safety/reports": [
+        200,
+        [{ ...report, status: "CLOSED", answer: "Ya hablamos con ella" }],
+      ],
+      "GET /api/v1/safety/blocks": [200, [person]],
+    })
+    expect(
+      await screen.findByText("Respuesta: Ya hablamos con ella")
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Desbloquear a Paola" })
+    ).toBeVisible()
+  })
+
+  it("keeps reports away from who does not attend them", async () => {
+    const fetchMock = open("/administracion/denuncias", signedIn())
+    expect(await screen.findByText(/no atiende denuncias/)).toBeVisible()
+    expect(
+      fetchMock.mock.calls.some(([url]) => url.includes("/admin/reports"))
+    ).toBe(false)
+  })
+
+  it("ends a report with an answer", async () => {
+    const fetchMock = open("/administracion/denuncias/d1", {
+      ...signedIn(pastor),
+      "GET /api/v1/admin/reports/d1": [200, report],
+      "POST /api/v1/admin/reports/d1/closure": [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Responder y terminar" })
+    )
+    await userEvent.selectOptions(
+      screen.getByLabelText("¿Cómo termina?"),
+      "REFERRED"
+    )
+    await userEvent.type(
+      screen.getByLabelText("Respuesta para quien denunció"),
+      "Gracias por contarlo"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Terminar" }))
+    await waitFor(() =>
+      expect(body(fetchMock, "/api/v1/admin/reports/d1/closure")).toEqual({
+        version: 2,
+        outcome: "REFERRED",
+        answer: "Gracias por contarlo",
+      })
+    )
   })
 })
