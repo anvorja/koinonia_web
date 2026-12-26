@@ -19,6 +19,7 @@ export const queryKeys = {
   dataRequests: ["data-requests"],
   imports: ["imports"],
   indicators: ["indicators"],
+  exports: ["exports"],
   declarations: ["declarations"],
   ownDeclaration: ["own-declaration"],
   community: ["community"],

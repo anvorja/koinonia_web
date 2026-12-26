@@ -37,6 +37,12 @@ export function RecordsPage() {
               >
                 Importar desde Excel
               </Link>
+              <Link
+                to="/administracion/fichas/exportar"
+                className={cn(buttonVariants({ variant: "outline" }))}
+              >
+                Exportar a Excel
+              </Link>
             </>
           )
         }

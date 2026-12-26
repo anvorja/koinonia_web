@@ -1246,6 +1246,64 @@ describe("records", () => {
     expect(screen.getByText("Todavía no hay importaciones.")).toBeVisible()
   })
 
+  it("exports only what was chosen and shows why it was not possible", async () => {
+    const exportsPath = "/api/v1/admin/record-exports"
+    const save = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {})
+    vi.stubGlobal(
+      "URL",
+      Object.assign(URL, {
+        createObjectURL: () => "blob:x",
+        revokeObjectURL: () => {},
+      })
+    )
+    const replies: Record<string, Reply> = {
+      ...office,
+      [`GET ${exportsPath}`]: [
+        200,
+        [
+          {
+            id: "e1",
+            reason: "Invitar al retiro",
+            memberships: ["MEMBER"],
+            fields: ["EMAIL"],
+            people: 31,
+            leftOut: 1,
+            by: "Marta",
+            exportedAt: "2026-12-26T15:00:00Z",
+          },
+        ],
+      ],
+      [`POST ${exportsPath}`]: [
+        429,
+        { code: "TOO_MANY_ATTEMPTS", message: "Hiciste demasiados intentos." },
+      ],
+    }
+    const fetchMock = open("/administracion/fichas/exportar", replies)
+    expect(await screen.findByText("Miembro. Nombre, Correo")).toBeVisible()
+    expect(screen.getByText(/1 persona sin incluir/)).toBeVisible()
+    const button = screen.getByRole("button", { name: "Descargar la lista" })
+    expect(button).toBeDisabled()
+    await userEvent.type(
+      screen.getByLabelText("Para qué necesitas la lista"),
+      "Invitar al retiro"
+    )
+    await userEvent.click(screen.getByRole("checkbox", { name: "Miembro" }))
+    await userEvent.click(screen.getByRole("checkbox", { name: "Correo" }))
+    await userEvent.click(button)
+    expect(await screen.findByRole("alert")).toHaveTextContent(/demasiados/)
+    expect(save).not.toHaveBeenCalled()
+    expect(calls(fetchMock, "POST")[0][1]?.body).toBe(
+      '{"reason":"Invitar al retiro","memberships":["MEMBER"],"fields":["EMAIL"]}'
+    )
+    replies[`POST ${exportsPath}`] = [200, "file"]
+    await userEvent.click(button)
+    expect(await screen.findByText(/Lista descargada/)).toBeVisible()
+    expect(save).toHaveBeenCalledOnce()
+    save.mockRestore()
+  })
+
   it("shows the temporary passwords only once", async () => {
     open("/administracion/importar/j1", {
       ...office,
