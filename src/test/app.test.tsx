@@ -1209,6 +1209,43 @@ describe("records", () => {
     )
   })
 
+  it("shows the figures and says which ones are hidden", async () => {
+    open("/administracion/cifras", {
+      ...office,
+      "GET /api/v1/admin/indicators": [
+        200,
+        {
+          minimum: 5,
+          people: 48,
+          membership: {
+            NEWCOMER: 0,
+            RECOGNIZED: null,
+            MEMBER: 31,
+            INACTIVE: null,
+          },
+          baptism: { CONFIRMED: 28, NOT_BAPTIZED: 9, UNVERIFIED: 11 },
+          missing: {
+            BIRTH_DATE: 6,
+            EMAIL: 12,
+            NEIGHBORHOOD: 0,
+            ACCOUNT: 40,
+            REVIEW: 7,
+          },
+          lastImport: null,
+          at: "2026-12-26T15:00:00Z",
+        },
+      ],
+    })
+    expect(await screen.findByText("Todas las fichas")).toBeVisible()
+    const beside = (label: string) =>
+      screen.getByText(label).closest("div")?.querySelector("dd")
+    expect(beside("Miembro")).toHaveTextContent("31")
+    expect(beside("Nuevo congregante")).toHaveTextContent("0")
+    expect(beside("Inactivo")).toHaveTextContent("Oculta")
+    expect(screen.getByText(/menos de 5 personas/)).toBeVisible()
+    expect(screen.getByText("Todavía no hay importaciones.")).toBeVisible()
+  })
+
   it("shows the temporary passwords only once", async () => {
     open("/administracion/importar/j1", {
       ...office,
