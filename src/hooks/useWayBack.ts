@@ -11,6 +11,8 @@ const parents: [path: string, parent: string][] = [
   ["/perfil/:page", "/perfil"],
   ["/comunidad/contactos", "/comunidad/talentos"],
   ["/comunidad/cerca", "/inicio"],
+  ["/oracion/mias", "/oracion"],
+  ["/oracion", "/inicio"],
   ["/comunidad/personas/:id", "/comunidad/talentos"],
   ["/responsabilidades/:id", "/inicio"],
   ["/segundo-factor", "/inicio"],
@@ -40,7 +42,9 @@ export function useWayBack() {
     // Whoever has not signed in has nothing in the profile.
     to: parent === "/perfil" && status !== "authenticated" ? "/" : parent,
     /** On large screens the side bar lists these pages. */
-    inSideBar: /^\/(administracion(\/[^/]+)?|comunidad\/cerca)$/.test(pathname),
+    inSideBar: /^\/(administracion(\/[^/]+)?|comunidad\/cerca|oracion)$/.test(
+      pathname
+    ),
     onClick: (event: MouseEvent) => {
       const plain = !(event.metaKey || event.ctrlKey || event.shiftKey)
       if (!plain || !cameFromHere()) return
