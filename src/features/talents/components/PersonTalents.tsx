@@ -1,6 +1,9 @@
+import { Link } from "react-router"
+import { buttonVariants } from "@/components/ui/button"
 import { AskContact } from "@/features/talents/components/AskContact"
 import { TalentFacts } from "@/features/talents/components/TalentFacts"
 import { usePersonTalents } from "@/features/talents/hooks/useTalents"
+import { cn } from "@/lib/utils"
 
 /** On the profile of someone. Without talents, or without permission, there is nothing to say. */
 export function PersonTalents({
@@ -26,7 +29,18 @@ export function PersonTalents({
               </h3>
               <TalentFacts talent={talent} />
             </div>
-            {!own && <AskContact talent={talent} name={name} />}
+            {!own && (
+              <div className="flex flex-wrap items-start gap-3">
+                <AskContact talent={talent} name={name} />
+                <Link
+                  to={`/perfil/seguridad/denunciar?persona=${accountId}&talento=${talent.id}`}
+                  aria-label={`Denunciar este talento: ${talent.title}`}
+                  className={cn(buttonVariants({ variant: "ghost" }))}
+                >
+                  Denunciar este talento
+                </Link>
+              </div>
+            )}
           </li>
         ))}
       </ul>

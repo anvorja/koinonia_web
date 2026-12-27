@@ -29,6 +29,8 @@ export type NewReport = {
   description: string
   person: string | null
   accountId: string | null
+  /** One of that person's talents, when that is what worries. */
+  talentId: string | null
   avoid: Avoid
 }
 
