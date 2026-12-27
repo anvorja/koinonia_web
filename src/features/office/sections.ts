@@ -15,6 +15,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   UserCheck,
+  UsersRound,
 } from "lucide-react"
 import type { Account } from "@/features/auth/api/session"
 import type { Role } from "@/lib/roles"
@@ -136,6 +137,14 @@ export const officeSections: OfficeSection[] = [
     Icon: HandHeart,
     roles: ["SUPER_ADMIN", "PASTOR"],
     opens: ({ reviewsPrayers }) => reviewsPrayers,
+  },
+  {
+    to: "/administracion/propuestas",
+    label: "Propuestas de grupos",
+    hint: "Decidir qué grupos son de la iglesia",
+    Icon: UsersRound,
+    roles: ["SUPER_ADMIN", "PASTOR"],
+    opens: ({ approvesGroups }) => approvesGroups,
   },
   {
     to: "/administracion/agenda",

@@ -6,6 +6,10 @@ import { AgendaPage } from "@/features/agenda/pages/AgendaPage"
 import { SecondFactorPage } from "@/features/auth/pages/SecondFactorPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
 import { ExportPage } from "@/features/exports/pages/ExportPage"
+import { GroupMembersPage } from "@/features/groups/pages/GroupMembersPage"
+import { GroupsPage } from "@/features/groups/pages/GroupsPage"
+import { OwnGroupsPage } from "@/features/groups/pages/OwnGroupsPage"
+import { ReviewGroupsPage } from "@/features/groups/pages/ReviewGroupsPage"
 import { HomePage } from "@/features/home/pages/HomePage"
 import { LandingPage } from "@/features/home/pages/LandingPage"
 import { IndicatorsPage } from "@/features/indicators/pages/IndicatorsPage"
@@ -82,6 +86,13 @@ export const routes: RouteObject[] = [
           { path: "/oracion", element: <PrayerPage /> },
           { path: "/oracion/mias", element: <OwnPrayersPage /> },
           { path: "/administracion/oracion", element: <ReviewPrayersPage /> },
+          { path: "/grupos", element: <GroupsPage /> },
+          { path: "/grupos/mios", element: <OwnGroupsPage /> },
+          { path: "/grupos/:id/personas", element: <GroupMembersPage /> },
+          {
+            path: "/administracion/propuestas",
+            element: <ReviewGroupsPage />,
+          },
           { path: "/comunidad/cerca", element: <NearbyPage /> },
           { path: "/comunidad/talentos", element: <TalentsPage /> },
           { path: "/comunidad/contactos", element: <ContactsPage /> },
