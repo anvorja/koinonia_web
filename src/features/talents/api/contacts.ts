@@ -15,6 +15,9 @@ export type Contact = {
   phone: string | null
   /** The one who looks at it shares their own. */
   sharing: boolean
+  /** Whether it was done, as each one says. Null when they do not say. */
+  done: boolean | null
+  otherDone: boolean | null
   createdAt: string
 }
 
@@ -37,6 +40,9 @@ export const answerContact = ({
   answer: string
   sharePhone: boolean
 }) => request<null>(`${contacts}/${id}/answer`, { method: "POST", body })
+
+export const sayResult = ({ id, done }: Pick<Contact, "id" | "done">) =>
+  request<null>(`${contacts}/${id}/result`, { method: "PUT", body: { done } })
 
 export const endContact = (id: string) =>
   request<null>(`${contacts}/${id}`, { method: "DELETE" })
