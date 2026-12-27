@@ -22,7 +22,8 @@ import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
 
 export function OwnGroupItem({ group }: { group: OwnGroup }) {
   const [open, setOpen] = useState<"details" | "home" | null>(null)
-  const { id, state, note, hosting, hostAgreed } = group
+  const { id, state, hosting, hostAgreed } = group
+  const note = group.pausedWhy ?? group.note
   const close = () => setOpen(null)
   if (open === "details") {
     return (
@@ -64,7 +65,7 @@ export function OwnGroupItem({ group }: { group: OwnGroup }) {
               : `${group.waiting} personas esperan tu respuesta`}
           </p>
         )}
-        {official && (
+        {official && !group.paused && (
           <p className="text-muted-foreground">
             {describeLeaders(group.leaders)}. {describeSpots(group.spots)}
           </p>
@@ -92,9 +93,21 @@ function Actions({
   const unhost = useGroupChange(stopHosting)
   const withdraw = useGroupChange(withdrawGroup)
   const official = state === "OFFICIAL"
+  const meets =
+    official &&
+    !group.paused &&
+    (group.leading || status === "IN" || (group.hosting && group.hostAgreed))
   const inCharge = official ? group.leading : group.proposed
   return (
     <div className="flex flex-wrap gap-3 empty:hidden">
+      {meets && (
+        <Link
+          to={`/grupos/${id}/reuniones`}
+          className={cn(buttonVariants({ variant: "outline" }))}
+        >
+          Reuniones
+        </Link>
+      )}
       {group.leading && (
         <Link
           to={`/grupos/${id}/personas`}

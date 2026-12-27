@@ -1,6 +1,6 @@
 import { request } from "@/lib/api"
 
-export type Audience = "ONLY_ME" | "PASTORS" | "COMMUNITY"
+export type Audience = "ONLY_ME" | "PASTORS" | "GROUP" | "COMMUNITY"
 
 export type PrayerStatus =
   "OPEN" | "RECEIVED" | "IN_REVIEW" | "RETURNED" | "PUBLISHED" | "ENDED"
@@ -11,6 +11,8 @@ export type SharedPrayer = {
   text: string
   thanks: string | null
   author: string | null
+  /** Name of the only group that sees it; null when it is the community. */
+  group: string | null
   until: string
   own: boolean
   saved: boolean
@@ -20,14 +22,20 @@ export type Board = { prayers: SharedPrayer[]; reminded: boolean }
 
 export type PrayerDraft = {
   audience: Audience
+  /** Only when the audience is a group. */
+  groupId: string | null
   anonymous: boolean
   text: string
   thanks: string
 }
 
+/** Where this person may share one. */
+export type PrayerGroup = { id: string; name: string }
+
 export type OwnPrayer = {
   id: string
   audience: Audience
+  groupId: string | null
   anonymous: boolean
   text: string
   thanks: string | null
@@ -47,7 +55,7 @@ export type WaitingPrayer = {
   author: string | null
   anonymous: boolean
   own: boolean
-  /** The community sees it, and someone asked to read it again. */
+  /** Others see it, and someone asked to read it again. */
   flagged: boolean
   createdAt: string
   version: number
@@ -74,6 +82,9 @@ export const remindPrayers = (wanted: boolean) =>
   })
 
 export const fetchOwnPrayers = () => request<OwnPrayer[]>(own)
+
+export const fetchPrayerGroups = () =>
+  request<PrayerGroup[]>("/api/v1/me/prayer-groups")
 
 export const writePrayer = (body: PrayerDraft) =>
   request<OwnPrayer>(own, { method: "POST", body })

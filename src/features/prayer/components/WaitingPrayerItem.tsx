@@ -8,10 +8,17 @@ import {
   receivePrayer,
   returnPrayer,
 } from "@/features/prayer/api/prayer"
-import type { WaitingPrayer } from "@/features/prayer/api/prayer"
+import type { Audience, WaitingPrayer } from "@/features/prayer/api/prayer"
 import { PrayerText } from "@/features/prayer/components/PrayerText"
 import { usePrayerChange } from "@/features/prayer/hooks/usePrayers"
 import { dayOf, formatDate } from "@/lib/dates"
+
+const whoReads: Record<Audience, string> = {
+  ONLY_ME: "Privada",
+  PASTORS: "Solo para los pastores",
+  GROUP: "Para un grupo en hogares",
+  COMMUNITY: "Para la comunidad",
+}
 
 export function WaitingPrayerItem({ prayer }: { prayer: WaitingPrayer }) {
   const { author, anonymous, audience, flagged, own } = prayer
@@ -23,14 +30,12 @@ export function WaitingPrayerItem({ prayer }: { prayer: WaitingPrayer }) {
         </p>
         <PrayerText {...prayer} />
         <p className="text-muted-foreground">
-          {audience === "PASTORS"
-            ? "Solo para los pastores"
-            : "Para la comunidad"}
-          . {formatDate(dayOf(prayer.createdAt))}
+          {whoReads[audience]}. {formatDate(dayOf(prayer.createdAt))}
         </p>
         {flagged && (
           <p className="font-medium">
-            La comunidad la ve ahora. Alguien pidió leerla de nuevo.
+            {audience === "GROUP" ? "Su grupo" : "La comunidad"} la ve ahora.
+            Alguien pidió leerla de nuevo.
           </p>
         )}
       </div>

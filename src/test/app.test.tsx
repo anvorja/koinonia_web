@@ -2689,6 +2689,7 @@ describe("prayer", () => {
     text: "Por mi trabajo",
     thanks: null,
     author: null,
+    group: null,
     until: "2099-01-01T12:00:00Z",
     own: false,
     saved: false,
@@ -2766,12 +2767,67 @@ describe("prayer", () => {
       expect(sentTo(fetchMock, "POST", own)).toEqual([
         {
           audience: "PASTORS",
+          groupId: null,
           anonymous: true,
           text: "Por mi salud",
           thanks: "",
         },
       ])
     )
+  })
+
+  it("shares a request with one group and says so to its people", async () => {
+    const fetchMock = open(
+      "/oracion/mias",
+      signedIn({
+        [`GET ${own}`]: [200, []],
+        "GET /api/v1/me/prayer-groups": [200, [{ id: "g1", name: "Norte" }]],
+        [`POST ${own}`]: [201, {}],
+        [`GET ${board}`]: [
+          200,
+          { prayers: [{ ...shared, group: "Norte" }], reminded: false },
+        ],
+      })
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Escribir una petición" })
+    )
+    await screen.findByRole("option", { name: "Mi grupo: Norte" })
+    await userEvent.selectOptions(
+      screen.getByLabelText("¿Quién puede leerla?"),
+      "Mi grupo: Norte"
+    )
+    expect(screen.getByText(/Nadie la revisa antes/)).toBeVisible()
+    await userEvent.type(screen.getByLabelText("Tu petición"), "Por mi mamá")
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(sentTo(fetchMock, "POST", own)).toEqual([
+        {
+          audience: "GROUP",
+          groupId: "g1",
+          anonymous: false,
+          text: "Por mi mamá",
+          thanks: "",
+        },
+      ])
+    )
+  })
+
+  it("names the group that reads each request", async () => {
+    open(
+      "/oracion",
+      signedIn(
+        {
+          [`GET ${board}`]: [
+            200,
+            { prayers: [{ ...shared, group: "Norte" }], reminded: false },
+          ],
+        },
+        { ...pastor, communityAccess: true }
+      )
+    )
+    expect(await screen.findByText("Solo la ve el grupo Norte")).toBeVisible()
+    expect(screen.getByText("Alguien del grupo")).toBeVisible()
   })
 
   it("tells the author what to change and deletes only after asking", async () => {
@@ -2880,6 +2936,8 @@ describe("groups", () => {
     hostAgreed: true,
     place: null,
     state: "OFFICIAL",
+    paused: false,
+    pausedWhy: null,
     note: null,
     hosting: false,
     proposed: false,
@@ -3049,6 +3107,199 @@ describe("groups", () => {
     await waitFor(() =>
       expect(calls(fetchMock, "POST", `${members}/a1/answer`)).toEqual([
         { accepted: true },
+      ])
+    )
+  })
+
+  const meetings = "/api/v1/groups/g1/meetings"
+  const meeting = {
+    day: "2099-01-01",
+    time: "19:30",
+    topic: null,
+    extra: false,
+    cancelled: false,
+    going: null,
+    replies: null,
+  }
+
+  it("lets each one say whether they go, and nothing else", async () => {
+    const fetchMock = open(
+      "/grupos/g1/reuniones",
+      signedIn(member, {
+        [`GET ${mine}`]: [200, [{ ...own, status: "IN" }]],
+        [`GET ${meetings}`]: [
+          200,
+          {
+            meetings: [
+              { ...meeting, going: true },
+              { ...meeting, day: "2099-01-08", cancelled: true },
+            ],
+            leading: false,
+            member: true,
+          },
+        ],
+        [`PUT ${meetings}/2099-01-01/attendance`]: [204, null],
+        [`DELETE ${meetings}/2099-01-01/attendance`]: [204, null],
+      })
+    )
+    expect(await screen.findByText("Cancelada")).toBeVisible()
+    expect(screen.getAllByRole("button", { name: "Voy a ir" })).toHaveLength(1)
+    expect(screen.queryByRole("button", { name: "Cambiar" })).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "No puedo" }))
+    await waitFor(() =>
+      expect(
+        calls(fetchMock, "PUT", `${meetings}/2099-01-01/attendance`)
+      ).toEqual([{ going: false }])
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Quitar mi respuesta" })
+    )
+    await waitFor(() =>
+      expect(
+        calls(fetchMock, "DELETE", `${meetings}/2099-01-01/attendance`)
+      ).toHaveLength(1)
+    )
+  })
+
+  it("lets the leader add and cancel meetings, and read who goes", async () => {
+    const fetchMock = open(
+      "/grupos/g1/reuniones",
+      signedIn(member, {
+        [`GET ${mine}`]: [200, [{ ...own, leading: true }]],
+        [`GET ${meetings}`]: [
+          200,
+          {
+            meetings: [
+              {
+                ...meeting,
+                topic: "Salmo 23",
+                replies: { going: ["Beto", "Carla"], notGoing: ["Darío"] },
+              },
+            ],
+            leading: true,
+            member: false,
+          },
+        ],
+        [`PUT ${meetings}/2099-01-01`]: [204, null],
+        [`PUT ${meetings}/2099-01-03`]: [204, null],
+      })
+    )
+    expect(await screen.findByText("Van 2: Beto, Carla")).toBeVisible()
+    expect(screen.getByText("No pueden: Darío")).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Voy a ir" })).toBeNull()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Cancelar reunión" })
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Sí, cancelarla" })
+    )
+    await waitFor(() =>
+      expect(calls(fetchMock, "PUT", `${meetings}/2099-01-01`)).toEqual([
+        { time: "19:30", topic: "Salmo 23", cancelled: true },
+      ])
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Agregar una reunión" })
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    expect(screen.getByText("Elige la fecha y la hora.")).toBeVisible()
+    fireEvent.change(screen.getByLabelText("Fecha"), {
+      target: { value: "2099-01-03" },
+    })
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "PUT", `${meetings}/2099-01-03`)).toEqual([
+        { time: "19:30", topic: "", cancelled: false },
+      ])
+    )
+  })
+
+  it("says why a group is paused only to its leader", async () => {
+    open(
+      "/grupos/mios",
+      signedIn(member, {
+        [`GET ${board}`]: [200, { groups: [], need: null }],
+        [`GET ${mine}`]: [
+          200,
+          [
+            { ...own, paused: true, leading: true, pausedWhy: "Falta alguien" },
+            { ...own, id: "g2", paused: true, status: "IN" },
+          ],
+        ],
+      })
+    )
+    expect(
+      await screen.findByText(
+        "La iglesia lo suspendió por ahora: Falta alguien"
+      )
+    ).toBeVisible()
+    expect(screen.getByText("La iglesia lo suspendió por ahora")).toBeVisible()
+    expect(screen.queryByRole("link", { name: "Reuniones" })).toBeNull()
+  })
+
+  it("lets a pastor pause a group and change who leads it", async () => {
+    const queue = "/api/v1/admin/groups"
+    const official = {
+      ...norte,
+      capacity: 8,
+      people: 3,
+      paused: false,
+      pausedWhy: null,
+      own: false,
+      version: 2,
+    }
+    const fetchMock = open(
+      "/administracion/propuestas",
+      signedIn(pastor, {
+        [`GET ${queue}`]: [200, []],
+        [`GET ${queue}/official`]: [
+          200,
+          [
+            official,
+            {
+              ...official,
+              id: "g2",
+              name: "Sur",
+              paused: true,
+              pausedWhy: "Vacaciones",
+              own: true,
+            },
+          ],
+        ],
+        [`POST ${queue}/g1/pause`]: [204, null],
+        [`PUT ${queue}/g1/leader`]: [204, null],
+      })
+    )
+    expect(await screen.findByText("Suspendido: Vacaciones")).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Reactivar Sur" })).toBeNull()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Suspender Grupo Prueba" })
+    )
+    await userEvent.type(
+      screen.getByLabelText("¿Por qué se suspende?"),
+      "Falta alguien"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Sí, suspender" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", `${queue}/g1/pause`)).toEqual([
+        { version: 2, reason: "Falta alguien" },
+      ])
+    )
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Cambiar líder de Grupo Prueba",
+      })
+    )
+    await userEvent.type(
+      screen.getByLabelText("Código del nuevo líder"),
+      "0000BETO"
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Sí, cambiar líder" })
+    )
+    await waitFor(() =>
+      expect(calls(fetchMock, "PUT", `${queue}/g1/leader`)).toEqual([
+        { code: "0000BETO" },
       ])
     )
   })

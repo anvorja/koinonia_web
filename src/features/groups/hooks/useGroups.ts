@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   fetchGroups,
+  fetchMeetings,
   fetchMembers,
+  fetchOfficialGroups,
   fetchOwnGroups,
   fetchWaitingGroups,
 } from "@/features/groups/api/groups"
@@ -24,6 +26,18 @@ export const useWaitingGroups = (enabled = true) =>
     queryKey: [...queryKeys.groups, "waiting"],
     queryFn: fetchWaitingGroups,
     enabled,
+  })
+
+export const useOfficialGroups = () =>
+  useQuery({
+    queryKey: [...queryKeys.groups, "official"],
+    queryFn: fetchOfficialGroups,
+  })
+
+export const useMeetings = (id: string) =>
+  useQuery({
+    queryKey: [...queryKeys.groups, "meetings", id],
+    queryFn: () => fetchMeetings(id),
   })
 
 /** Any answer, good or bad, may mean that the screen is out of date. */

@@ -4,12 +4,15 @@ import { dayOf, formatDate } from "@/lib/dates"
 export const audienceLabels: Record<Audience, string> = {
   ONLY_ME: "Solo yo",
   PASTORS: "Los pastores",
+  GROUP: "Mi grupo",
   COMMUNITY: "La comunidad verificada",
 }
 
 export const audienceHelp: Record<Audience, string> = {
   ONLY_ME: "Nadie más la verá.",
   PASTORS: "La leen solo los pastores. Te avisamos cuando la lean.",
+  GROUP:
+    "La ven de una vez las personas de ese grupo, durante 7 días. Nadie la revisa antes.",
   COMMUNITY:
     "Un pastor la lee antes de publicarla. Después se ve durante 7 días.",
 }
@@ -29,7 +32,7 @@ export function describeStatus({ status, audience, until }: OwnPrayer) {
       return "Hay algo por cambiar"
     case "PUBLISHED":
       return isLive(until)
-        ? `La comunidad la ve hasta el ${formatDate(dayOf(until!))}`
+        ? `${audience === "GROUP" ? "Tu grupo" : "La comunidad"} la ve hasta el ${formatDate(dayOf(until!))}`
         : "Su semana terminó y ya nadie más la ve"
     case "ENDED":
       return "Terminada"
