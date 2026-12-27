@@ -18,7 +18,11 @@ export function ReportForm({
   onDone,
   onCancel,
 }: {
-  about: { accountId: string; name: string } | null
+  about: {
+    accountId: string
+    name: string
+    talent: { id: string; title: string } | null
+  } | null
   onDone: () => void
   onCancel: () => void
 }) {
@@ -42,6 +46,7 @@ export function ReportForm({
         description,
         person: about ? about.name : person,
         accountId: about?.accountId ?? null,
+        talentId: about?.talent?.id ?? null,
         avoid,
       },
       { onSuccess: onDone }
@@ -52,6 +57,12 @@ export function ReportForm({
       {about ? (
         <p className="text-lg">
           Sobre <strong className="break-words">{about.name}</strong>
+          {about.talent && (
+            <>
+              , por su talento{" "}
+              <strong className="break-words">«{about.talent.title}»</strong>
+            </>
+          )}
         </p>
       ) : (
         <LabeledInput

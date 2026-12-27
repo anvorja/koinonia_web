@@ -4,10 +4,15 @@ import { useLeaveWith } from "@/features/publishing/hooks/useDoneNotice"
 import { EmergencyLines } from "@/features/safety/components/EmergencyLines"
 import { ReportForm } from "@/features/safety/components/ReportForm"
 import { useCommunityPerson } from "@/features/safety/hooks/useSafety"
+import { usePersonTalents } from "@/features/talents/hooks/useTalents"
 
 export function NewReportPage() {
-  const id = useSearchParams()[0].get("persona")
+  const [params] = useSearchParams()
+  const id = params.get("persona")
+  const talentId = params.get("talento")
   const person = useCommunityPerson(id)
+  const talents = usePersonTalents(id ?? "", talentId !== null)
+  const talent = talents.data?.find((each) => each.id === talentId) ?? null
   const leave = useLeaveWith("/perfil/seguridad")
   return (
     <div className="space-y-8">
@@ -16,7 +21,7 @@ export function NewReportPage() {
         description="La lee el equipo de la iglesia que cuida a la comunidad."
       />
       <EmergencyLines />
-      {person.isLoading ? (
+      {person.isLoading || talents.isLoading ? (
         <p role="status">Cargando…</p>
       ) : (
         <ReportForm
@@ -25,6 +30,7 @@ export function NewReportPage() {
               ? {
                   accountId: person.data.accountId,
                   name: person.data.displayName ?? "Sin nombre",
+                  talent,
                 }
               : null
           }

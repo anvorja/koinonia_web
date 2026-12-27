@@ -1772,6 +1772,7 @@ describe("safety", () => {
     createdAt: "2026-12-20T15:00:00Z",
     description: "Algo que pasó",
     person: "Paola",
+    talent: null,
     avoid: "NOBODY",
     answer: null,
     version: 2,
@@ -1812,8 +1813,56 @@ describe("safety", () => {
       description: "Me pidió dinero",
       person: "Paola",
       accountId: person.accountId,
+      talentId: null,
       avoid: "NOBODY",
     })
+  })
+
+  it("reports one talent and the team reads how it was", async () => {
+    const fetchMock = open(profile, {
+      ...signedIn({ ...visitor, communityAccess: true }),
+      [`${community}/talents`]: [
+        200,
+        [
+          {
+            id: "t1",
+            kind: "TRADE",
+            category: "HOME_REPAIR",
+            title: "Plomería",
+            description: null,
+            terms: "PAID",
+            verified: false,
+          },
+        ],
+      ],
+      "POST /api/v1/safety/reports": [201, {}],
+    })
+    await userEvent.click(
+      await screen.findByRole("link", { name: /Denunciar este talento/ })
+    )
+    expect(await screen.findByText("«Plomería»")).toBeVisible()
+    await userEvent.selectOptions(screen.getByLabelText("¿Qué pasó?"), "FRAUD")
+    await userEvent.type(screen.getByLabelText("Cuéntanos"), "Me pidió dinero")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enviar denuncia" })
+    )
+    expect(await screen.findByText(/La recibimos/)).toBeVisible()
+    expect(body(fetchMock, "/api/v1/safety/reports")).toMatchObject({
+      accountId: person.accountId,
+      talentId: "t1",
+    })
+  })
+
+  it("shows the team the reported talent", async () => {
+    open("/administracion/denuncias/d1", {
+      ...signedIn(pastor),
+      "GET /api/v1/admin/reports/d1": [
+        200,
+        { ...report, talent: "Plomería\nArreglo fugas" },
+      ],
+    })
+    expect(await screen.findByText("Talento denunciado")).toBeVisible()
+    expect(screen.getByText(/Arreglo fugas/)).toBeVisible()
   })
 
   it("explains a block before doing it", async () => {

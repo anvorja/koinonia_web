@@ -28,10 +28,11 @@ export const useTalentSearch = (filters: string) =>
     refetchOnWindowFocus: false,
   })
 
-export const usePersonTalents = (accountId: string) =>
+export const usePersonTalents = (accountId: string, enabled = true) =>
   useQuery({
     queryKey: [...queryKeys.talents, "person", accountId],
     queryFn: () => fetchPersonTalents(accountId),
+    enabled: enabled && accountId !== "",
   })
 
 export const useTalentReviews = (enabled = true) =>

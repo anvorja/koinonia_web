@@ -94,6 +94,7 @@ function Facts({ report }: { report: Report }) {
     ["A cargo de", report.responsible],
     ["Terminó así", report.outcome && outcomeLabels[report.outcome]],
     ["De quién habla", report.person],
+    ["Talento denunciado", report.talent],
     ["Cuenta denunciada", attending ? null : person(report.account)],
     ["Quién la envió", person(report.reporter)],
     ["Quién puede leerla", avoidLabels[report.avoid]],
@@ -104,7 +105,9 @@ function Facts({ report }: { report: Report }) {
       {facts.map(([label, value]) => (
         <div key={label} className="contents">
           <dt className="text-muted-foreground max-sm:-mb-3">{label}</dt>
-          <dd className="font-medium break-words">{value}</dd>
+          <dd className="font-medium break-words whitespace-pre-line">
+            {value}
+          </dd>
         </div>
       ))}
     </dl>

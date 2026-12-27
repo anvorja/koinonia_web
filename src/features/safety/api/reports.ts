@@ -39,6 +39,8 @@ export type StepKind =
 export type Report = ListedReport & {
   description: string
   person: string | null
+  /** The talent it is about, as it was read when it was reported. */
+  talent: string | null
   avoid: Avoid
   answer: string | null
   version: number
