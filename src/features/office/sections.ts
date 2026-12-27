@@ -169,7 +169,7 @@ export const officeSections: OfficeSection[] = [
     label: "Personas y roles",
     hint: "Quién sirve y en qué",
     Icon: ShieldCheck,
-    roles: [...keepers, "TECHNICAL_ADMIN"],
+    roles: [...keepers, "CHURCH_ADMIN", "TECHNICAL_ADMIN"],
     opens: ({ grantableRoles }) => grantableRoles.length > 0,
   },
   {
@@ -177,7 +177,7 @@ export const officeSections: OfficeSection[] = [
     label: "Grupos, ministerios y sectores",
     hint: "Crearlos y ver quién los lidera",
     Icon: Network,
-    roles: keepers,
+    roles: [...keepers, "CHURCH_ADMIN"],
     opens: ({ grantableRoles }) => managedKinds(grantableRoles).length > 0,
   },
 ]

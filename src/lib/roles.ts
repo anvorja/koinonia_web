@@ -8,6 +8,7 @@ export const roleLabels = {
   MINISTRY_LEADER: "Líder de ministerio",
   TERRITORIAL_COORDINATOR: "Coordinador territorial",
   GROUP_LEADER: "Líder de grupo",
+  CHURCH_ADMIN: "Administrador de la iglesia",
   TECHNICAL_ADMIN: "Administrador técnico",
 } as const
 
