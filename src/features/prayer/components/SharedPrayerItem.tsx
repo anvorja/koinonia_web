@@ -22,7 +22,7 @@ export function SharedPrayerItem({ prayer }: { prayer: SharedPrayer }) {
         </p>
         {group && (
           <p className="break-words text-muted-foreground">
-            Solo la ve el grupo {group}
+            Solo la ve tu grupo: {group}
           </p>
         )}
         <PrayerText {...prayer} />

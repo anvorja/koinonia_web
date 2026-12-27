@@ -2826,7 +2826,7 @@ describe("prayer", () => {
         { ...pastor, communityAccess: true }
       )
     )
-    expect(await screen.findByText("Solo la ve el grupo Norte")).toBeVisible()
+    expect(await screen.findByText("Solo la ve tu grupo: Norte")).toBeVisible()
     expect(screen.getByText("Alguien del grupo")).toBeVisible()
   })
 
