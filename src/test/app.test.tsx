@@ -2680,6 +2680,35 @@ describe("visits", () => {
   })
 })
 
+describe("church administrator", () => {
+  it("chooses who serves and opens nothing else of the office", async () => {
+    open("/perfil", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [
+        200,
+        {
+          ...visitor,
+          displayName: "Rebeca",
+          verification: "VERIFIED",
+          communityAccess: true,
+          roles: ["CHURCH_ADMIN"],
+          grantableRoles: ["PASTOR", "SECRETARY", "GROUP_LEADER"],
+        },
+      ],
+    })
+    expect(
+      (await screen.findAllByRole("link", { name: /Personas y roles/ }))[0]
+    ).toBeVisible()
+    expect(
+      screen.getAllByRole("link", { name: /Grupos, ministerios y sectores/ })[0]
+    ).toBeVisible()
+    for (const closed of [/Fichas/, /Denuncias/, /Propuestas de grupos/]) {
+      expect(screen.queryByRole("link", { name: closed })).toBeNull()
+    }
+    expect(screen.getAllByText("Administrador de la iglesia")[0]).toBeVisible()
+  })
+})
+
 describe("prayer", () => {
   const board = "/api/v1/community/prayers"
   const own = "/api/v1/me/prayers"
