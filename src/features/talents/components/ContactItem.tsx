@@ -4,6 +4,7 @@ import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
 import { endContact } from "@/features/talents/api/contacts"
 import type { Contact } from "@/features/talents/api/contacts"
 import { AnswerContact } from "@/features/talents/components/AnswerContact"
+import { ServiceResult } from "@/features/talents/components/ServiceResult"
 import { useContactChange } from "@/features/talents/hooks/useContacts"
 import { contactState } from "@/features/talents/labels"
 import { dayOf, formatDate } from "@/lib/dates"
@@ -52,6 +53,9 @@ export function ContactItem({ contact }: { contact: Contact }) {
           </p>
         )}
       </div>
+      {(accepted || contact.status === "ENDED") && (
+        <ServiceResult contact={contact} name={name} />
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {waiting && !contact.sent && (
           <AnswerContact contact={contact} name={name} />

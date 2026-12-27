@@ -1967,6 +1967,8 @@ describe("talents", () => {
     answer: null,
     phone: null,
     sharing: false,
+    done: null,
+    otherDone: null,
     createdAt: "2026-12-20T15:00:00Z",
   }
   const member = { ...visitor, communityAccess: true }
@@ -1984,6 +1986,33 @@ describe("talents", () => {
     )
     return call ? JSON.parse(String(call[1]?.body)) : null
   }
+
+  it("lets each one say if the service was done, and take it back", async () => {
+    const result = `${contacts}/c1/result`
+    const said = (fetchMock: ReturnType<typeof open>) =>
+      fetchMock.mock.calls
+        .filter(([url]) => url === result)
+        .map(([, init]) => JSON.parse(String(init?.body)))
+    const accepted = { ...contact, status: "ACCEPTED", otherDone: true }
+    const first = open("/comunidad/contactos", {
+      ...signedIn(),
+      [`GET ${contacts}`]: [200, [accepted]],
+      [`PUT ${result}`]: [204, null],
+    })
+    expect(await screen.findByText(/Paola dice que sí se hizo/)).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Sí se hizo" }))
+    expect(said(first)).toEqual([{ done: true }])
+    cleanup()
+    const second = open("/comunidad/contactos", {
+      ...signedIn(),
+      [`GET ${contacts}`]: [200, [{ ...accepted, done: true }]],
+      [`PUT ${result}`]: [204, null],
+    })
+    const pressed = await screen.findByRole("button", { name: "Sí se hizo" })
+    expect(pressed).toHaveAttribute("aria-pressed", "true")
+    await userEvent.click(pressed)
+    expect(said(second)).toEqual([{ done: null }])
+  })
 
   it("does not present a declaration as checked, and goes on", async () => {
     open("/comunidad/talentos", {
