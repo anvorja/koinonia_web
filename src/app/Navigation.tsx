@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   Footprints,
+  HandHeart,
   HandHelping,
   House,
   LockKeyhole,
@@ -68,7 +69,8 @@ export function DesktopNavigation() {
   // The profile is the person at the foot of the bar.
   const { account } = useAuth()
   const main = useMainItems().filter(({ to }) => to !== "/perfil")
-  // A phone has no room for a sixth place: there, the home page leads to it.
+  // A phone has no room for more places: there, the home page leads to them.
+  if (account) main.push({ to: "/oracion", label: "Oración", Icon: HandHeart })
   if (account?.communityAccess)
     main.push({ to: "/comunidad/cerca", label: "Cerca de Ti", Icon: MapPinned })
   return (

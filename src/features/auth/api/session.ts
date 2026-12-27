@@ -24,6 +24,8 @@ export type Account = {
   suspendsPeople: boolean
   /** May read and attend what people report. */
   attendsReports: boolean
+  /** Reads the prayer requests before the community does. */
+  reviewsPrayers: boolean
   /** Groups, ministries and sectors this person leads. */
   responsibilities: { role: Role; scopeId: string; scopeName: string }[]
   /** Some roles wait until this person signs in with a second factor. */

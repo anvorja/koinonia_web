@@ -1,4 +1,11 @@
-import { Bell, HandHelping, House, MapPinned, ShieldAlert } from "lucide-react"
+import {
+  Bell,
+  HandHeart,
+  HandHelping,
+  House,
+  MapPinned,
+  ShieldAlert,
+} from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
@@ -13,6 +20,9 @@ const places: Record<string, { to: string; Icon: LucideIcon }> = {
   CONTACT_ANSWERED: { to: "/comunidad/contactos", Icon: HandHelping },
   FAMILY_ASKED: { to: "/perfil/familia", Icon: House },
   HOME_INVITED: { to: "/perfil/familia", Icon: House },
+  PRAYER_WAITING: { to: "/administracion/oracion", Icon: HandHeart },
+  PRAYER_ANSWERED: { to: "/oracion/mias", Icon: HandHeart },
+  PRAYER_REMINDER: { to: "/oracion", Icon: HandHeart },
   VISIT_ASSIGNED: { to: "/perfil/visitas", Icon: MapPinned },
 }
 

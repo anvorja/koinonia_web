@@ -86,6 +86,19 @@ export function HomePage() {
           </section>
         )}
         <div className="space-y-12">
+          <section className="max-w-prose space-y-4">
+            <h2 className="text-2xl font-bold">Oración</h2>
+            <p>
+              Escribe una petición y elige quién la lee: solo tú, los pastores o
+              la comunidad.
+            </p>
+            <Link
+              to="/oracion"
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              Ir a Oración
+            </Link>
+          </section>
           {account?.communityAccess && (
             <section className="max-w-prose space-y-4">
               <h2 className="text-2xl font-bold">Cerca de Ti</h2>

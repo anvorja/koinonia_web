@@ -18,6 +18,9 @@ import { OfficePage } from "@/features/office/pages/OfficePage"
 import { DataRequestsPage } from "@/features/people/pages/DataRequestsPage"
 import { OwnDataPage } from "@/features/people/pages/OwnDataPage"
 import { PrivacyPage } from "@/features/people/pages/PrivacyPage"
+import { OwnPrayersPage } from "@/features/prayer/pages/OwnPrayersPage"
+import { PrayerPage } from "@/features/prayer/pages/PrayerPage"
+import { ReviewPrayersPage } from "@/features/prayer/pages/ReviewPrayersPage"
 import { PolicyPage } from "@/features/privacy/pages/PolicyPage"
 import { ProfilePage } from "@/features/profile/pages/ProfilePage"
 import { EventPage } from "@/features/publishing/pages/EventPage"
@@ -76,6 +79,9 @@ export const routes: RouteObject[] = [
           { path: "/perfil/manual", element: <ManualPage /> },
           { path: "/administracion/menores", element: <MinorsPage /> },
           { path: "/administracion/visitas", element: <ManageVisitsPage /> },
+          { path: "/oracion", element: <PrayerPage /> },
+          { path: "/oracion/mias", element: <OwnPrayersPage /> },
+          { path: "/administracion/oracion", element: <ReviewPrayersPage /> },
           { path: "/comunidad/cerca", element: <NearbyPage /> },
           { path: "/comunidad/talentos", element: <TalentsPage /> },
           { path: "/comunidad/contactos", element: <ContactsPage /> },

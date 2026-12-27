@@ -6,6 +6,7 @@ import {
   FilePenLine,
   FileSpreadsheet,
   Files,
+  HandHeart,
   HeartHandshake,
   Inbox,
   LayoutDashboard,
@@ -127,6 +128,14 @@ export const officeSections: OfficeSection[] = [
     covers: ["/administracion/denuncias/"],
     roles: ["SUPER_ADMIN", "PASTOR", "CARE_TEAM"],
     opens: ({ attendsReports }) => attendsReports,
+  },
+  {
+    to: "/administracion/oracion",
+    label: "Peticiones de oración",
+    hint: "Leerlas antes de publicarlas",
+    Icon: HandHeart,
+    roles: ["SUPER_ADMIN", "PASTOR"],
+    opens: ({ reviewsPrayers }) => reviewsPrayers,
   },
   {
     to: "/administracion/agenda",

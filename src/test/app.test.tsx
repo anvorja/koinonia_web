@@ -37,6 +37,7 @@ const visitor = {
   verifiesPeople: false,
   suspendsPeople: false,
   attendsReports: false,
+  reviewsPrayers: false,
   editsAgenda: false,
   writesWelcome: false,
   approvesWelcome: false,
@@ -51,6 +52,7 @@ const pastor = {
   verifiesPeople: true,
   suspendsPeople: true,
   attendsReports: true,
+  reviewsPrayers: true,
   editsAgenda: true,
   writesWelcome: true,
   approvesWelcome: true,
@@ -2595,5 +2597,170 @@ describe("visits", () => {
       code: "00000005",
       version: 1,
     })
+  })
+})
+
+describe("prayer", () => {
+  const board = "/api/v1/community/prayers"
+  const own = "/api/v1/me/prayers"
+  const queue = "/api/v1/admin/prayers"
+  const shared = {
+    id: "p1",
+    text: "Por mi trabajo",
+    thanks: null,
+    author: null,
+    until: "2099-01-01T12:00:00Z",
+    own: false,
+    saved: false,
+  }
+  const signedIn = (more: Record<string, Reply>, account: object = pastor) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    ...more,
+  })
+  const sentTo = (mock: ReturnType<typeof open>, method: string, url: string) =>
+    mock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => (init?.body ? JSON.parse(String(init.body)) : null))
+
+  it("keeps a request in the private list and never shows a count", async () => {
+    const fetchMock = open(
+      "/oracion",
+      signedIn(
+        {
+          [`GET ${board}`]: [200, { prayers: [shared], reminded: false }],
+          [`PUT ${board}/p1/saved`]: [204, null],
+          [`POST ${board}/p1/flag`]: [204, null],
+          "PUT /api/v1/me/prayer-reminder": [204, null],
+        },
+        { ...pastor, communityAccess: true }
+      )
+    )
+    expect(await screen.findByText("Alguien de la comunidad")).toBeVisible()
+    expect(screen.getByText(/Nadie sabe qué guardas/)).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Guardar en mi lista" })
+    )
+    await waitFor(() =>
+      expect(sentTo(fetchMock, "PUT", `${board}/p1/saved`)).toHaveLength(1)
+    )
+    await userEvent.click(screen.getByLabelText("Recordarme los lunes"))
+    await waitFor(() =>
+      expect(sentTo(fetchMock, "PUT", "/api/v1/me/prayer-reminder")).toEqual([
+        { wanted: true },
+      ])
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Pedir revisión" })
+    )
+    expect(sentTo(fetchMock, "POST", `${board}/p1/flag`)).toHaveLength(0)
+    await userEvent.click(
+      screen.getByRole("button", { name: "Sí, pedir revisión" })
+    )
+    expect(await screen.findByText(/Un pastor la leerá de nuevo/)).toBeVisible()
+    await userEvent.click(screen.getByLabelText("Ver solo mi lista"))
+    expect(screen.getByText(/Tu lista está vacía/)).toBeVisible()
+  })
+
+  it("asks who reads it before sending it", async () => {
+    const fetchMock = open(
+      "/oracion/mias",
+      signedIn(
+        { [`GET ${own}`]: [200, []], [`POST ${own}`]: [201, {}] },
+        visitor
+      )
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Escribir una petición" })
+    )
+    await userEvent.type(screen.getByLabelText("Tu petición"), "Por mi salud")
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("Elige quién")
+    const audience = screen.getByLabelText("¿Quién puede leerla?")
+    // Whoever is not verified cannot publish to the community.
+    expect(audience).not.toHaveTextContent("comunidad")
+    await userEvent.selectOptions(audience, "PASTORS")
+    await userEvent.click(screen.getByLabelText("No mostrar mi nombre"))
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(sentTo(fetchMock, "POST", own)).toEqual([
+        {
+          audience: "PASTORS",
+          anonymous: true,
+          text: "Por mi salud",
+          thanks: "",
+        },
+      ])
+    )
+  })
+
+  it("tells the author what to change and deletes only after asking", async () => {
+    const fetchMock = open(
+      "/oracion/mias",
+      signedIn({
+        [`GET ${own}`]: [
+          200,
+          [
+            {
+              ...shared,
+              audience: "COMMUNITY",
+              anonymous: false,
+              status: "RETURNED",
+              note: "Quita el nombre",
+              until: null,
+              createdAt: "2026-12-26T15:00:00Z",
+              version: 2,
+            },
+          ],
+        ],
+        [`DELETE ${own}/p1`]: [204, null],
+      })
+    )
+    expect(
+      await screen.findByText("Hay algo por cambiar: Quita el nombre")
+    ).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Borrar" }))
+    expect(sentTo(fetchMock, "DELETE", `${own}/p1`)).toHaveLength(0)
+    await userEvent.click(screen.getByRole("button", { name: "Sí, borrar" }))
+    await waitFor(() =>
+      expect(sentTo(fetchMock, "DELETE", `${own}/p1`)).toHaveLength(1)
+    )
+  })
+
+  it("lets a pastor publish or return, but never their own", async () => {
+    const waiting = {
+      ...shared,
+      audience: "COMMUNITY",
+      author: "Paola",
+      anonymous: false,
+      flagged: false,
+      createdAt: "2026-12-26T15:00:00Z",
+      version: 1,
+    }
+    const fetchMock = open(
+      "/administracion/oracion",
+      signedIn({
+        [`GET ${queue}`]: [
+          200,
+          [waiting, { ...waiting, id: "p2", text: "La mía", own: true }],
+        ],
+        [`POST ${queue}/p1/return`]: [204, null],
+      })
+    )
+    expect(
+      await screen.findByText("La tuya la debe revisar otra persona.")
+    ).toBeVisible()
+    expect(screen.getAllByRole("button", { name: "Publicar" })).toHaveLength(1)
+    await userEvent.click(screen.getByRole("button", { name: "Devolver" }))
+    await userEvent.type(
+      screen.getByLabelText("¿Qué debe cambiar?"),
+      "Quita el nombre"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Devolver" }))
+    await waitFor(() =>
+      expect(sentTo(fetchMock, "POST", `${queue}/p1/return`)).toEqual([
+        { version: 1, reason: "Quita el nombre" },
+      ])
+    )
   })
 })
