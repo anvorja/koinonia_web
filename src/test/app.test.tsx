@@ -38,6 +38,7 @@ const visitor = {
   suspendsPeople: false,
   attendsReports: false,
   reviewsPrayers: false,
+  approvesGroups: false,
   editsAgenda: false,
   writesWelcome: false,
   approvesWelcome: false,
@@ -53,6 +54,7 @@ const pastor = {
   suspendsPeople: true,
   attendsReports: true,
   reviewsPrayers: true,
+  approvesGroups: true,
   editsAgenda: true,
   writesWelcome: true,
   approvesWelcome: true,
@@ -2838,6 +2840,254 @@ describe("prayer", () => {
     await waitFor(() =>
       expect(sentTo(fetchMock, "POST", `${queue}/p1/return`)).toEqual([
         { version: 1, reason: "Quita el nombre" },
+      ])
+    )
+  })
+})
+
+describe("groups", () => {
+  const member = {
+    ...visitor,
+    displayName: "Ana",
+    verification: "VERIFIED",
+    communityAccess: true,
+  }
+  const signedIn = (account: object, replies: Record<string, Reply>) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    ...replies,
+  })
+  const calls = (mock: ReturnType<typeof open>, method: string, url: string) =>
+    mock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => (init?.body ? JSON.parse(init.body as string) : null))
+  const norte = {
+    id: "g1",
+    name: "Grupo Prueba",
+    about: "Leemos la Biblia y oramos",
+    zone: "Centro",
+    day: "THURSDAY",
+    time: "19:30",
+    spots: 2,
+    leaders: ["Marcela"],
+    status: null,
+    leading: false,
+  }
+  const own = {
+    ...norte,
+    capacity: 8,
+    host: "Gloria",
+    hostAgreed: true,
+    place: null,
+    state: "OFFICIAL",
+    note: null,
+    hosting: false,
+    proposed: false,
+    waiting: 0,
+    version: 3,
+  }
+  const board = "/api/v1/community/groups"
+  const mine = "/api/v1/me/groups"
+
+  it("asks to join, and explains who will see the address", async () => {
+    const fetchMock = open(
+      "/grupos",
+      signedIn(member, {
+        [`GET ${board}`]: [
+          200,
+          {
+            groups: [norte, { ...norte, id: "g2", name: "Lleno", spots: 0 }],
+            need: null,
+          },
+        ],
+        [`POST ${board}/g1/membership`]: [204, null],
+      })
+    )
+    expect(await screen.findAllByText(/Centro. Jueves, 7:30/)).toHaveLength(2)
+    expect(screen.queryByLabelText("Pedir ingreso a Lleno")).toBeNull()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Pedir ingreso a Grupo Prueba" })
+    )
+    await userEvent.type(screen.getByLabelText(/Mensaje para el líder/), "Hola")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enviar solicitud" })
+    )
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", `${board}/g1/membership`)).toEqual([
+        { message: "Hola" },
+      ])
+    )
+  })
+
+  it("says what is missing before joining", async () => {
+    open(
+      "/grupos",
+      signedIn(member, {
+        [`GET ${board}`]: [200, { groups: [norte], need: "ADULT" }],
+      })
+    )
+    expect(
+      await screen.findByRole("link", { name: "Ir a Tus datos" })
+    ).toHaveAttribute("href", "/perfil/datos")
+    expect(screen.queryByRole("button", { name: /Pedir ingreso/ })).toBeNull()
+  })
+
+  it("proposes one in the home of someone else without sending an address", async () => {
+    const fetchMock = open(
+      "/grupos/mios",
+      signedIn(member, {
+        [`GET ${board}`]: [200, { groups: [], need: null }],
+        [`GET ${mine}`]: [200, []],
+        "POST /api/v1/groups/proposals": [201, { id: "g9" }],
+      })
+    )
+    const write = async (label: string, text: string) =>
+      userEvent.type(screen.getByLabelText(label), text)
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Proponer un grupo" })
+    )
+    await write("Nombre del grupo", "Grupo Sur")
+    await write("De qué se trata", "Leemos y oramos juntos")
+    await write("Barrio", "Sur")
+    await userEvent.selectOptions(screen.getByLabelText("Día"), "Viernes")
+    fireEvent.change(screen.getByLabelText("Hora"), {
+      target: { value: "19:00" },
+    })
+    await write("Tu dirección", "Calle falsa 123")
+    await userEvent.click(screen.getByLabelText("En casa de otra persona"))
+    const send = screen.getByRole("button", { name: "Enviar propuesta" })
+    await userEvent.click(send)
+    expect(await screen.findByRole("alert")).toHaveTextContent("código")
+    await write("Código de esa persona", "0000AAAA")
+    await userEvent.click(send)
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", "/api/v1/groups/proposals")).toEqual([
+        {
+          name: "Grupo Sur",
+          about: "Leemos y oramos juntos",
+          zone: "Sur",
+          day: "FRIDAY",
+          time: "19:00",
+          capacity: 10,
+          hostCode: "0000AAAA",
+          place: "",
+        },
+      ])
+    )
+  })
+
+  it("shows the address inside, and lets the host decide", async () => {
+    const fetchMock = open(
+      "/grupos/mios",
+      signedIn(member, {
+        [`GET ${board}`]: [200, { groups: [], need: null }],
+        [`GET ${mine}`]: [
+          200,
+          [
+            { ...own, status: "IN", place: "Calle falsa 123" },
+            {
+              ...own,
+              id: "g2",
+              name: "En mi casa",
+              state: "PROPOSED",
+              hosting: true,
+              hostAgreed: false,
+            },
+          ],
+        ],
+        "PUT /api/v1/groups/g2/hosting": [204, null],
+        [`DELETE ${board}/g1/membership`]: [204, null],
+      })
+    )
+    expect(await screen.findByText("Calle falsa 123")).toBeVisible()
+    await userEvent.type(screen.getByLabelText("Tu dirección"), "Calle 9")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Sí, recibirlo en mi casa" })
+    )
+    await waitFor(() =>
+      expect(calls(fetchMock, "PUT", "/api/v1/groups/g2/hosting")).toEqual([
+        { place: "Calle 9" },
+      ])
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Salir del grupo" })
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Sí, salir" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "DELETE", `${board}/g1/membership`)).toHaveLength(
+        1
+      )
+    )
+  })
+
+  it("lets the leader accept who asked", async () => {
+    const members = "/api/v1/groups/g1/members"
+    const fetchMock = open(
+      "/grupos/g1/personas",
+      signedIn(member, {
+        [`GET ${mine}`]: [200, [{ ...own, leading: true, waiting: 1 }]],
+        [`GET ${members}`]: [
+          200,
+          [
+            {
+              accountId: "a1",
+              name: "Beto",
+              code: "0000BETO",
+              status: "ASKED",
+              message: "Vivo cerca",
+              since: "2026-12-27T15:00:00Z",
+            },
+          ],
+        ],
+        [`POST ${members}/a1/answer`]: [204, null],
+      })
+    )
+    expect(await screen.findByText("Vivo cerca")).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Aceptar a Beto" })
+    )
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", `${members}/a1/answer`)).toEqual([
+        { accepted: true },
+      ])
+    )
+  })
+
+  it("lets a pastor approve only with a home, and never their own", async () => {
+    const queue = "/api/v1/admin/groups"
+    const waiting = {
+      ...own,
+      proposer: "Marcela",
+      place: "Calle falsa 123",
+      own: false,
+      neighbors: [{ name: "Grupo Centro", spots: 1 }],
+      createdAt: "2026-12-27T15:00:00Z",
+      version: 1,
+    }
+    const fetchMock = open(
+      "/administracion/propuestas",
+      signedIn(pastor, {
+        [`GET ${queue}`]: [
+          200,
+          [
+            waiting,
+            { ...waiting, id: "g2", hostAgreed: false, place: null },
+            { ...waiting, id: "g3", own: true },
+          ],
+        ],
+        [`POST ${queue}/g1/approval`]: [204, null],
+      })
+    )
+    expect(
+      await screen.findByText("La tuya la debe revisar otra persona.")
+    ).toBeVisible()
+    expect(screen.getAllByText(/Grupo Centro \(queda 1 cupo\)/)).toHaveLength(3)
+    const approve = screen.getAllByRole("button", { name: "Aprobar" })
+    expect(approve).toHaveLength(1)
+    await userEvent.click(approve[0])
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", `${queue}/g1/approval`)).toEqual([
+        { version: 1 },
       ])
     )
   })

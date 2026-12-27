@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { useMinorCases } from "@/features/family/hooks/useFamily"
+import { useWaitingGroups } from "@/features/groups/hooks/useGroups"
 import { fetchOpenRequests } from "@/features/people/api/people"
 import { useWaitingPrayers } from "@/features/prayer/hooks/usePrayers"
 import { useManagedTexts } from "@/features/publishing/hooks/usePublishing"
@@ -29,7 +30,10 @@ export function useOfficeWork(): Record<string, number> {
   const minors = useMinorCases(enabled)
   const visits = useOpenVisits(enabled)
   const prayers = useWaitingPrayers(account?.reviewsPrayers === true)
+  const groups = useWaitingGroups(account?.approvesGroups === true)
   return {
+    "/administracion/propuestas":
+      groups.data?.filter(({ own }) => !own).length ?? 0,
     "/administracion/oracion":
       prayers.data?.filter(({ own }) => !own).length ?? 0,
     "/administracion/visitas":

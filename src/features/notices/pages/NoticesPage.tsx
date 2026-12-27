@@ -5,6 +5,7 @@ import {
   House,
   MapPinned,
   ShieldAlert,
+  UsersRound,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { Link } from "react-router"
@@ -23,6 +24,10 @@ const places: Record<string, { to: string; Icon: LucideIcon }> = {
   PRAYER_WAITING: { to: "/administracion/oracion", Icon: HandHeart },
   PRAYER_ANSWERED: { to: "/oracion/mias", Icon: HandHeart },
   PRAYER_REMINDER: { to: "/oracion", Icon: HandHeart },
+  GROUP_WAITING: { to: "/administracion/propuestas", Icon: UsersRound },
+  GROUP_HOST_ASKED: { to: "/grupos/mios", Icon: UsersRound },
+  GROUP_JOIN_ASKED: { to: "/grupos/mios", Icon: UsersRound },
+  GROUP_CHANGED: { to: "/grupos/mios", Icon: UsersRound },
   VISIT_ASSIGNED: { to: "/perfil/visitas", Icon: MapPinned },
 }
 

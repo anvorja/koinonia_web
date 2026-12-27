@@ -7,6 +7,7 @@ import {
   LockKeyhole,
   MapPinned,
   UserRound,
+  UsersRound,
 } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link, NavLink, useLocation } from "react-router"
@@ -71,8 +72,12 @@ export function DesktopNavigation() {
   const main = useMainItems().filter(({ to }) => to !== "/perfil")
   // A phone has no room for more places: there, the home page leads to them.
   if (account) main.push({ to: "/oracion", label: "Oración", Icon: HandHeart })
-  if (account?.communityAccess)
-    main.push({ to: "/comunidad/cerca", label: "Cerca de Ti", Icon: MapPinned })
+  if (account?.communityAccess) {
+    main.push(
+      { to: "/grupos", label: "Grupos en hogares", Icon: UsersRound },
+      { to: "/comunidad/cerca", label: "Cerca de Ti", Icon: MapPinned }
+    )
+  }
   return (
     <div className="sticky top-0 flex h-dvh flex-col border-r bg-card">
       <Brand className="px-6 pt-7 pb-5" />

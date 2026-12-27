@@ -101,6 +101,21 @@ export function HomePage() {
           </section>
           {account?.communityAccess && (
             <section className="max-w-prose space-y-4">
+              <h2 className="text-2xl font-bold">Grupos en hogares</h2>
+              <p>
+                Lee la Biblia y ora con otras personas en una casa de tu barrio.
+                Puedes entrar a un grupo o proponer uno.
+              </p>
+              <Link
+                to="/grupos"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Ver los grupos
+              </Link>
+            </section>
+          )}
+          {account?.communityAccess && (
+            <section className="max-w-prose space-y-4">
               <h2 className="text-2xl font-bold">Cerca de Ti</h2>
               <p>
                 Mira quién de la comunidad vive en tu cuadra o en tu barrio. En
