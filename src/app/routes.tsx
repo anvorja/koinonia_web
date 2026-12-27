@@ -8,6 +8,7 @@ import { SignInPage } from "@/features/auth/pages/SignInPage"
 import { ExportPage } from "@/features/exports/pages/ExportPage"
 import { GroupMembersPage } from "@/features/groups/pages/GroupMembersPage"
 import { GroupsPage } from "@/features/groups/pages/GroupsPage"
+import { MeetingsPage } from "@/features/groups/pages/MeetingsPage"
 import { OwnGroupsPage } from "@/features/groups/pages/OwnGroupsPage"
 import { ReviewGroupsPage } from "@/features/groups/pages/ReviewGroupsPage"
 import { HomePage } from "@/features/home/pages/HomePage"
@@ -89,6 +90,7 @@ export const routes: RouteObject[] = [
           { path: "/grupos", element: <GroupsPage /> },
           { path: "/grupos/mios", element: <OwnGroupsPage /> },
           { path: "/grupos/:id/personas", element: <GroupMembersPage /> },
+          { path: "/grupos/:id/reuniones", element: <MeetingsPage /> },
           {
             path: "/administracion/propuestas",
             element: <ReviewGroupsPage />,

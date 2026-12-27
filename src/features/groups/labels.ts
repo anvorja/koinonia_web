@@ -16,8 +16,11 @@ const hour = new Intl.DateTimeFormat("es-CO", {
   minute: "2-digit",
 })
 
+export const describeTime = (time: string) =>
+  hour.format(new Date(`2000-01-01T${time}:00Z`))
+
 export const describeWhen = ({ day, time }: { day: Day; time: string }) =>
-  `${dayLabels[day]}, ${hour.format(new Date(`2000-01-01T${time}:00Z`))}`
+  `${dayLabels[day]}, ${describeTime(time)}`
 
 export function describeSpots(spots: number) {
   if (spots === 0) return "Sin cupos"
@@ -42,6 +45,7 @@ export function describeState(group: OwnGroup) {
         ? "Falta que confirmen la casa"
         : "Falta elegir una casa"
     case "OFFICIAL":
+      if (group.paused) return "La iglesia lo suspendió por ahora"
       if (group.leading) return "Eres líder"
       if (group.hosting && group.hostAgreed) return "Se reúnen en tu casa"
       if (group.status === "IN") return "Estás en este grupo"

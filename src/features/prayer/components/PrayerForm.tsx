@@ -11,10 +11,30 @@ import type {
   OwnPrayer,
   PrayerDraft,
 } from "@/features/prayer/api/prayer"
-import { usePrayerChange } from "@/features/prayer/hooks/usePrayers"
+import {
+  usePrayerChange,
+  usePrayerGroups,
+} from "@/features/prayer/hooks/usePrayers"
 import { audienceHelp, audienceLabels } from "@/features/prayer/labels"
 import { useAuth } from "@/hooks/useAuth"
 import { ApiError } from "@/lib/api"
+
+const groupPrefix = "GROUP:"
+
+/** One list says both who reads it and, if it is a group, which one. */
+const toChoice = ({
+  audience,
+  groupId,
+}: Pick<PrayerDraft, "audience" | "groupId">) =>
+  audience === "GROUP" ? `${groupPrefix}${groupId}` : audience
+
+const fromChoice = (choice: string) =>
+  choice.startsWith(groupPrefix)
+    ? {
+        audience: "GROUP" as const,
+        groupId: choice.slice(groupPrefix.length),
+      }
+    : { audience: choice as Exclude<Audience, "GROUP"> | "", groupId: null }
 
 /** @param prayer the one that changes; without it, a new one */
 export function PrayerForm({
@@ -25,9 +45,9 @@ export function PrayerForm({
   onClose: () => void
 }) {
   const { account } = useAuth()
-  const [audience, setAudience] = useState<Audience | "">(
-    prayer?.audience ?? ""
-  )
+  const groups = usePrayerGroups().data ?? []
+  const [choice, setChoice] = useState(prayer ? toChoice(prayer) : "")
+  const { audience, groupId } = fromChoice(choice)
   const [anonymous, setAnonymous] = useState(prayer?.anonymous ?? false)
   const [text, setText] = useState(prayer?.text ?? "")
   const [thanks, setThanks] = useState(prayer?.thanks ?? "")
@@ -45,11 +65,26 @@ export function PrayerForm({
     event.preventDefault()
     if (save.isPending) return
     if (!audience) return setMissing(true)
-    save.mutate({ audience, anonymous, text, thanks }, { onSuccess: onClose })
+    save.mutate(
+      { audience, groupId, anonymous, text, thanks },
+      { onSuccess: onClose }
+    )
   }
-  const audiences = (Object.keys(audienceLabels) as Audience[]).filter(
-    (each) => each !== "COMMUNITY" || account?.communityAccess
-  )
+  const options = [
+    { value: "ONLY_ME", label: audienceLabels.ONLY_ME },
+    { value: "PASTORS", label: audienceLabels.PASTORS },
+    ...groups.map(({ id, name }) => ({
+      value: toChoice({ audience: "GROUP", groupId: id }),
+      label: `${audienceLabels.GROUP}: ${name}`,
+    })),
+    ...(account?.communityAccess
+      ? [{ value: "COMMUNITY", label: audienceLabels.COMMUNITY }]
+      : []),
+  ]
+  // They left that group: it stays named until they choose something else.
+  if (audience === "GROUP" && options.every(({ value }) => value !== choice)) {
+    options.push({ value: choice, label: audienceLabels.GROUP })
+  }
   return (
     <form
       onSubmit={submit}
@@ -60,20 +95,20 @@ export function PrayerForm({
       <LabeledSelect
         label="¿Quién puede leerla?"
         autoFocus
-        value={audience}
+        value={choice}
         aria-invalid={missing}
         help={audience && audienceHelp[audience]}
         onChange={(event) => {
-          setAudience(event.target.value as Audience)
+          setChoice(event.target.value)
           edited()
         }}
       >
         <option value="" disabled>
           Elige una opción
         </option>
-        {audiences.map((each) => (
-          <option key={each} value={each}>
-            {audienceLabels[each]}
+        {options.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
           </option>
         ))}
       </LabeledSelect>
@@ -82,7 +117,7 @@ export function PrayerForm({
         maxLength={600}
         value={text}
         help={
-          audience === "COMMUNITY" &&
+          (audience === "COMMUNITY" || audience === "GROUP") &&
           "Si hablas de otra persona, no pongas su nombre ni detalles suyos."
         }
         onChange={(event) => {

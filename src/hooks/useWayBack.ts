@@ -14,6 +14,7 @@ const parents: [path: string, parent: string][] = [
   ["/oracion/mias", "/oracion"],
   ["/oracion", "/inicio"],
   ["/grupos/:id/personas", "/grupos/mios"],
+  ["/grupos/:id/reuniones", "/grupos/mios"],
   ["/grupos/mios", "/grupos"],
   ["/grupos", "/inicio"],
   ["/comunidad/personas/:id", "/comunidad/talentos"],

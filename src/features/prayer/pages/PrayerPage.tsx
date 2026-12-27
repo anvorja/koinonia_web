@@ -12,7 +12,7 @@ export function PrayerPage() {
     <div className="space-y-8">
       <PageHeader
         title="Oración"
-        description="Lo que la comunidad pide que llevemos en oración."
+        description="Lo que la comunidad y tus grupos piden que llevemos en oración."
         actions={
           <Link
             to="/oracion/mias"

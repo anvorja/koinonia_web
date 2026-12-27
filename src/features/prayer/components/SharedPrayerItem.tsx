@@ -12,14 +12,19 @@ import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
 export function SharedPrayerItem({ prayer }: { prayer: SharedPrayer }) {
   const keep = usePrayerChange(keepPrayer)
   const flag = usePrayerChange(flagPrayer)
-  const { id, own, saved, author } = prayer
+  const { id, own, saved, author, group } = prayer
   return (
     <li className="space-y-4 py-5">
       <div className="space-y-2">
         <p className="font-semibold break-words">
-          {author ?? "Alguien de la comunidad"}
+          {author ?? (group ? "Alguien del grupo" : "Alguien de la comunidad")}
           {own && " (tú)"}
         </p>
+        {group && (
+          <p className="break-words text-muted-foreground">
+            Solo la ve tu grupo: {group}
+          </p>
+        )}
         <PrayerText {...prayer} />
       </div>
       <div className="flex flex-wrap gap-3">

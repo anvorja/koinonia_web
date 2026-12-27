@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   fetchBoard,
   fetchOwnPrayers,
+  fetchPrayerGroups,
   fetchWaitingPrayers,
 } from "@/features/prayer/api/prayer"
 import { queryKeys } from "@/lib/queries"
@@ -13,6 +14,12 @@ export const useOwnPrayers = () =>
   useQuery({
     queryKey: [...queryKeys.prayers, "own"],
     queryFn: fetchOwnPrayers,
+  })
+
+export const usePrayerGroups = () =>
+  useQuery({
+    queryKey: [...queryKeys.prayers, "groups"],
+    queryFn: fetchPrayerGroups,
   })
 
 export const useWaitingPrayers = (enabled = true) =>

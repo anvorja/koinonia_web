@@ -24,7 +24,7 @@ export function PrayerBoard() {
           empty={
             onlySaved
               ? "Tu lista está vacía. Guarda las peticiones por las que quieres orar."
-              : "Ahora no hay peticiones de la comunidad."
+              : "Ahora no hay peticiones."
           }
         >
           {(items) => (

@@ -44,6 +44,10 @@ export type OwnGroup = Described & {
   /** Null when nobody wrote it, or this person may not know it. */
   place: string | null
   state: "PROPOSED" | "RETURNED" | "REJECTED" | "OFFICIAL"
+  /** The church stopped it for a while. */
+  paused: boolean
+  /** Only for its leader. */
+  pausedWhy: string | null
   note: string | null
   status: MemberStatus | null
   leading: boolean
@@ -85,6 +89,40 @@ export type WaitingGroup = Described & {
   neighbors: { name: string; spots: number }[]
   createdAt: string
   version: number
+}
+
+/** Without the address nor who is in it. */
+export type OfficialGroup = Omit<Described, "about"> & {
+  capacity: number
+  people: number
+  leaders: (string | null)[]
+  paused: boolean
+  pausedWhy: string | null
+  /** The reader leads it. */
+  own: boolean
+  version: number
+}
+
+export type Meeting = {
+  /** YYYY-MM-DD */
+  day: string
+  /** HH:mm in the church's time. */
+  time: string
+  topic: string | null
+  /** On another day than the usual one. */
+  extra: boolean
+  cancelled: boolean
+  /** What this person said; null when nothing. */
+  going: boolean | null
+  /** Only for the leader. */
+  replies: { going: string[]; notGoing: string[] } | null
+}
+
+export type Agenda = {
+  meetings: Meeting[]
+  leading: boolean
+  /** May say whether they go. */
+  member: boolean
 }
 
 type Versioned = { id: string; version: number }
@@ -152,3 +190,43 @@ export const decideGroup = ({
   ...body
 }: Versioned & { decision: Decision; reason?: string }) =>
   request<null>(`${queue}/${id}/${decision}`, { method: "POST", body })
+
+export const fetchOfficialGroups = () =>
+  request<OfficialGroup[]>(`${queue}/official`)
+
+export const pauseGroup = ({ id, ...body }: Versioned & { reason: string }) =>
+  request<null>(`${queue}/${id}/pause`, { method: "POST", body })
+
+export const resumeGroup = ({ id, version }: Versioned) =>
+  request<null>(`${queue}/${id}/resumption`, {
+    method: "POST",
+    body: { version },
+  })
+
+export const changeLeader = ({ id, code }: { id: string; code: string }) =>
+  request<null>(`${queue}/${id}/leader`, { method: "PUT", body: { code } })
+
+export const fetchMeetings = (id: string) =>
+  request<Agenda>(`${base}/${id}/meetings`)
+
+export type MeetingChange = {
+  time: string
+  topic: string
+  cancelled: boolean
+}
+
+type MeetingDay = { id: string; day: string }
+
+export const planMeeting = ({ id, day, ...body }: MeetingDay & MeetingChange) =>
+  request<null>(`${base}/${id}/meetings/${day}`, { method: "PUT", body })
+
+/** Without an answer, it takes back the one before. */
+export const answerMeeting = ({
+  id,
+  day,
+  going,
+}: MeetingDay & { going: boolean | null }) =>
+  request<null>(
+    `${base}/${id}/meetings/${day}/attendance`,
+    going === null ? { method: "DELETE" } : { method: "PUT", body: { going } }
+  )
