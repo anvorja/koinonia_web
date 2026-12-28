@@ -69,6 +69,12 @@ export const searchRecords = (name: string, page: number) =>
     `${records}?${new URLSearchParams({ name, page: String(page) })}`
   )
 
+/** Whether the person already chose their own password; false also while they have no account. */
+export const fetchAccess = (recordId: string) =>
+  request<{ ownPassword: boolean }>(
+    `${records}/${encodeURIComponent(recordId)}/access`
+  )
+
 export const giveAccess = (recordIds: string[]) =>
   request<GivenAccess[]>("/api/v1/admin/record-accesses", {
     method: "POST",
