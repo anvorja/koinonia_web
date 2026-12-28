@@ -41,9 +41,9 @@ function draw(
     source.setData(people)
     return
   }
-  const accent = dark ? "#8fd3b6" : "#1f5a48"
-  const text = dark ? "#e8efeb" : "#17251f"
-  const halo = dark ? "#14201a" : "#fdfefd"
+  const accent = dark ? "#4fe3e7" : "#00737a"
+  const text = dark ? "#f0f1ea" : "#191b16"
+  const halo = dark ? "#0f100d" : "#ffffff"
   map.addSource("people", { type: "geojson", data: people })
   map.addSource("home", { type: "geojson", data: collection([at(home, {})]) })
   map.addLayer({

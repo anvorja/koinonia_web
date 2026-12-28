@@ -129,7 +129,7 @@ export function GrantRoleForm({
             {grant.error.message}
           </p>
         )}
-        <div className="flex flex-wrap gap-3">
+        <div className="dialog-actions">
           <Button
             type="submit"
             disabled={grant.isPending || scopeId === undefined}

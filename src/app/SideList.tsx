@@ -1,5 +1,6 @@
 import { LockKeyhole } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+import { useEffect, useRef } from "react"
 import { Link, useLocation } from "react-router"
 import { useSideItems } from "@/app/useMainItems"
 import { useOffice } from "@/features/office/hooks/useOffice"
@@ -11,9 +12,17 @@ export function SideList({ narrow }: { narrow: boolean }) {
   const work = useOfficeWork()
   const { pathname } = useLocation()
   const main = useSideItems()
+  const list = useRef<HTMLElement>(null)
+  // The list may be longer than the window: where the person is must be in sight.
+  useEffect(() => {
+    list.current
+      ?.querySelector("[aria-current=page]")
+      ?.scrollIntoView?.({ block: "nearest" })
+  }, [pathname, sections.length, narrow])
   return (
     // `relative` keeps the hidden texts of the list inside it: otherwise they make the whole page longer.
     <nav
+      ref={list}
       aria-label="Principal"
       className="relative flex-1 [scrollbar-width:thin] overflow-x-hidden overflow-y-auto px-2.5 pb-4"
     >

@@ -113,7 +113,7 @@ function SuspendForm({ person, label, onDone, onClose }: Props) {
             ? suspendError(suspend.error)
             : "Solo lo ven quienes pueden suspender cuentas. No escribas detalles íntimos."}
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="dialog-actions">
           <Button type="submit" variant="danger" disabled={suspend.isPending}>
             {suspend.isPending ? "Suspendiendo…" : "Suspender"}
           </Button>

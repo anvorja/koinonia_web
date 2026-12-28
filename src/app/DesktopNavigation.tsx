@@ -28,7 +28,7 @@ export function DesktopNavigation({
             aria-label={narrow ? "Mostrar el menú" : "Contraer el menú"}
             title={narrow ? "Mostrar el menú" : "Contraer el menú"}
             onClick={onToggle}
-            className="text-muted-foreground"
+            className="text-muted-foreground aria-expanded:not-hover:bg-transparent"
           >
             <PanelLeft aria-hidden />
           </Button>

@@ -3,7 +3,7 @@ export type ThemePreference = "system" | "light" | "dark"
 /** Kept only in this device; it is never sent to the account. */
 export const THEME_KEY = "koinonia.theme"
 
-const BACKGROUND = { light: "#F4F7F5", dark: "#101A16" }
+const BACKGROUND = { light: "#fafaf7", dark: "#0f100d" }
 
 export function readPreference(): ThemePreference {
   try {

@@ -39,7 +39,7 @@ export function ConfirmPanel({
             {error.message}
           </p>
         )}
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="dialog-actions">
           <Button
             variant={danger ? "danger" : "default"}
             disabled={pending}

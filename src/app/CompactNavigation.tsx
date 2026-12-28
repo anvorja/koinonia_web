@@ -21,7 +21,7 @@ export function CompactNavigation() {
               <NavLink
                 to={to}
                 end
-                className="flex min-h-19 flex-col items-center gap-1 px-1 pt-2.5 pb-1.5 text-center text-sm leading-tight font-medium text-muted-foreground outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset aria-[current=page]:font-bold aria-[current=page]:text-secondary-foreground"
+                className="flex min-h-19 flex-col items-center gap-1 px-1 pt-2.5 pb-1.5 text-center text-sm leading-tight font-medium text-muted-foreground outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset aria-[current=page]:font-bold aria-[current=page]:text-link"
               >
                 <Icon aria-hidden className="size-6" />
                 {label}

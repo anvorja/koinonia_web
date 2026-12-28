@@ -14,7 +14,11 @@
 }
 
 @utility side-link {
-  @apply relative flex min-h-11 items-center gap-2.5 rounded-control px-2.5 py-1.5 font-medium text-muted-foreground outline-none select-none hover:bg-sidebar-current hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset desk:min-h-8.5 aria-[current=page]:bg-sidebar-current aria-[current=page]:font-semibold aria-[current=page]:text-foreground;
+  @apply relative flex min-h-11 items-center gap-2.5 rounded-control px-2.5 py-1.5 font-medium text-muted-foreground outline-none select-none hover:bg-sidebar-current hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset desk:min-h-8.5 aria-[current=page]:bg-sidebar-current aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-current-foreground;
+}
+
+@utility dialog-actions {
+  @apply mt-6 flex flex-wrap gap-3;
 }
 
 @utility panel {
@@ -50,6 +54,7 @@
     --color-avatar-foreground: var(--avatar-foreground);
     --color-overlay: var(--overlay);
     --color-sidebar: var(--sidebar);
+    --color-sidebar-current-foreground: var(--sidebar-current-foreground);
     --color-sidebar-current: var(--sidebar-current);
     --color-highlight: var(--highlight);
     --color-highlight-foreground: var(--highlight-foreground);

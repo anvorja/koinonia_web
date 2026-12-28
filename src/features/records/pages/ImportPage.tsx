@@ -59,7 +59,7 @@ function Result({ view: { job, results } }: { view: ImportView }) {
       <section className="space-y-3">
         <p
           role="status"
-          className="flex items-center gap-2 text-lg font-semibold text-primary"
+          className="flex items-center gap-2 text-lg font-semibold text-link"
         >
           <CircleCheck aria-hidden className="size-6" />
           Importación terminada
