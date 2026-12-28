@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   CalendarPlus,
   ChartNoAxesColumn,
+  ClipboardCheck,
   FilePenLine,
   FileSpreadsheet,
   Files,
@@ -11,6 +12,7 @@ import {
   Inbox,
   LayoutDashboard,
   Mail,
+  Megaphone,
   Network,
   ShieldAlert,
   ShieldCheck,
@@ -24,6 +26,7 @@ import { managedKinds } from "@/lib/scopes"
 export type OfficeSection = {
   to: string
   label: string
+  group?: keyof typeof groups
   hint: string
   Icon: typeof Files
   /** Also owns the addresses that start with these. */
@@ -36,7 +39,16 @@ export type OfficeSection = {
 const keepers: Role[] = ["SUPER_ADMIN", "PASTOR", "SECRETARY"]
 const keepsRecords = (account: Account) => account.verifiesPeople
 
-/** What the people who serve in the office use, in the order of their day. */
+/** What is done together. */
+const groups = {
+  checks: { label: "Comprobaciones", Icon: ClipboardCheck },
+  records: { label: "Fichas y datos", Icon: Files },
+  care: { label: "Cuidado", Icon: HeartHandshake },
+  publishing: { label: "Publicaciones", Icon: Megaphone },
+  roles: { label: "Roles y grupos", Icon: ShieldCheck },
+}
+
+/** What the people who serve in the office use, by group and in the order of their day. */
 export const officeSections: OfficeSection[] = [
   {
     to: "/administracion",
@@ -49,6 +61,7 @@ export const officeSections: OfficeSection[] = [
   {
     to: "/administracion/verificaciones",
     label: "Verificaciones",
+    group: "checks",
     hint: "Confirmar a quien se registró",
     Icon: UserCheck,
     covers: ["/administracion/verificaciones/"],
@@ -56,8 +69,27 @@ export const officeSections: OfficeSection[] = [
     opens: keepsRecords,
   },
   {
+    to: "/administracion/talentos",
+    label: "Profesiones por comprobar",
+    group: "checks",
+    hint: "Revisar el documento de quien lo pide",
+    Icon: BadgeCheck,
+    roles: keepers,
+    opens: keepsRecords,
+  },
+  {
+    to: "/administracion/menores",
+    label: "Representantes de menores",
+    group: "checks",
+    hint: "Ver el documento y confirmar",
+    Icon: Baby,
+    roles: keepers,
+    opens: keepsRecords,
+  },
+  {
     to: "/administracion/fichas",
     label: "Fichas",
+    group: "records",
     hint: "Buscar, registrar y dar acceso",
     Icon: Files,
     covers: ["/administracion/fichas/", "/administracion/personas/"],
@@ -65,16 +97,9 @@ export const officeSections: OfficeSection[] = [
     opens: keepsRecords,
   },
   {
-    to: "/administracion/cifras",
-    label: "Cifras",
-    hint: "La comunidad en números",
-    Icon: ChartNoAxesColumn,
-    roles: keepers,
-    opens: keepsRecords,
-  },
-  {
     to: "/administracion/importar",
     label: "Importar desde Excel",
+    group: "records",
     hint: "Registrar a muchas personas",
     Icon: FileSpreadsheet,
     covers: ["/administracion/importar/"],
@@ -84,6 +109,7 @@ export const officeSections: OfficeSection[] = [
   {
     to: "/administracion/invitaciones",
     label: "Invitaciones",
+    group: "records",
     hint: "Códigos para verificar cuentas",
     Icon: Mail,
     roles: keepers,
@@ -92,38 +118,25 @@ export const officeSections: OfficeSection[] = [
   {
     to: "/administracion/solicitudes",
     label: "Solicitudes sobre datos",
+    group: "records",
     hint: "Correcciones y borrados",
     Icon: Inbox,
     roles: keepers,
     opens: keepsRecords,
   },
   {
-    to: "/administracion/talentos",
-    label: "Profesiones por comprobar",
-    hint: "Revisar el documento de quien lo pide",
-    Icon: BadgeCheck,
-    roles: keepers,
-    opens: keepsRecords,
-  },
-  {
-    to: "/administracion/menores",
-    label: "Representantes de menores",
-    hint: "Ver el documento y confirmar",
-    Icon: Baby,
-    roles: keepers,
-    opens: keepsRecords,
-  },
-  {
-    to: "/administracion/visitas",
-    label: "Visitas",
-    hint: "Elegir quién va a cada casa",
-    Icon: HeartHandshake,
+    to: "/administracion/cifras",
+    label: "Cifras",
+    group: "records",
+    hint: "La comunidad en números",
+    Icon: ChartNoAxesColumn,
     roles: keepers,
     opens: keepsRecords,
   },
   {
     to: "/administracion/denuncias",
     label: "Denuncias",
+    group: "care",
     hint: "Lo que preocupa a la comunidad",
     Icon: ShieldAlert,
     covers: ["/administracion/denuncias/"],
@@ -133,22 +146,25 @@ export const officeSections: OfficeSection[] = [
   {
     to: "/administracion/oracion",
     label: "Peticiones de oración",
+    group: "care",
     hint: "Leerlas antes de publicarlas",
     Icon: HandHeart,
     roles: ["SUPER_ADMIN", "PASTOR"],
     opens: ({ reviewsPrayers }) => reviewsPrayers,
   },
   {
-    to: "/administracion/propuestas",
-    label: "Propuestas de grupos",
-    hint: "Decidir qué grupos son de la iglesia",
-    Icon: UsersRound,
-    roles: ["SUPER_ADMIN", "PASTOR"],
-    opens: ({ approvesGroups }) => approvesGroups,
+    to: "/administracion/visitas",
+    label: "Visitas",
+    group: "care",
+    hint: "Elegir quién va a cada casa",
+    Icon: HeartHandshake,
+    roles: keepers,
+    opens: keepsRecords,
   },
   {
     to: "/administracion/agenda",
     label: "Editar la agenda",
+    group: "publishing",
     hint: "Publicar y cancelar encuentros",
     Icon: CalendarPlus,
     covers: ["/administracion/agenda/"],
@@ -158,6 +174,7 @@ export const officeSections: OfficeSection[] = [
   {
     to: "/administracion/primeros-pasos",
     label: "Editar Primeros Pasos",
+    group: "publishing",
     hint: "Escribir y aprobar los textos",
     Icon: FilePenLine,
     covers: ["/administracion/primeros-pasos/"],
@@ -167,6 +184,7 @@ export const officeSections: OfficeSection[] = [
   {
     to: "/administracion/roles",
     label: "Personas y roles",
+    group: "roles",
     hint: "Quién sirve y en qué",
     Icon: ShieldCheck,
     roles: [...keepers, "CHURCH_ADMIN", "TECHNICAL_ADMIN"],
@@ -175,9 +193,46 @@ export const officeSections: OfficeSection[] = [
   {
     to: "/administracion/grupos",
     label: "Grupos, ministerios y sectores",
+    group: "roles",
     hint: "Crearlos y ver quién los lidera",
     Icon: Network,
     roles: [...keepers, "CHURCH_ADMIN"],
     opens: ({ grantableRoles }) => managedKinds(grantableRoles).length > 0,
   },
+  {
+    to: "/administracion/propuestas",
+    label: "Propuestas de grupos",
+    group: "roles",
+    hint: "Decidir qué grupos son de la iglesia",
+    Icon: UsersRound,
+    roles: ["SUPER_ADMIN", "PASTOR"],
+    opens: ({ approvesGroups }) => approvesGroups,
+  },
 ]
+
+/** So few fit without groups, and one click less is better. */
+const FEW = 5
+
+export type OfficeGroup = {
+  label: string
+  Icon: typeof Files
+  sections: OfficeSection[]
+}
+
+/** A group of one is only a section. */
+export function inGroups(
+  sections: OfficeSection[]
+): (OfficeSection | OfficeGroup)[] {
+  if (sections.length <= FEW) return sections
+  return [...new Set(sections.map(({ group }) => group))].flatMap<
+    OfficeSection | OfficeGroup
+  >((group) => {
+    const own = sections.filter((section) => section.group === group)
+    return group && own.length > 1 ? [{ ...groups[group], sections: own }] : own
+  })
+}
+
+export const isCurrent = (
+  { to, covers = [] }: OfficeSection,
+  pathname: string
+) => pathname === to || covers.some((start) => pathname.startsWith(start))

@@ -1,10 +1,37 @@
 import { LockKeyhole } from "lucide-react"
 import { Link } from "react-router"
 import { useOffice } from "@/features/office/hooks/useOffice"
+import { inGroups } from "@/features/office/sections"
+import type { OfficeSection } from "@/features/office/sections"
 
-/** The sections as a list, where a phone has no side bar. */
+/** The sections as lists, where a phone has no side bar. */
 export function OfficeLinks() {
   const { locked, sections } = useOffice()
+  const entries = inGroups(sections)
+  const loose = entries.filter((entry) => "to" in entry)
+  return (
+    <div className="space-y-6">
+      {loose.length > 0 && <Links sections={loose} locked={locked} />}
+      {entries.map(
+        (entry) =>
+          "sections" in entry && (
+            <section key={entry.label} className="space-y-2">
+              <h3 className="font-semibold">{entry.label}</h3>
+              <Links sections={entry.sections} locked={locked} />
+            </section>
+          )
+      )}
+    </div>
+  )
+}
+
+function Links({
+  sections,
+  locked,
+}: {
+  sections: OfficeSection[]
+  locked: boolean
+}) {
   return (
     <ul className="divide-y panel px-5">
       {sections.map(({ to, label, hint, Icon }) => (
