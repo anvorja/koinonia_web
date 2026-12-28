@@ -118,6 +118,32 @@ function open(path: string, replies: Record<string, Reply>) {
   return fetchMock
 }
 
+describe("a page that stays open", () => {
+  it.each([
+    ["index-old.js", 0],
+    ["index-new.js", 1],
+  ])("tells about a new version only when %s is published", async (name, n) => {
+    const built = document.createElement("script")
+    built.type = "module"
+    built.setAttribute("src", "/assets/index-old.js")
+    // Out of the page it is not downloaded.
+    vi.spyOn(document, "querySelector").mockReturnValue(built)
+    const fetchMock = open("/perfil", {
+      "GET /bff/session": session(false),
+      "GET /": [200, `<script src="/assets/${name}"></script>`],
+    })
+    await screen.findByText(/Ingresa para guardar/)
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => url === "/")).toBe(true)
+    )
+    await act(async () => {})
+    expect(
+      screen.queryAllByRole("button", { name: "Actualizar la página" })
+    ).toHaveLength(n)
+    vi.restoreAllMocks()
+  })
+})
+
 describe("appearance", () => {
   it("follows the device by default and keeps following it", async () => {
     const changeDevice = setDeviceTheme("light")
