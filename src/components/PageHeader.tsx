@@ -7,7 +7,7 @@ export function PageHeader({
   actions,
 }: {
   title: string
-  description?: string
+  description?: ReactNode
   /** On a large screen they stay beside the title. */
   actions?: ReactNode
 }) {

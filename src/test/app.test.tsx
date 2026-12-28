@@ -437,7 +437,9 @@ describe("roles", () => {
       [`GET ${people}?query=`]: [200, [{ ...ana, self: true }]],
     })
     expect(await screen.findByRole("heading", { name: /Ana/ })).toBeVisible()
-    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+    expect(screen.getAllByRole("button")).toEqual([
+      screen.getByRole("button", { name: "Copiar el código 0000AAAA" }),
+    ])
   })
 
   it("explains why a super administrator cannot be changed", async () => {
@@ -447,7 +449,9 @@ describe("roles", () => {
       [`GET ${people}?query=`]: [200, [{ ...ana, superAdmin: true }]],
     })
     expect(await screen.findByText(/se define en el servidor/)).toBeVisible()
-    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+    expect(screen.getAllByRole("button")).toEqual([
+      screen.getByRole("button", { name: "Copiar el código 0000AAAA" }),
+    ])
   })
 
   it("searches once the person stops typing", async () => {
@@ -466,6 +470,71 @@ describe("roles", () => {
       url.startsWith(people)
     )
     expect(searches).toHaveLength(2)
+  })
+
+  it("gives a role from the file of the person, and copies their code", async () => {
+    const writeText = vi.fn(async () => {})
+    const fetchMock = open("/administracion/fichas/r1", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      "GET /api/v1/admin/records/r1": [
+        200,
+        {
+          recordId: "r1",
+          displayName: "Ana",
+          code: "0000AAAA",
+          self: false,
+          contact: null,
+          official: null,
+          history: [],
+        },
+      ],
+      [`GET ${people}?query=0000AAAA`]: [200, [ana]],
+      [`POST ${people}/a1/roles`]: [201, { id: "r2", role: "PASTOR" }],
+    })
+    expect(await screen.findByText("Secretaría")).toBeVisible()
+    const user = userEvent.setup()
+    vi.spyOn(navigator.clipboard, "writeText").mockImplementation(writeText)
+    await user.click(
+      screen.getByRole("button", { name: "Copiar el código 0000AAAA" })
+    )
+    expect(await screen.findByText("Copiado")).toBeVisible()
+    expect(writeText).toHaveBeenCalledWith("0000AAAA")
+    await user.click(screen.getByRole("button", { name: "Dar un rol" }))
+    await user.click(screen.getByRole("button", { name: "Dar este rol" }))
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Rol")).not.toBeInTheDocument()
+    )
+    expect(
+      fetchMock.mock.calls.filter(([, o]) => o?.method === "POST")
+    ).toHaveLength(1)
+  })
+
+  it("says why someone cannot receive a role yet", async () => {
+    open("/administracion/personas/a1", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      "GET /api/v1/admin/accounts/a1/record": [
+        200,
+        {
+          recordId: null,
+          displayName: "Ana",
+          code: "0000AAAA",
+          self: false,
+          contact: null,
+          official: null,
+          history: [],
+        },
+      ],
+      [`GET ${people}?query=0000AAAA`]: [
+        200,
+        [{ ...ana, verification: "NOT_STARTED", roles: [] }],
+      ],
+    })
+    expect(await screen.findByText(/no está verificada/)).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Dar un rol" })
+    ).not.toBeInTheDocument()
   })
 })
 
@@ -608,6 +677,9 @@ describe("invitations", () => {
       [`PUT ${people}/a1/verification`]: [204, null],
     })
     await userEvent.click(
+      await screen.findByRole("button", { name: "Más opciones de Ana" })
+    )
+    await userEvent.click(
       await screen.findByRole("button", {
         name: "Retirar la verificación de Ana",
       })
@@ -748,6 +820,9 @@ describe("account protection", () => {
       [`GET ${people}?query=`]: [200, [ana]],
       [`PUT ${people}/a1/suspension`]: [204, null],
     })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Más opciones de Ana" })
+    )
     await userEvent.click(
       await screen.findByRole("button", {
         name: "Suspender la cuenta de Ana",
@@ -1100,6 +1175,7 @@ describe("privacy", () => {
           history: [],
         },
       ],
+      "GET /api/v1/admin/accounts?query=0000AAAA": [200, []],
       [`PUT ${file}`]: [
         409,
         { code: "RECORD_CHANGED", message: "Otra persona cambió estos datos." },

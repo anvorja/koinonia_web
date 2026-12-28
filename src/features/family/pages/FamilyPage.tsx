@@ -1,3 +1,4 @@
+import { AccountCode } from "@/components/AccountCode"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
 import type { Family } from "@/features/family/api/family"
@@ -40,8 +41,9 @@ function Parts({ family }: { family: Family }) {
         <FamilyNeeds need={needs} />
       ) : (
         <p className="max-w-prose">
-          Tu código es <strong className="tabular-nums">{account?.code}</strong>
-          . Dáselo solo a quien quieras que te agregue.
+          Tu código es{" "}
+          <strong>{account && <AccountCode code={account.code} />}</strong>{" "}
+          Dáselo solo a quien quieras que te agregue.
         </p>
       )}
       {(ready || relatives.length > 0) && (
