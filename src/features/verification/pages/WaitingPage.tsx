@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/PageHeader"
 import { Button } from "@/components/ui/button"
 import { OfficeOnly } from "@/features/records/components/OfficeOnly"
 import { WaitingList } from "@/features/verification/components/WaitingList"
-import { useLiveWaiting } from "@/features/verification/hooks/useDeclarations"
+import { useWaiting } from "@/features/verification/hooks/useDeclarations"
 import { formatTime } from "@/lib/dates"
 
 export function WaitingPage() {
@@ -24,7 +24,7 @@ export function WaitingPage() {
 }
 
 function Refresh() {
-  const { dataUpdatedAt, isFetching, refetch } = useLiveWaiting()
+  const { dataUpdatedAt, isFetching, refetch } = useWaiting()
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
       <p className="text-muted-foreground">

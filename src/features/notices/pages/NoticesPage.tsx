@@ -19,6 +19,10 @@ import { formatDay, formatTime } from "@/lib/dates"
 const places: Record<string, { to: string; Icon: LucideIcon }> = {
   ACCOUNT_VERIFIED: { to: "/inicio", Icon: UserCheck },
   ACCOUNT_ANSWERED: { to: "/verificacion", Icon: UserCheck },
+  VERIFICATION_WAITING: {
+    to: "/administracion/verificaciones",
+    Icon: UserCheck,
+  },
   URGENT_REPORT: { to: "/administracion/denuncias", Icon: ShieldAlert },
   CONTACT_ASKED: { to: "/comunidad/contactos", Icon: HandHelping },
   CONTACT_ANSWERED: { to: "/comunidad/contactos", Icon: HandHelping },

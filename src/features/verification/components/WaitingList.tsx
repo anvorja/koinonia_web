@@ -1,10 +1,10 @@
 import { Link } from "react-router"
 import { QueryState } from "@/components/QueryState"
-import { useLiveWaiting } from "@/features/verification/hooks/useDeclarations"
+import { useWaiting } from "@/features/verification/hooks/useDeclarations"
 import { dayOf, formatDate } from "@/lib/dates"
 
 export function WaitingList({ limit }: { limit?: number }) {
-  const waiting = useLiveWaiting()
+  const waiting = useWaiting()
   return (
     <QueryState query={waiting} empty="Nadie espera una verificación.">
       {(items) => (
