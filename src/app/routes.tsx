@@ -31,6 +31,7 @@ import { ProfilePage } from "@/features/profile/pages/ProfilePage"
 import { EventPage } from "@/features/publishing/pages/EventPage"
 import { ManageAgendaPage } from "@/features/publishing/pages/ManageAgendaPage"
 import { ManageWelcomePage } from "@/features/publishing/pages/ManageWelcomePage"
+import { GuestsPage } from "@/features/publishing/pages/GuestsPage"
 import { NewEventPage } from "@/features/publishing/pages/NewEventPage"
 import { NewTextPage } from "@/features/publishing/pages/NewTextPage"
 import { TextPage } from "@/features/publishing/pages/TextPage"
@@ -135,6 +136,10 @@ export const routes: RouteObject[] = [
           { path: "/administracion/agenda", element: <ManageAgendaPage /> },
           { path: "/administracion/agenda/nuevo", element: <NewEventPage /> },
           { path: "/administracion/agenda/:id", element: <EventPage /> },
+          {
+            path: "/administracion/agenda/:id/inscritos",
+            element: <GuestsPage />,
+          },
           {
             path: "/administracion/primeros-pasos",
             element: <ManageWelcomePage />,

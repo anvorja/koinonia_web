@@ -6,6 +6,7 @@ export const queryKeys = {
   account: ["account"],
   secondFactor: ["second-factor"],
   events: ["events"],
+  signUps: ["sign-ups"],
   welcome: ["welcome"],
   managedEvents: ["managed-events"],
   managedTexts: ["managed-texts"],

@@ -4,6 +4,7 @@ import type {
   EventStatus,
   ManagedEvent,
 } from "@/features/publishing/api/events"
+import { guestCount, hasEnded } from "@/features/publishing/guests"
 import { churchTime, formatDay, formatTime, groupByDay } from "@/lib/dates"
 
 const statusLabels: Record<EventStatus, string> = {
@@ -12,7 +13,34 @@ const statusLabels: Record<EventStatus, string> = {
   CANCELLED: "Cancelado",
 }
 
+/** The ones that ended are here only while they keep the list of who signed up. */
 export function ManagedEventList({ events }: { events: ManagedEvent[] }) {
+  const ended = events.filter(hasEnded)
+  const next = events.filter((event) => !hasEnded(event))
+  return (
+    <div className="space-y-10">
+      {next.length > 0 ? (
+        <Days events={next} />
+      ) : (
+        <p>No hay encuentros próximos.</p>
+      )}
+      {ended.length > 0 && (
+        <section className="space-y-5 border-t pt-8">
+          <div className="space-y-1">
+            <h2 className="text-xl font-semibold">Ya terminaron</h2>
+            <p className="max-w-prose text-muted-foreground">
+              Puedes anotar quién vino. La lista se borra 30 días después de
+              cada encuentro.
+            </p>
+          </div>
+          <Days events={ended} />
+        </section>
+      )}
+    </div>
+  )
+}
+
+function Days({ events }: { events: ManagedEvent[] }) {
   const items = events.map((event) => ({
     ...event,
     startsAt: churchTime(event.startsAt),
@@ -31,7 +59,7 @@ export function ManagedEventList({ events }: { events: ManagedEvent[] }) {
             {day.map((event) => (
               <li key={event.id}>
                 <Link
-                  to={`/administracion/agenda/${event.id}`}
+                  to={`/administracion/agenda/${event.id}${hasEnded(event) ? "/inscritos" : ""}`}
                   className="flex min-h-16 items-center gap-5 rounded-lg py-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <time
@@ -48,6 +76,8 @@ export function ManagedEventList({ events }: { events: ManagedEvent[] }) {
                       {statusLabels[event.status]}
                       {event.audience === "COMMUNITY" &&
                         ", solo para la comunidad"}
+                      {(event.signUp || event.signedUp > 0) &&
+                        `. ${guestCount(event)}`}
                     </span>
                   </span>
                   <ChevronRight aria-hidden className="size-5 shrink-0" />

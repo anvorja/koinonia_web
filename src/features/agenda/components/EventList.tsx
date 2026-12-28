@@ -1,5 +1,6 @@
 import { cn } from "cn"
 import type { ChurchEvent } from "@/features/agenda/api/events"
+import { SignUp } from "@/features/agenda/components/SignUp"
 import { formatDay, formatTime, groupByDay } from "@/lib/dates"
 
 export function EventList({ events }: { events: ChurchEvent[] }) {
@@ -45,6 +46,7 @@ export function EventList({ events }: { events: ChurchEvent[] }) {
                       Solo para la comunidad
                     </p>
                   )}
+                  <SignUp event={event} />
                 </div>
               </li>
             ))}
