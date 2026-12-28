@@ -53,7 +53,7 @@ export function ImportReview({ view }: { view: ImportView }) {
     <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="space-y-10">
         {job.ignoredColumns.length > 0 && (
-          <p className="max-w-prose rounded-2xl bg-secondary p-5">
+          <p className="max-w-prose rounded-panel bg-secondary p-5">
             No usamos estas columnas: {job.ignoredColumns.join(", ")}. Las
             claves, los roles y los permisos solo se manejan dentro de Koinonía.
           </p>
@@ -66,7 +66,7 @@ export function ImportReview({ view }: { view: ImportView }) {
                 {title} ({count(status)})
               </h2>
               <p className="text-muted-foreground">{text}</p>
-              <ul className="divide-y rounded-2xl bg-card px-5">
+              <ul className="divide-y panel px-5">
                 {rows
                   .filter((row) => row.status === status)
                   .map((row) => (
@@ -87,7 +87,7 @@ export function ImportReview({ view }: { view: ImportView }) {
             </section>
           ))}
       </div>
-      <section className="space-y-4 rounded-2xl bg-card p-6 xl:sticky xl:top-9">
+      <section className="space-y-4 panel p-6 xl:sticky xl:top-9">
         <h2 className="text-xl font-semibold">
           {plan.length > 0
             ? `Vas a ${plan.join(" y ")}`

@@ -16,7 +16,7 @@ export function AppearanceSetting() {
       <p className="text-muted-foreground">
         Se guarda solo en este dispositivo. En los demás puedes elegir otra.
       </p>
-      <div className="divide-y rounded-2xl bg-card px-5">
+      <div className="divide-y panel px-5">
         {options.map(({ value, label, Icon }) => (
           <label
             key={value}

@@ -8,7 +8,7 @@ export function WaitingList({ limit }: { limit?: number }) {
   return (
     <QueryState query={waiting} empty="Nadie espera una verificación.">
       {(items) => (
-        <ul className="divide-y rounded-2xl bg-card px-5">
+        <ul className="divide-y panel px-5">
           {items.slice(0, limit).map((each) => (
             <li key={each.accountId}>
               <Link

@@ -44,7 +44,7 @@ export function EditableFacts({
     >
       <p
         role="status"
-        className="flex items-center gap-2 font-medium text-primary empty:hidden"
+        className="flex items-center gap-2 font-medium text-link empty:hidden"
       >
         {justSaved && (
           <>

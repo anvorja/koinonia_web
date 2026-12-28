@@ -15,7 +15,7 @@ export function PageHeader({
   return (
     <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
       <div className="min-w-0 space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight break-words">
+        <h1 className="text-3xl font-bold tracking-tight break-words desk:text-[1.625rem]">
           {title}
         </h1>
         {description && (

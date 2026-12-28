@@ -18,7 +18,7 @@ export function GroupMembersPage() {
         empty="Todavía nadie ha pedido ingreso."
       >
         {(members) => (
-          <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+          <ul className="max-w-3xl divide-y panel px-5">
             {[...members]
               .sort((a, b) => a.status.localeCompare(b.status))
               .map((member) => (

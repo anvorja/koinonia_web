@@ -12,7 +12,7 @@ export function NotFoundPage() {
   const { status } = useAuth()
   useDocumentTitle(TITLE)
   return (
-    <section className="group grid overflow-hidden rounded-2xl bg-brand text-brand-foreground lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-2 lg:items-center">
+    <section className="group grid overflow-hidden rounded-panel bg-brand text-brand-foreground lg:min-h-[calc(100dvh-8rem)] lg:grid-cols-2 lg:items-center">
       <LostFriend className="w-full px-10 pt-7 sm:px-16 sm:pt-10 lg:order-last lg:px-0 lg:py-12 lg:pr-12" />
       <div className="space-y-7 p-6 sm:p-10 lg:pr-0 xl:p-14 xl:pr-0">
         <div className="space-y-4">

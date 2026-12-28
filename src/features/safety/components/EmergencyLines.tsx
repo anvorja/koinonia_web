@@ -7,7 +7,7 @@ const lines = [
 /** The church is not an emergency service, and says so before anything else. */
 export function EmergencyLines() {
   return (
-    <section className="max-w-2xl space-y-3 rounded-2xl bg-secondary p-5 text-secondary-foreground">
+    <section className="max-w-2xl space-y-3 rounded-panel bg-secondary p-5 text-secondary-foreground">
       <h2 className="text-lg font-semibold">
         Si alguien está en peligro ahora, llama primero
       </h2>

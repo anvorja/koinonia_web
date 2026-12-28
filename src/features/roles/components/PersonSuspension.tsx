@@ -1,6 +1,7 @@
 import { useId, useState } from "react"
 import type { FormEvent } from "react"
 import { ConfirmPanel } from "@/components/ConfirmPanel"
+import { Modal } from "@/components/Modal"
 import { Button } from "@/components/ui/button"
 import { reactivateAccount, suspendAccount } from "@/features/roles/api/roles"
 import type { Person } from "@/features/roles/api/roles"
@@ -23,58 +24,52 @@ export function PersonSuspension({
     close()
     onChanged?.()
   }
-  if (open) {
-    return person.suspended ? (
-      <Reactivate {...{ person, name }} onDone={done} onClose={close} />
-    ) : (
-      <SuspendForm {...{ person, name }} onDone={done} onClose={close} />
-    )
-  }
+  const label = person.suspended
+    ? `Reactivar la cuenta de ${name}`
+    : `Suspender la cuenta de ${name}`
   return (
-    <Button
-      variant={person.suspended ? "outline" : "ghost"}
-      aria-label={
-        person.suspended
-          ? `Reactivar la cuenta de ${name}`
-          : `Suspender la cuenta de ${name}`
-      }
-      onClick={() => setOpen(true)}
-    >
-      {person.suspended ? "Reactivar cuenta" : "Suspender cuenta"}
-    </Button>
+    <>
+      <Button
+        variant={person.suspended ? "outline" : "ghost"}
+        aria-label={label}
+        onClick={() => setOpen(true)}
+      >
+        {person.suspended ? "Reactivar cuenta" : "Suspender cuenta"}
+      </Button>
+      {open &&
+        (person.suspended ? (
+          <Reactivate {...{ person, label }} onDone={done} onClose={close} />
+        ) : (
+          <SuspendForm {...{ person, label }} onDone={done} onClose={close} />
+        ))}
+    </>
   )
 }
 
 type Props = {
   person: Suspendable
-  name: string
+  label: string
   onDone: () => void
   onClose: () => void
 }
 
-function Reactivate({ person, name, onDone, onClose }: Props) {
+function Reactivate({ person, label, onDone, onClose }: Props) {
   const reactivate = useRoleChange(reactivateAccount)
   return (
-    <div className="space-y-3">
-      <ConfirmPanel
-        label={`Reactivar la cuenta de ${name}`}
-        message="Podrá ingresar de nuevo, con los roles que conserva."
-        confirmLabel="Reactivar"
-        pendingLabel="Reactivando…"
-        pending={reactivate.isPending}
-        onConfirm={() => reactivate.mutate(person.id, { onSuccess: onDone })}
-        onCancel={onClose}
-      />
-      {reactivate.error && (
-        <p role="alert" className="text-destructive">
-          {reactivate.error.message}
-        </p>
-      )}
-    </div>
+    <ConfirmPanel
+      label={label}
+      message="Podrá ingresar de nuevo, con los roles que conserva."
+      confirmLabel="Reactivar"
+      pendingLabel="Reactivando…"
+      pending={reactivate.isPending}
+      error={reactivate.error}
+      onConfirm={() => reactivate.mutate(person.id, { onSuccess: onDone })}
+      onCancel={onClose}
+    />
   )
 }
 
-function SuspendForm({ person, name, onDone, onClose }: Props) {
+function SuspendForm({ person, label, onDone, onClose }: Props) {
   const id = useId()
   const [reason, setReason] = useState("")
   const suspend = useRoleChange(suspendAccount)
@@ -84,51 +79,50 @@ function SuspendForm({ person, name, onDone, onClose }: Props) {
     suspend.mutate({ personId: person.id, reason }, { onSuccess: onDone })
   }
   return (
-    <form
-      onSubmit={save}
-      noValidate
-      aria-label={`Suspender la cuenta de ${name}`}
-      className="max-w-md space-y-3"
-    >
-      <p>
-        No podrá usar su cuenta ni sus roles hasta que la reactiven. El cambio
-        aplica de inmediato.
-      </p>
-      <label htmlFor={id} className="block font-medium">
-        Motivo
-      </label>
-      <textarea
-        id={id}
-        autoFocus
-        rows={3}
-        value={reason}
-        maxLength={300}
-        aria-invalid={suspend.isError}
-        aria-describedby={`${id}-help`}
-        onChange={(event) => {
-          setReason(event.target.value)
-          if (suspend.isError) suspend.reset()
-        }}
-        className="w-full rounded-xl border border-input bg-card px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
-      />
-      <p
-        id={`${id}-help`}
-        role={suspend.error ? "alert" : undefined}
-        className={suspend.error ? "text-destructive" : "text-muted-foreground"}
-      >
-        {suspend.error
-          ? suspendError(suspend.error)
-          : "Solo lo ven quienes pueden suspender cuentas. No escribas detalles íntimos."}
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={suspend.isPending}>
-          {suspend.isPending ? "Suspendiendo…" : "Suspender"}
-        </Button>
-        <Button type="button" variant="outline" onClick={onClose}>
-          Volver
-        </Button>
-      </div>
-    </form>
+    <Modal title={label} onClose={onClose}>
+      <form onSubmit={save} noValidate className="space-y-3">
+        <p>
+          No podrá usar su cuenta ni sus roles hasta que la reactiven. El cambio
+          aplica de inmediato.
+        </p>
+        <label htmlFor={id} className="block font-medium">
+          Motivo
+        </label>
+        <textarea
+          id={id}
+          autoFocus
+          rows={3}
+          value={reason}
+          maxLength={300}
+          aria-invalid={suspend.isError}
+          aria-describedby={`${id}-help`}
+          onChange={(event) => {
+            setReason(event.target.value)
+            if (suspend.isError) suspend.reset()
+          }}
+          className="w-full rounded-control border border-input bg-card px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+        />
+        <p
+          id={`${id}-help`}
+          role={suspend.error ? "alert" : undefined}
+          className={
+            suspend.error ? "text-destructive" : "text-muted-foreground"
+          }
+        >
+          {suspend.error
+            ? suspendError(suspend.error)
+            : "Solo lo ven quienes pueden suspender cuentas. No escribas detalles íntimos."}
+        </p>
+        <div className="dialog-actions">
+          <Button type="submit" variant="danger" disabled={suspend.isPending}>
+            {suspend.isPending ? "Suspendiendo…" : "Suspender"}
+          </Button>
+          <Button type="button" variant="outline" onClick={onClose}>
+            Volver
+          </Button>
+        </div>
+      </form>
+    </Modal>
   )
 }
 

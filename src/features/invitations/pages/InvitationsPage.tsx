@@ -32,7 +32,7 @@ function Invitations() {
   const invitations = useInvitations()
   return (
     <div className="grid items-start gap-10 xl:grid-cols-[24rem_minmax(0,1fr)]">
-      <section className="space-y-4 lg:rounded-2xl lg:bg-card lg:p-8">
+      <section className="space-y-4 lg:panel lg:p-8">
         <h2 className="text-xl font-semibold">Invitar a una persona</h2>
         <InviteForm />
       </section>
@@ -40,7 +40,7 @@ function Invitations() {
         <h2 className="text-xl font-semibold">Últimas invitaciones</h2>
         <QueryState query={invitations} empty="Todavía no hay invitaciones.">
           {(items) => (
-            <ul className="divide-y rounded-2xl bg-card px-5">
+            <ul className="divide-y panel px-5">
               {items.map((invitation) => (
                 <InvitationItem key={invitation.id} invitation={invitation} />
               ))}

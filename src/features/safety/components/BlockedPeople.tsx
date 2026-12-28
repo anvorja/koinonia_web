@@ -9,7 +9,7 @@ export function BlockedPeople() {
   return (
     <QueryState query={useBlocked()} empty="No has bloqueado a nadie.">
       {(people) => (
-        <ul className="max-w-2xl divide-y rounded-2xl bg-card px-5">
+        <ul className="max-w-2xl divide-y panel px-5">
           {people.map((person) => (
             <Item key={person.accountId} person={person} />
           ))}

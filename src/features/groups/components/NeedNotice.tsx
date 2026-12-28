@@ -19,7 +19,7 @@ const needs: Record<Need, { text: string; to: string; label: string }> = {
 export function NeedNotice({ need }: { need: Need }) {
   const { text, to, label } = needs[need]
   return (
-    <div className="max-w-3xl space-y-4 rounded-2xl bg-secondary p-5">
+    <div className="max-w-3xl space-y-4 rounded-panel bg-secondary p-5">
       <p className="max-w-prose">{text}</p>
       <Link to={to} className={cn(buttonVariants({ variant: "outline" }))}>
         {label}

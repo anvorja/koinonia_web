@@ -46,8 +46,8 @@ function Figures() {
   return (
     <div role="status" className="grid gap-8 lg:grid-cols-2">
       <span className="sr-only">Cargando</span>
-      <div className="h-64 rounded-2xl bg-muted motion-safe:animate-pulse" />
-      <div className="h-64 rounded-2xl bg-muted motion-safe:animate-pulse" />
+      <div className="h-64 rounded-panel bg-muted motion-safe:animate-pulse" />
+      <div className="h-64 rounded-panel bg-muted motion-safe:animate-pulse" />
     </div>
   )
 }
@@ -114,7 +114,7 @@ function Found({ figures }: { figures: Indicators }) {
               </p>
             </>
           ) : (
-            <p className="rounded-2xl bg-card px-5 py-6 text-muted-foreground">
+            <p className="panel px-5 py-6 text-muted-foreground">
               Todavía no hay importaciones.
             </p>
           )}

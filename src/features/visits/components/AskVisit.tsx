@@ -37,7 +37,7 @@ export function AskVisit() {
       {keeping && keeping.status !== "GIVEN" ? (
         <>
           <p>Para saber a dónde ir, primero danos permiso.</p>
-          <ul className="rounded-2xl bg-card px-5">
+          <ul className="panel px-5">
             <ConsentChoice privacy={privacy.data} choice={keeping} />
           </ul>
           <PolicyLink>Leer la política de datos</PolicyLink>
@@ -87,6 +87,7 @@ function Where({ address }: { address: string | null }) {
       <FormResult error={ask.error} />
       <div className="flex flex-wrap gap-3">
         <Button
+          variant="go"
           type="submit"
           disabled={ask.isPending || (writing && !written?.trim())}
         >

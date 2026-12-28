@@ -56,7 +56,7 @@ export function ConsentChoice({
               setConfirming(true)
             else decide(event.target.checked)
           }}
-          className="mt-0.5 size-6 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="mt-0.5 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         />
       </label>
       <p id={`${id}-note`} className="empty:hidden">
@@ -72,11 +72,13 @@ export function ConsentChoice({
           confirmLabel="Borrar y desactivar"
           pendingLabel="Borrando…"
           pending={decision.isPending}
+          error={decision.error}
+          danger
           onConfirm={() => decide(false)}
           onCancel={() => setConfirming(false)}
         />
       )}
-      {decision.error && (
+      {decision.error && !confirming && (
         <p role="alert" className="text-destructive">
           {decision.error.message}
         </p>

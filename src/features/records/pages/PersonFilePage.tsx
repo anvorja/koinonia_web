@@ -64,7 +64,7 @@ function FileOf({ file: ref }: { file: FileRef }) {
           {file.history.length > 0 && (
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">Historial</h2>
-              <ul className="divide-y rounded-2xl bg-card px-5">
+              <ul className="divide-y panel px-5">
                 {file.history.map((change) => (
                   <li key={change.result.version}>
                     <details className="py-3">
@@ -106,7 +106,7 @@ function Official({ file, fileRef }: { file: PersonFile; fileRef: FileRef }) {
   const save = useOfficeChange(saveRecord)
   const rows = file.official ? recordRows(file.official) : []
   return (
-    <section className="space-y-4 lg:rounded-2xl lg:bg-card lg:p-8">
+    <section className="space-y-4 lg:panel lg:p-8">
       <h2 className="text-xl font-semibold">Datos oficiales</h2>
       {file.declared && !file.self && "accountId" in fileRef && (
         <p className="max-w-prose">
@@ -205,7 +205,7 @@ function FileLoading() {
     <div role="status" className="space-y-8">
       <span className="sr-only">Cargando</span>
       <div className="h-9 w-72 max-w-full rounded-md bg-muted motion-safe:animate-pulse" />
-      <div className="h-80 rounded-2xl bg-muted motion-safe:animate-pulse" />
+      <div className="h-80 rounded-panel bg-muted motion-safe:animate-pulse" />
     </div>
   )
 }

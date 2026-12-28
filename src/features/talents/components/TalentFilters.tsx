@@ -73,7 +73,7 @@ export function TalentFilters({
     <form
       role="search"
       onSubmit={submit}
-      className="grid gap-4 rounded-2xl bg-card p-5 sm:grid-cols-2 xl:grid-cols-3"
+      className="grid gap-4 panel p-5 sm:grid-cols-2 xl:grid-cols-3"
     >
       <LabeledInput
         label="¿Qué necesitas?"

@@ -25,7 +25,7 @@ function Open() {
       empty="Nadie espera una visita. Para abrir una, busca a la persona en «Fichas»."
     >
       {(visits) => (
-        <ul className="divide-y rounded-2xl bg-card px-5">
+        <ul className="divide-y panel px-5">
           {visits.map((visit) => (
             <VisitItem key={visit.id} visit={visit} />
           ))}

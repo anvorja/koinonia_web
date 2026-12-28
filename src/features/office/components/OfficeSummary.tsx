@@ -9,7 +9,7 @@ export function OfficeSummary() {
   const work = useOfficeWork()
   const waiting = officeSections.filter(({ to }) => work[to] > 0)
   return (
-    <section className="space-y-4 rounded-2xl bg-card p-6">
+    <section className="space-y-4 panel p-6">
       <h2 className="text-xl font-semibold">Pendientes de la iglesia</h2>
       {waiting.length > 0 ? (
         <ul className="divide-y">

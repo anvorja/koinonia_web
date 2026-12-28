@@ -43,6 +43,7 @@ export function VisitItem({ visit }: { visit: Visit }) {
           {assigned && (
             <ConfirmAction
               label="Ya se hizo"
+              danger={false}
               message="La visita se cierra y quien fue deja de ver la dirección."
               confirmLabel="Sí, ya se hizo"
               pendingLabel="Guardando…"

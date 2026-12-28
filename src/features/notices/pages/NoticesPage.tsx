@@ -50,7 +50,7 @@ export function NoticesPage() {
         empty="No tienes avisos. Aquí verás lo que espera tu respuesta."
       >
         {(notices) => (
-          <ul className="max-w-3xl divide-y overflow-hidden rounded-2xl bg-card">
+          <ul className="max-w-3xl divide-y overflow-hidden panel">
             {notices.map((notice) => (
               <NoticeRow key={notice.id} notice={notice} />
             ))}

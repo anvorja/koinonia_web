@@ -8,6 +8,7 @@ export function ConfirmAction({
   message,
   confirmLabel,
   pendingLabel,
+  danger = true,
   change,
   onConfirm,
 }: {
@@ -15,36 +16,55 @@ export function ConfirmAction({
   message: string
   confirmLabel: string
   pendingLabel: string
-  change: { isPending: boolean; error: Error | null; reset: () => void }
+  /** Most of them take something away. */
+  danger?: boolean
+  change: {
+    isPending: boolean
+    isSuccess: boolean
+    error: Error | null
+    reset: () => void
+  }
   onConfirm: () => void
 }) {
   const [asking, setAsking] = useState(false)
-  if (!asking) {
-    return (
-      <Button variant="outline" onClick={() => setAsking(true)}>
-        {label}
-      </Button>
-    )
+  const [confirmed, setConfirmed] = useState(false)
+  if (asking && confirmed && change.isSuccess) {
+    // It was done, and this button may stay on the page.
+    setAsking(false)
+    setConfirmed(false)
   }
   return (
-    <div className="basis-full space-y-3">
-      <ConfirmPanel
-        label={label}
-        message={message}
-        confirmLabel={confirmLabel}
-        pendingLabel={pendingLabel}
-        pending={change.isPending}
-        onConfirm={onConfirm}
-        onCancel={() => {
-          setAsking(false)
+    <>
+      <Button
+        variant="outline"
+        onClick={() => {
+          // The same change may have been used before by another button.
           change.reset()
+          setAsking(true)
         }}
-      />
-      {change.error && (
-        <p role="alert" className="text-destructive">
-          {change.error.message}
-        </p>
+      >
+        {label}
+      </Button>
+      {asking && (
+        <ConfirmPanel
+          label={label}
+          message={message}
+          confirmLabel={confirmLabel}
+          pendingLabel={pendingLabel}
+          pending={change.isPending}
+          error={change.error}
+          danger={danger}
+          onConfirm={() => {
+            setConfirmed(true)
+            onConfirm()
+          }}
+          onCancel={() => {
+            setAsking(false)
+            setConfirmed(false)
+            change.reset()
+          }}
+        />
       )}
-    </div>
+    </>
   )
 }

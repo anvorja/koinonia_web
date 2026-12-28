@@ -47,6 +47,7 @@ export function SharedPrayerItem({ prayer }: { prayer: SharedPrayer }) {
         ) : flag.isSuccess ? null : (
           <ConfirmAction
             label="Pedir revisión"
+            danger={false}
             message="Úsalo si nombra a alguien o cuenta algo que no debería estar aquí. Un pastor la leerá de nuevo. Quien la escribió no sabrá que fuiste tú."
             confirmLabel="Sí, pedir revisión"
             pendingLabel="Enviando…"

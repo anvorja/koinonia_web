@@ -12,7 +12,7 @@ export function BackLink() {
       to={back.to}
       onClick={back.onClick}
       className={cn(
-        "mb-4 -ml-3 inline-flex min-h-12 items-center gap-2 rounded-xl px-3 font-medium text-primary outline-none select-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+        "mb-4 -ml-3 inline-flex min-h-12 items-center gap-2 rounded-control px-3 font-medium text-link outline-none select-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 desk:min-h-8",
         back.inSideBar && "lg:hidden"
       )}
     >

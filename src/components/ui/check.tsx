@@ -19,19 +19,19 @@ export function Check({
   const id = useId()
   return (
     <div>
-      <label className="flex min-h-12 cursor-pointer items-center gap-3 font-medium">
+      <label className="flex min-h-12 cursor-pointer items-center gap-3 font-medium desk:min-h-9">
         <input
           type="checkbox"
           checked={checked}
           aria-label={name}
           aria-describedby={help ? id : undefined}
           onChange={(event) => onChange(event.target.checked)}
-          className="size-6 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="size-6 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50 desk:size-4.5"
         />
         {label}
       </label>
       {help && (
-        <p id={id} className="pl-9 text-muted-foreground">
+        <p id={id} className="pl-9 text-muted-foreground desk:pl-7.5">
           {help}
         </p>
       )}

@@ -127,7 +127,9 @@ export function ProfilePage() {
               <p className="max-w-prose">
                 Ingresa para guardar tu nombre y ver lo que es para ti.
               </p>
-              <Button onClick={signIn}>Ingresar</Button>
+              <Button variant="go" onClick={signIn}>
+                Ingresar
+              </Button>
             </section>
           )}
           {(status === "authenticated" || status === "error") && (

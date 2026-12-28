@@ -10,7 +10,7 @@ export function AssignedVisitsNotice() {
   const { data } = useAssignedVisits((account?.roles.length ?? 0) > 0)
   if (!data?.length) return null
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-secondary p-6">
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-panel bg-secondary p-6">
       <h2 className="text-xl font-semibold">
         {data.length === 1
           ? "Una persona espera tu visita"

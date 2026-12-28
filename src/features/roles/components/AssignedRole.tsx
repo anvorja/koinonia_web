@@ -34,10 +34,10 @@ export function AssignedRole({
             </span>
           )}
         </p>
-        {removable && !confirming && (
+        {removable && (
           <Button
             variant="ghost"
-            className="-mr-5"
+            className="-mr-5 desk:-mr-3.5"
             aria-label={`Quitar ${label}`}
             onClick={() => setConfirming(true)}
           >
@@ -52,6 +52,8 @@ export function AssignedRole({
           confirmLabel="Quitar rol"
           pendingLabel="Quitando…"
           pending={remove.isPending}
+          error={remove.error}
+          danger
           onConfirm={() =>
             remove.mutate({
               personId: person.id,
@@ -60,11 +62,6 @@ export function AssignedRole({
           }
           onCancel={() => setConfirming(false)}
         />
-      )}
-      {remove.error && (
-        <p role="alert" className="text-destructive">
-          {remove.error.message}
-        </p>
       )}
     </li>
   )

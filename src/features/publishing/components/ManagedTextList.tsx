@@ -26,7 +26,7 @@ export function ManagedTextList({ texts }: { texts: ManagedText[] }) {
   }
   return (
     <div className="space-y-4">
-      <ul className="divide-y rounded-2xl bg-card px-5">
+      <ul className="divide-y panel px-5">
         {texts.map((text) => {
           const { title, summary } = (text.draft ?? text.approved)!
           return (

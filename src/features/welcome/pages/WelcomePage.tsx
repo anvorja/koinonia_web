@@ -16,7 +16,7 @@ export function WelcomePage() {
         empty="Estamos preparando esta sección. Mientras tanto, puedes consultar la agenda."
       >
         {(items) => (
-          <div className="divide-y rounded-2xl bg-card px-5">
+          <div className="divide-y panel px-5">
             {items.map((content) => (
               <details key={content.slug} className="group">
                 <summary className="flex cursor-pointer list-none items-center gap-4 rounded-lg py-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">

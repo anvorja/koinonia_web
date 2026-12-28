@@ -117,7 +117,7 @@ function Register({
         corrige lo que haga falta y marca «Lo comprobé». Al guardar, la cuenta
         queda verificada.
       </p>
-      <div className="lg:rounded-2xl lg:bg-card lg:p-8">
+      <div className="lg:panel lg:p-8">
         <RecordForm
           record={null}
           suggested={review.declaration}

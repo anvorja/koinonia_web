@@ -731,11 +731,16 @@ describe("office on a large screen", () => {
       "GET /api/v1/me": [200, locked],
       "GET /api/v1/events?cancelled=true": [200, []],
     })
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: /Fichas y datos.*falta confirmar/,
+      })
+    )
     expect(
-      await screen.findByRole("link", { name: /Fichas.*falta confirmar/ })
+      screen.getByRole("link", { name: /Fichas.*falta confirmar/ })
     ).toBeVisible()
     expect(screen.getByText(/Se abrirán/)).toBeVisible()
-    expect(screen.getByRole("link", { name: /Esteban.*Pastor/ })).toBeVisible()
+    expect(screen.getByRole("button", { name: /Esteban/ })).toBeVisible()
   })
 
   it("counts what waits for an answer", async () => {
@@ -760,11 +765,41 @@ describe("office on a large screen", () => {
       ],
     })
     expect(await screen.findByText("Mi fecha está mal")).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: /Fichas y datos.*1 por atender/ })
+    )
     expect(
       screen.getByRole("link", {
         name: /Solicitudes sobre datos.*1 por atender/,
       })
     ).toBeVisible()
+    // Opening another group closes this one.
+    await userEvent.click(screen.getByRole("button", { name: /^Cuidado/ }))
+    expect(
+      screen.queryByRole("link", { name: /Solicitudes sobre datos/ })
+    ).toBeNull()
+  })
+
+  it("has no groups for who sees only a few sections", async () => {
+    setDeviceTheme("light", true)
+    open("/inicio", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [
+        200,
+        {
+          ...visitor,
+          verification: "VERIFIED",
+          roles: ["CHURCH_ADMIN"],
+          grantableRoles: ["GROUP_LEADER"],
+          secondFactorNeeded: false,
+        },
+      ],
+      "GET /api/v1/events?cancelled=true": [200, []],
+    })
+    expect(
+      await screen.findByRole("link", { name: "Personas y roles" })
+    ).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Roles y grupos" })).toBeNull()
   })
 })
 

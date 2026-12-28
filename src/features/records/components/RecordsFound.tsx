@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { Badge } from "@/components/ui/badge"
 import { membershipLabels } from "@/features/people/labels"
 import type { FoundRecords } from "@/features/records/api/records"
 
@@ -8,7 +9,7 @@ const pathOf = (id: string) => `/administracion/fichas/${id}`
 
 export function RecordsList({ items }: Props) {
   return (
-    <ul className="divide-y rounded-2xl bg-card px-5">
+    <ul className="divide-y panel px-5">
       {items.map((item) => (
         <li key={item.id}>
           <Link
@@ -37,9 +38,9 @@ export function RecordsList({ items }: Props) {
 /** The whole row opens the file; the name is the link for the keyboard. */
 export function RecordsTable({ items }: Props) {
   return (
-    <div className="overflow-x-auto rounded-2xl bg-card">
+    <div className="overflow-x-auto panel">
       <table className="w-full text-left">
-        <thead className="border-b text-muted-foreground">
+        <thead className="border-b bg-muted text-muted-foreground">
           <tr>
             {[
               "Nombre",
@@ -70,11 +71,9 @@ export function RecordsTable({ items }: Props) {
               </td>
               <td className="px-5 py-3.5">{item.campus ?? "Sin sede"}</td>
               <td className="px-5 py-3.5">
-                {item.hasAccount ? (
-                  "Con cuenta"
-                ) : (
-                  <span className="text-muted-foreground">Sin cuenta</span>
-                )}
+                <Badge tone={item.hasAccount ? "success" : "neutral"}>
+                  {item.hasAccount ? "Con cuenta" : "Sin cuenta"}
+                </Badge>
               </td>
               <td className="px-5 py-3.5 text-muted-foreground tabular-nums">
                 {item.sourceCode ?? "Sin código"}

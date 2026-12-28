@@ -21,7 +21,7 @@ export function NewInvitationNotice({
   useEffect(() => heading.current?.focus(), [])
 
   return (
-    <div className="max-w-xl space-y-4 rounded-2xl bg-secondary p-6">
+    <div className="max-w-xl space-y-4 rounded-panel bg-secondary p-6">
       <h3
         ref={heading}
         tabIndex={-1}
