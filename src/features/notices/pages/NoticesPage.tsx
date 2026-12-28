@@ -1,5 +1,6 @@
 import {
   Bell,
+  CalendarClock,
   HandHeart,
   HandHelping,
   House,
@@ -35,6 +36,7 @@ const places: Record<string, { to: string; Icon: LucideIcon }> = {
   GROUP_HOST_ASKED: { to: "/grupos/mios", Icon: UsersRound },
   GROUP_JOIN_ASKED: { to: "/grupos/mios", Icon: UsersRound },
   GROUP_CHANGED: { to: "/grupos/mios", Icon: UsersRound },
+  EVENT_CHANGED: { to: "/agenda", Icon: CalendarClock },
   VISIT_ASSIGNED: { to: "/perfil/visitas", Icon: MapPinned },
 }
 

@@ -1,10 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { fetchManagedEvents } from "@/features/publishing/api/events"
+import {
+  fetchGuests,
+  fetchManagedEvents,
+  markGuest,
+} from "@/features/publishing/api/events"
 import { fetchManagedTexts } from "@/features/publishing/api/welcome"
 import { queryKeys } from "@/lib/queries"
 
 export const useManagedEvents = () =>
   useQuery({ queryKey: queryKeys.managedEvents, queryFn: fetchManagedEvents })
+
+const guests = (id: string) => [...queryKeys.managedEvents, "guests", id]
+
+export const useGuests = (id: string) =>
+  useQuery({ queryKey: guests(id), queryFn: () => fetchGuests(id) })
+
+export function useMarkGuest(id: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: markGuest,
+    onSettled: () => client.invalidateQueries({ queryKey: guests(id) }),
+  })
+}
 
 export const useManagedTexts = ({ enabled = true } = {}) =>
   useQuery({

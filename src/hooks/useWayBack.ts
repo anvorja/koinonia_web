@@ -25,6 +25,7 @@ const parents: [path: string, parent: string][] = [
   ["/administracion", "/perfil"],
   ["/administracion/:section", "/administracion"],
   ["/administracion/:section/:item", "/administracion/:section"],
+  ["/administracion/agenda/:id/inscritos", "/administracion/agenda"],
 ]
 
 /** Whether this tab has an earlier page of ours. The router counts them. */

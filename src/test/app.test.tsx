@@ -88,6 +88,8 @@ const service = {
   place: "Sede principal",
   audience: "PUBLIC",
   cancelled: false,
+  open: false,
+  spots: null,
 }
 
 function open(path: string, replies: Record<string, Reply>) {
@@ -254,6 +256,7 @@ describe("the way back", () => {
     ["/comunidad/personas/p1", "/comunidad/talentos"],
     ["/administracion/personas/p1", "/administracion/roles"],
     ["/administracion/agenda/nuevo", "/administracion/agenda"],
+    ["/administracion/agenda/e1/inscritos", "/administracion/agenda"],
     ["/administracion/agenda", "/administracion"],
   ])("goes from %s up to %s", async (path, parent) => {
     open(path, signedIn)
@@ -1880,6 +1883,9 @@ describe("publishing", () => {
     audience: "PUBLIC",
     status: "PUBLISHED",
     version: 2,
+    signUp: false,
+    capacity: null,
+    signedUp: 0,
   }
   const steps = {
     slug: "horarios",
@@ -1955,6 +1961,104 @@ describe("publishing", () => {
       ],
     })
     expect(await screen.findByText("Cancelado")).toBeVisible()
+  })
+
+  const agenda = "GET /api/v1/events?cancelled=true"
+  const own = "GET /api/v1/events/sign-ups"
+
+  it("gives a place in an event and takes it back", async () => {
+    const replies: Record<string, Reply> = {
+      ...signedIn(visitor),
+      [agenda]: [200, [{ ...service, open: true, spots: 1 }]],
+      [own]: [200, { events: [], need: null }],
+      "PUT /api/v1/events/1/sign-up": [204, null],
+      "DELETE /api/v1/events/1/sign-up": [204, null],
+    }
+    const mock = open("/agenda", replies)
+    expect(await screen.findByText("Queda 1 cupo.")).toBeVisible()
+    const button = await screen.findByRole("button", {
+      name: /^Inscribirme en Culto/,
+    })
+    replies[own] = [200, { events: ["1"], need: null }]
+    replies[agenda] = [200, [{ ...service, open: true, spots: 0 }]]
+    await userEvent.click(button)
+    expect(await screen.findByText("Ya te inscribiste")).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: /^Ya no voy/ }))
+    await waitFor(() => expect(sent(mock, "DELETE")).toHaveLength(1))
+  })
+
+  it("says what is missing before signing up, only when asked", async () => {
+    const mock = open("/agenda", {
+      ...signedIn(visitor),
+      [agenda]: [200, [{ ...service, open: true }]],
+      [own]: [200, { events: [], need: "CONSENT" }],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^Inscribirme/ })
+    )
+    expect(screen.getByRole("link", { name: "Ir a Privacidad" })).toBeVisible()
+    expect(sent(mock, "PUT")).toHaveLength(0)
+  })
+
+  it("offers no place when it is full, and asks strangers to sign in", async () => {
+    open("/agenda", {
+      "GET /bff/session": session(false),
+      [agenda]: [
+        200,
+        [
+          { ...service, open: true, spots: 0 },
+          { ...service, id: "2", title: "Retiro", open: true, spots: 4 },
+        ],
+      ],
+    })
+    expect(await screen.findByText("Ya no quedan cupos.")).toBeVisible()
+    expect(
+      await screen.findAllByRole("link", { name: "Ingresar para inscribirte" })
+    ).toHaveLength(1)
+  })
+
+  it("publishes an event with places and shows who took them", async () => {
+    const mock = open("/administracion/agenda/nuevo", {
+      ...signedIn(pastor),
+      [`GET ${events}`]: [
+        200,
+        [
+          { ...vigil, signUp: true, capacity: 30, signedUp: 2 },
+          {
+            ...vigil,
+            id: "e2",
+            title: "Retiro",
+            startsAt: "2020-01-04T19:00:00",
+            endsAt: "2020-01-04T21:00:00",
+            signUp: true,
+            signedUp: 1,
+          },
+        ],
+      ],
+      [`POST ${events}`]: [201, [vigil]],
+      [`GET ${events}/e2/sign-ups`]: [
+        200,
+        [{ accountId: "a1", name: "Ana", code: "0000AAAA", came: null }],
+      ],
+      [`PUT ${events}/e2/sign-ups/a1`]: [204, null],
+    })
+    const user = userEvent.setup()
+    await user.selectOptions(await screen.findByLabelText("Inscripción"), "yes")
+    await user.type(screen.getByLabelText("Cupos (opcional)"), "30")
+    await user.click(screen.getByRole("button", { name: "Publicar" }))
+    expect(await screen.findByText(/2 inscritos de 30 cupos/)).toBeVisible()
+    expect(sent(mock, "POST")[0][1]).toMatchObject({
+      signUp: true,
+      capacity: 30,
+    })
+    await user.click(screen.getByRole("link", { name: /Retiro/ }))
+    await user.click(await screen.findByRole("button", { name: "Vino Ana" }))
+    await waitFor(() =>
+      expect(sent(mock, "PUT")[0]).toEqual([
+        `${events}/e2/sign-ups/a1`,
+        { came: true },
+      ])
+    )
   })
 
   it("lets the welcome team write but not approve", async () => {

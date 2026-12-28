@@ -10,6 +10,9 @@ export type EventDraft = {
   startsAt: string | null
   endsAt: string | null
   audience: "PUBLIC" | "COMMUNITY"
+  signUp: boolean
+  /** Null when anyone fits. */
+  capacity: number | null
 }
 
 export type ManagedEvent = EventDraft & {
@@ -18,6 +21,16 @@ export type ManagedEvent = EventDraft & {
   endsAt: string
   status: EventStatus
   version: number
+  /** How many people. */
+  signedUp: number
+}
+
+/** `came` is null while nobody wrote it down. */
+export type Guest = {
+  accountId: string
+  name: string | null
+  code: string
+  came: boolean | null
 }
 
 const events = "/api/v1/admin/events"
@@ -61,3 +74,20 @@ export async function saveEvent({
   // Saving made the next version.
   if (publish) await publishEvent({ id, version: version + 1 })
 }
+
+export const fetchGuests = (id: string) =>
+  request<Guest[]>(`${events}/${id}/sign-ups`)
+
+export const markGuest = ({
+  id,
+  accountId,
+  came,
+}: {
+  id: string
+  accountId: string
+  came: boolean | null
+}) =>
+  request<null>(`${events}/${id}/sign-ups/${accountId}`, {
+    method: "PUT",
+    body: { came },
+  })

@@ -40,6 +40,8 @@ export function EventForm({
     description: event?.description ?? "",
     audience: event?.audience ?? ("PUBLIC" as EventDraft["audience"]),
     weeks: "1",
+    signUp: event?.signUp ? "yes" : "no",
+    capacity: String(event?.capacity ?? ""),
   })
   const field = (name: keyof typeof data) => ({
     value: data[name],
@@ -60,6 +62,9 @@ export function EventForm({
         startsAt: at(data.day, data.starts),
         endsAt: at(data.lastDay || data.day, data.ends),
         audience: data.audience,
+        signUp: data.signUp === "yes",
+        capacity:
+          data.signUp === "yes" && data.capacity ? Number(data.capacity) : null,
       },
       publish,
       Number(data.weeks)
@@ -127,6 +132,31 @@ export function EventForm({
         <option value="PUBLIC">Cualquier persona</option>
         <option value="COMMUNITY">Solo la comunidad verificada</option>
       </LabeledSelect>
+      <div className="grid items-start gap-5 sm:grid-cols-2">
+        <LabeledSelect
+          label="Inscripción"
+          help={
+            event && event.signedUp > 0 && data.signUp === "no"
+              ? "Nadie más se podrá inscribir. Quienes ya están conservan su cupo."
+              : undefined
+          }
+          {...field("signUp")}
+        >
+          <option value="no">No hace falta inscribirse</option>
+          <option value="yes">Las personas se inscriben</option>
+        </LabeledSelect>
+        {data.signUp === "yes" && (
+          <LabeledInput
+            label="Cupos (opcional)"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={5000}
+            help="Déjalo vacío si caben todos."
+            {...field("capacity")}
+          />
+        )}
+      </div>
       <FormResult error={error} />
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>

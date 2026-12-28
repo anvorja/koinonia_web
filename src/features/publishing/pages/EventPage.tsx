@@ -1,7 +1,9 @@
-import { useParams } from "react-router"
+import { cn } from "cn"
+import { UsersRound } from "lucide-react"
+import { Link, useParams } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { FormResult } from "@/components/FormResult"
 import {
   cancelEvent,
@@ -13,6 +15,7 @@ import type { ManagedEvent } from "@/features/publishing/api/events"
 import { AgendaEditorOnly } from "@/features/publishing/components/AgendaEditorOnly"
 import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
 import { EventForm } from "@/features/publishing/components/EventForm"
+import { guestCount } from "@/features/publishing/guests"
 import { useLeaveWith } from "@/features/publishing/hooks/useDoneNotice"
 import {
   useEventChange,
@@ -56,6 +59,7 @@ function Edit({ event }: { event: ManagedEvent }) {
   const leave = useLeaveWith("/administracion/agenda")
   return (
     <div className="space-y-10">
+      <GuestsLink event={event} />
       <EventForm
         event={event}
         pending={save.isPending}
@@ -110,6 +114,22 @@ function Edit({ event }: { event: ManagedEvent }) {
   )
 }
 
+function GuestsLink({ event }: { event: ManagedEvent }) {
+  if (!event.signUp && event.signedUp === 0) return null
+  return (
+    <div className="flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary p-5">
+      <p className="font-semibold">{guestCount(event)}</p>
+      <Link
+        to={`/administracion/agenda/${event.id}/inscritos`}
+        className={cn(buttonVariants({ variant: "outline" }))}
+      >
+        <UsersRound aria-hidden />
+        Ver inscritos
+      </Link>
+    </div>
+  )
+}
+
 function Cancelled({ event }: { event: ManagedEvent }) {
   const publish = useEventChange(publishEvent)
   const leave = useLeaveWith("/administracion/agenda")
@@ -127,6 +147,7 @@ function Cancelled({ event }: { event: ManagedEvent }) {
         Está cancelado y la agenda lo avisa. Si al final sí se hace, publícalo
         de nuevo.
       </p>
+      <GuestsLink event={event} />
       <FormResult error={publish.error} />
       <div className="flex flex-wrap gap-3">
         <Button
