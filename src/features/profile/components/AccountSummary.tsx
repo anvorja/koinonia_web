@@ -26,30 +26,31 @@ export function AccountSummary({
             <dd className="font-medium break-words">{email}</dd>
           </div>
         )}
-        {account.roles.length > 0 && (
-          <div>
-            <dt className="text-muted-foreground">Tus roles</dt>
-            {general.length > 0 && (
-              <dd className="font-medium">
-                {general.map((role) => roleLabels[role]).join(", ")}
-              </dd>
-            )}
-            {account.responsibilities.map(({ role, scopeId, scopeName }) => (
-              <dd key={`${role}-${scopeId}`} className="font-medium">
-                {roleLabels[role]}:{" "}
-                <Link
-                  to={`/responsabilidades/${scopeId}`}
-                  className={cn(
-                    buttonVariants({ variant: "link" }),
-                    "h-auto min-h-12 px-0 whitespace-normal"
-                  )}
-                >
-                  {scopeName}
-                </Link>
-              </dd>
-            ))}
-          </div>
-        )}
+        <div>
+          <dt className="text-muted-foreground">Tus roles</dt>
+          {account.roles.length === 0 && (
+            <dd className="font-medium">Ninguno por ahora</dd>
+          )}
+          {general.length > 0 && (
+            <dd className="font-medium">
+              {general.map((role) => roleLabels[role]).join(", ")}
+            </dd>
+          )}
+          {account.responsibilities.map(({ role, scopeId, scopeName }) => (
+            <dd key={`${role}-${scopeId}`} className="font-medium">
+              {roleLabels[role]}:{" "}
+              <Link
+                to={`/responsabilidades/${scopeId}`}
+                className={cn(
+                  buttonVariants({ variant: "link" }),
+                  "h-auto min-h-12 px-0 whitespace-normal"
+                )}
+              >
+                {scopeName}
+              </Link>
+            </dd>
+          ))}
+        </div>
         <div>
           <dt className="text-muted-foreground">Código de tu cuenta</dt>
           <dd className="font-medium">

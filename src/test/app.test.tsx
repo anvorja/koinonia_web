@@ -212,6 +212,7 @@ describe("the email of the account", () => {
     })
     expect(await screen.findByText("ana@ejemplo.test")).toBeVisible()
     expect(screen.getByText("Correo con el que ingresas")).toBeVisible()
+    expect(screen.getByText("Ninguno por ahora")).toBeVisible()
   })
 })
 
