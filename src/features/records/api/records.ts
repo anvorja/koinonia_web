@@ -13,6 +13,12 @@ export type RecordDraft = Omit<
   "reviewed" | "figures" | "version"
 > & { version: number; note: string }
 
+/** What the person declared and someone compared, one by one. */
+export type Checked =
+  "LEGAL_NAME" | "BIRTH_DATE" | "MEMBERSHIP" | "ATTENDING_SINCE" | "BAPTISM"
+
+export type CheckedDraft = RecordDraft & { confirmed?: Checked[] }
+
 export type FoundRecords = {
   total: number
   pageSize: number

@@ -8,11 +8,29 @@ import {
 } from "@/features/verification/api/declarations"
 import { queryKeys } from "@/lib/queries"
 
-export const useOwnDeclaration = () =>
-  useQuery({
+type Own = Awaited<ReturnType<typeof fetchOwnDeclaration>>
+
+const EVERY_MINUTE = 60_000
+const EVERY_HALF_MINUTE = 30_000
+
+/** While the office has not answered, it asks again, only with the page in front. */
+export function useOwnDeclaration() {
+  const client = useQueryClient()
+  return useQuery({
     queryKey: queryKeys.ownDeclaration,
-    queryFn: fetchOwnDeclaration,
+    queryFn: async () => {
+      const before = client.getQueryData<Own>(queryKeys.ownDeclaration)
+      const own = await fetchOwnDeclaration()
+      // Once accepted it is deleted, and the account may see more than before.
+      if (before?.declaration && !own.declaration) {
+        void client.invalidateQueries({ queryKey: queryKeys.account })
+      }
+      return own
+    },
+    refetchInterval: ({ state }) =>
+      state.data?.declaration?.status === "OPEN" ? EVERY_MINUTE : false,
   })
+}
 
 export function useSendDeclaration() {
   const client = useQueryClient()
@@ -33,6 +51,14 @@ export function useWithdrawDeclaration() {
 
 export const useWaiting = (enabled = true) =>
   useQuery({ queryKey: queryKeys.declarations, queryFn: fetchWaiting, enabled })
+
+/** For who is looking at the list: new requests come in by themselves. */
+export const useLiveWaiting = () =>
+  useQuery({
+    queryKey: queryKeys.declarations,
+    queryFn: fetchWaiting,
+    refetchInterval: EVERY_HALF_MINUTE,
+  })
 
 /**
  * Every reading is registered, so it is not repeated just because the window

@@ -109,7 +109,11 @@ function Sent({ sent, onEdit }: { sent: Declaration; onEdit: () => void }) {
       <p>
         Los enviaste el {formatDate(dayOf(sent.sentAt))} a nombre de{" "}
         <span className="font-semibold break-words">{sent.legalName}</span>. La
-        oficina los revisa en orden de llegada y verás aquí su respuesta.
+        oficina los revisa en orden de llegada.
+      </p>
+      <p>
+        Mientras no te respondan, puedes corregirlos sin perder tu turno. Cuando
+        lo hagan, te llegará un aviso a la campana y verás aquí la respuesta.
       </p>
       {asking ? (
         <ConfirmPanel

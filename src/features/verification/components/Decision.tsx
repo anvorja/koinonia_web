@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import { useOfficeChange } from "@/features/people/hooks/usePeopleData"
-import type { RecordDraft } from "@/features/records/api/records"
+import type { CheckedDraft } from "@/features/records/api/records"
 import { RecordForm } from "@/features/records/components/RecordForm"
 import {
   joinRecord,
@@ -99,7 +99,7 @@ function Register({
 }: Answer & { review: Review; back: () => void }) {
   const navigate = useNavigate()
   const register = useOfficeChange(registerPerson)
-  const send = (draft: RecordDraft, anyway: boolean) =>
+  const send = (draft: CheckedDraft, anyway: boolean) =>
     register.mutate(
       { ...draft, accountId, version, anyway },
       {
@@ -109,18 +109,18 @@ function Register({
   const repeated =
     register.error instanceof ApiError &&
     register.error.code === "POSSIBLE_DUPLICATE"
-  const { legalName, birthDate, attendingSince } = review.declaration
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Crear una ficha nueva</h2>
       <p className="max-w-prose">
-        Compara lo que declaró con su documento o con el registro de la iglesia,
-        y corrige lo que haga falta. Al guardar, la cuenta queda verificada.
+        Compara cada dato con su documento o con el registro de la iglesia,
+        corrige lo que haga falta y marca «Lo comprobé». Al guardar, la cuenta
+        queda verificada.
       </p>
       <div className="lg:rounded-2xl lg:bg-card lg:p-8">
         <RecordForm
           record={null}
-          suggested={{ legalName, birthDate, attendingSince }}
+          suggested={review.declaration}
           pending={register.isPending}
           error={register.error}
           onEdit={register.reset}

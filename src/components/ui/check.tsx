@@ -4,11 +4,14 @@ import type { ReactNode } from "react"
 /** A yes or no that starts as it is given. */
 export function Check({
   label,
+  name,
   help,
   checked,
   onChange,
 }: {
   label: string
+  /** For who listens to the page, when several have the same label. */
+  name?: string
   help?: ReactNode
   checked: boolean
   onChange: (checked: boolean) => void
@@ -20,6 +23,7 @@ export function Check({
         <input
           type="checkbox"
           checked={checked}
+          aria-label={name}
           aria-describedby={help ? id : undefined}
           onChange={(event) => onChange(event.target.checked)}
           className="size-6 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
