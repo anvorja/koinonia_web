@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 import {
+  fetchAccess,
   fetchPersonFile,
   giveAccess,
   searchRecords,
@@ -25,6 +26,14 @@ export const useRecords = (name: string, page: number) =>
     queryKey: [...queryKeys.records, "search", name, page],
     queryFn: () => searchRecords(name, page),
     placeholderData: keepPreviousData,
+  })
+
+/** Asked again after giving access: the answer comes from outside, so it is not repeated with every focus. */
+export const useAccess = (recordId: string) =>
+  useQuery({
+    queryKey: [...queryKeys.records, "access", recordId],
+    queryFn: () => fetchAccess(recordId),
+    refetchOnWindowFocus: false,
   })
 
 /** The passwords live only in the page that asked for them. */
