@@ -35,6 +35,15 @@ export function SectionSearch({ narrow = false }: { narrow?: boolean }) {
   )
 }
 
+const plain = (text: string) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+
+/** «fi» finds «Fichas» and not «Verificaciones», with or without accents. */
+const startsAWord = (
+  { label, hint }: { label: string; hint: string },
+  query: string
+) => plain(` ${label} ${hint}`).includes(plain(` ${query.trim()}`))
+
 function Results({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const places = [
@@ -50,6 +59,7 @@ function Results({ onClose }: { onClose: () => void }) {
         inline
         autoHighlight="always"
         items={places}
+        filter={startsAWord}
         itemToStringValue={({ label, hint }) => `${label} ${hint}`}
       >
         <Autocomplete.Input

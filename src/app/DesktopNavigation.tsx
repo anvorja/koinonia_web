@@ -1,10 +1,23 @@
-import { PanelLeft } from "lucide-react"
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { AccountButton } from "@/app/AccountButton"
 import { Brand } from "@/app/Brand"
 import { SectionSearch } from "@/app/SectionSearch"
 import { SideList } from "@/app/SideList"
-import { Button } from "@/components/ui/button"
 import { NoticeBell } from "@/features/notices/components/NoticeBell"
+
+/** The bar over the whole page: the mark, the search and the account. */
+export function TopBar() {
+  return (
+    <header className="sticky top-0 z-10 col-span-full grid h-14 grid-cols-[1fr_minmax(16rem,26rem)_1fr] items-center gap-4 border-b bg-sidebar px-4">
+      <Brand />
+      <SectionSearch />
+      <div className="flex min-w-0 items-center justify-end gap-2">
+        <NoticeBell />
+        <AccountButton side="bottom" />
+      </div>
+    </header>
+  )
+}
 
 export function DesktopNavigation({
   narrow,
@@ -13,33 +26,22 @@ export function DesktopNavigation({
   narrow: boolean
   onToggle: () => void
 }) {
+  const Icon = narrow ? PanelLeftOpen : PanelLeftClose
+  const label = narrow ? "Mostrar el menú" : "Contraer el menú"
   return (
-    <div className="sticky top-0 flex h-dvh flex-col border-r bg-sidebar">
-      <div
-        className={`flex items-center gap-2 px-3.5 pt-4 pb-4 ${narrow ? "flex-col" : "justify-between"}`}
-      >
-        <Brand narrow={narrow} />
-        <div className={`flex items-center ${narrow ? "flex-col gap-1" : ""}`}>
-          <NoticeBell />
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-expanded={!narrow}
-            aria-label={narrow ? "Mostrar el menú" : "Contraer el menú"}
-            title={narrow ? "Mostrar el menú" : "Contraer el menú"}
-            onClick={onToggle}
-            className="text-muted-foreground"
-          >
-            <PanelLeft aria-hidden />
-          </Button>
-        </div>
-      </div>
-      <div className="px-2.5 pb-3">
-        <SectionSearch narrow={narrow} />
-      </div>
+    <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] flex-col border-r bg-sidebar pt-4">
       <SideList narrow={narrow} />
-      <div className="grid border-t p-2">
-        <AccountButton narrow={narrow} side="top" />
+      <div className="border-t p-2.5">
+        <button
+          type="button"
+          aria-expanded={!narrow}
+          title={narrow ? label : undefined}
+          onClick={onToggle}
+          className={`side-link w-full ${narrow ? "justify-center" : ""}`}
+        >
+          <Icon aria-hidden className="size-4.5 shrink-0" />
+          <span className={narrow ? "sr-only" : ""}>{label}</span>
+        </button>
       </div>
     </div>
   )

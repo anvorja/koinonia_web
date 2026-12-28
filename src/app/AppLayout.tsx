@@ -1,7 +1,7 @@
 import { Outlet, ScrollRestoration, useLocation } from "react-router"
 import { BackLink } from "@/app/BackLink"
 import { CompactNavigation } from "@/app/CompactNavigation"
-import { DesktopNavigation } from "@/app/DesktopNavigation"
+import { DesktopNavigation, TopBar } from "@/app/DesktopNavigation"
 import { NewVersion } from "@/app/NewVersion"
 import { useIsDesktop } from "@/hooks/useIsDesktop"
 import { useSideMenu } from "@/hooks/useSideMenu"
@@ -13,7 +13,7 @@ export function AppLayout() {
   const office = useLocation().pathname.startsWith("/administracion")
   return (
     <div
-      className={`min-h-dvh lg:grid ${narrow ? "lg:grid-cols-[4rem_minmax(0,1fr)]" : "lg:grid-cols-[17rem_minmax(0,1fr)]"}`}
+      className={`min-h-dvh lg:grid lg:grid-rows-[auto_1fr] ${narrow ? "lg:grid-cols-[4rem_minmax(0,1fr)]" : "lg:grid-cols-[15.5rem_minmax(0,1fr)]"}`}
     >
       <a
         href="#contenido"
@@ -22,7 +22,10 @@ export function AppLayout() {
         Ir al contenido
       </a>
       {desktop ? (
-        <DesktopNavigation narrow={narrow} onToggle={toggle} />
+        <>
+          <TopBar />
+          <DesktopNavigation narrow={narrow} onToggle={toggle} />
+        </>
       ) : (
         <CompactNavigation />
       )}

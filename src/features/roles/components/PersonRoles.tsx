@@ -38,7 +38,7 @@ export function PersonRoles({
   const name = person.displayName ?? "Sin nombre"
 
   return (
-    <li className="space-y-3 py-5 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)_minmax(0,1.9fr)] lg:items-start lg:space-y-0 lg:gap-x-6">
+    <li className="space-y-3 py-5 lg:grid lg:grid-cols-[14rem_minmax(0,1.3fr)_minmax(0,1.9fr)] lg:items-start lg:space-y-0 lg:gap-x-6">
       <div>
         <h3 className="text-lg font-semibold break-words">
           {name}
