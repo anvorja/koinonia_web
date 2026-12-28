@@ -2,11 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { fetchReport, fetchReports } from "@/features/safety/api/reports"
 import { queryKeys } from "@/lib/queries"
 
+const EVERY_HALF_MINUTE = 30_000
+
 export const useReports = (closed: boolean, enabled = true) =>
   useQuery({
     queryKey: [...queryKeys.reports, closed ? "closed" : "open"],
     queryFn: () => fetchReports(closed),
     enabled,
+    // New ones come in by themselves, only with the page in front.
+    refetchInterval: closed ? false : EVERY_HALF_MINUTE,
   })
 
 export const useReport = (id: string) =>

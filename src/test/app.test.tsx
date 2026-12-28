@@ -750,6 +750,41 @@ describe("office on a large screen", () => {
   })
 })
 
+describe("what waits in the office", () => {
+  it("counts new verifications and reports without touching the page", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const one = {
+        accountId: "a1",
+        legalName: "Ana Prueba",
+        displayName: "Ana",
+        code: "0000AAAA",
+        sentAt: "2026-12-26T15:00:00Z",
+      }
+      const replies: Record<string, Reply> = {
+        "GET /bff/session": session(true),
+        "GET /api/v1/me": [200, pastor],
+        "GET /api/v1/admin/declarations": [200, []],
+        "GET /api/v1/admin/reports": [200, []],
+      }
+      const fetchMock = open("/inicio", replies)
+      expect(await screen.findByText("Todo está al día.")).toBeVisible()
+      const reports = fetchMock.mock.calls
+        .map(([url]) => url)
+        .find((url) => url.startsWith("/api/v1/admin/reports"))
+      replies["GET /api/v1/admin/declarations"] = [200, [one]]
+      replies[`GET ${reports}`] = [200, [{ id: "d1" }, { id: "d2" }]]
+      await act(() => vi.advanceTimersByTimeAsync(31_000))
+      expect(
+        await screen.findByRole("link", { name: /^Verificaciones ?1$/ })
+      ).toBeVisible()
+      expect(screen.getByRole("link", { name: /^Denuncias ?2$/ })).toBeVisible()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
 describe("account protection", () => {
   it("asks for a second factor before opening a privileged role", async () => {
     vi.stubGlobal("location", { ...window.location, assign: vi.fn() })

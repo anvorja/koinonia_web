@@ -49,14 +49,12 @@ export function useWithdrawDeclaration() {
   })
 }
 
+/** New requests come in by themselves, only with the page in front. */
 export const useWaiting = (enabled = true) =>
-  useQuery({ queryKey: queryKeys.declarations, queryFn: fetchWaiting, enabled })
-
-/** For who is looking at the list: new requests come in by themselves. */
-export const useLiveWaiting = () =>
   useQuery({
     queryKey: queryKeys.declarations,
     queryFn: fetchWaiting,
+    enabled,
     refetchInterval: EVERY_HALF_MINUTE,
   })
 

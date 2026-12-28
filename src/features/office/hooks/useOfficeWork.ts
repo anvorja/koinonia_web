@@ -12,8 +12,8 @@ import { useAuth } from "@/hooks/useAuth"
 import { queryKeys } from "@/lib/queries"
 
 /**
- * How much waits in each section. It is read again when the window gets the
- * focus and not on a timer, which would keep a forgotten session open.
+ * How much waits in each section. People who ask to be verified and reports come
+ * in by themselves; the rest is read again when the window gets the focus.
  */
 export function useOfficeWork(): Record<string, number> {
   const { account } = useAuth()
