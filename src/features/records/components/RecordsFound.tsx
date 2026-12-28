@@ -2,6 +2,7 @@ import { Link } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { membershipLabels } from "@/features/people/labels"
 import type { FoundRecords } from "@/features/records/api/records"
+import { roleList } from "@/lib/roles"
 
 type Props = { items: FoundRecords["items"] }
 
@@ -24,6 +25,7 @@ export function RecordsList({ items }: Props) {
                 membershipLabels[item.membership],
                 item.campus && `sede ${item.campus}`,
                 item.hasAccount ? "con cuenta" : "sin cuenta",
+                item.roles.length > 0 && `rol: ${roleList(item.roles)}`,
               ]
                 .filter(Boolean)
                 .join(", ")}
@@ -45,6 +47,7 @@ export function RecordsTable({ items }: Props) {
             {[
               "Nombre",
               "Relación con la iglesia",
+              "Rol",
               "Sede",
               "Cuenta",
               "Código de origen",
@@ -68,6 +71,11 @@ export function RecordsTable({ items }: Props) {
               </th>
               <td className="px-5 py-3.5">
                 {membershipLabels[item.membership]}
+              </td>
+              <td
+                className={`px-5 py-3.5 ${item.roles.length > 0 ? "" : "text-muted-foreground"}`}
+              >
+                {roleList(item.roles)}
               </td>
               <td className="px-5 py-3.5">{item.campus ?? "Sin sede"}</td>
               <td className="px-5 py-3.5">

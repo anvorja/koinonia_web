@@ -1491,6 +1491,11 @@ describe("records", () => {
             ACCOUNT: 40,
             REVIEW: 7,
           },
+          roles: {
+            with: 3,
+            without: 7,
+            byRole: { PASTOR: 1, SECRETARY: 2, GROUP_LEADER: 0 },
+          },
           lastImport: null,
           at: "2026-12-26T15:00:00Z",
         },
@@ -1502,6 +1507,9 @@ describe("records", () => {
     expect(beside("Miembro")).toHaveTextContent("31")
     expect(beside("Nuevo congregante")).toHaveTextContent("0")
     expect(beside("Inactivo")).toHaveTextContent("Oculta")
+    expect(beside("Con algún rol")).toHaveTextContent("3")
+    expect(beside("Sin ningún rol")).toHaveTextContent("7")
+    expect(beside("Secretaría")).toHaveTextContent("2")
     expect(screen.getByText(/menos de 5 personas/)).toBeVisible()
     expect(screen.getByText("Todavía no hay importaciones.")).toBeVisible()
   })
@@ -1721,14 +1729,17 @@ describe("records", () => {
               membership: "MEMBER",
               campus: "Norte",
               sourceCode: "K-1",
-              hasAccount: false,
+              hasAccount: true,
+              roles: ["SECRETARY", "GROUP_LEADER"],
             },
           ],
         },
       ],
     })
     expect(
-      await screen.findByText("Miembro, sede Norte, sin cuenta")
+      await screen.findByText(
+        "Miembro, sede Norte, con cuenta, rol: Secretaría, Líder de grupo"
+      )
     ).toBeVisible()
     expect(screen.getByText("Página 1 de 2")).toBeVisible()
     expect(screen.getByLabelText("Buscar por nombre")).toHaveValue("rosa")

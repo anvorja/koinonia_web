@@ -14,7 +14,7 @@ export const roleLabels = {
 
 export type Role = keyof typeof roleLabels
 
-const roles = Object.keys(roleLabels) as Role[]
+export const roles = Object.keys(roleLabels) as Role[]
 
 /** Each one is for one group, ministry or sector, so it may be given again. */
 const scopedRoles: Role[] = [
@@ -22,6 +22,10 @@ const scopedRoles: Role[] = [
   "TERRITORIAL_COORDINATOR",
   "GROUP_LEADER",
 ]
+
+/** In one line, or that there is none. */
+export const roleList = (held: Role[]) =>
+  held.length > 0 ? held.map((role) => roleLabels[role]).join(", ") : "Ninguno"
 
 type Candidate = { verification: string; roles: { role: Role }[] }
 
