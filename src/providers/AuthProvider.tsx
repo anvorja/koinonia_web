@@ -38,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {
       status,
       account: status === "authenticated" ? (account.data ?? null) : null,
+      email: status === "authenticated" ? (session.data?.email ?? null) : null,
       error,
       retry: () => void (session.error ? session.refetch() : account.refetch()),
       signIn: goToSignIn,
