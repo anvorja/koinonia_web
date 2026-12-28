@@ -1,6 +1,8 @@
 import { useState } from "react"
 import { cn } from "cn"
+import { ChevronDown } from "lucide-react"
 import { Link } from "react-router"
+import { AccountCode } from "@/components/AccountCode"
 import { Button, buttonVariants } from "@/components/ui/button"
 import type { Person } from "@/features/roles/api/roles"
 import { AssignedRole } from "@/features/roles/components/AssignedRole"
@@ -20,6 +22,7 @@ export function PersonRoles({
   grantable: Role[]
 }) {
   const [adding, setAdding] = useState(false)
+  const [more, setMore] = useState(false)
   const { account } = useAuth()
   const locked = person.self || person.superAdmin
   const options =
@@ -27,10 +30,15 @@ export function PersonRoles({
   // Both changes stop the roles of the person, so they need power over them.
   const hasAuthority =
     !locked && person.roles.every(({ role }) => grantable.includes(role))
+  // What takes something away waits behind one more step; what is missing does not.
+  const usual =
+    person.verification === "VERIFIED" &&
+    !person.suspended &&
+    Boolean(account?.verifiesPeople || account?.suspendsPeople)
   const name = person.displayName ?? "Sin nombre"
 
   return (
-    <li className="space-y-3 py-5 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start lg:space-y-0 lg:gap-x-8">
+    <li className="space-y-3 py-5 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)_minmax(0,1.9fr)] lg:items-start lg:space-y-0 lg:gap-x-6">
       <div>
         <h3 className="text-lg font-semibold break-words">
           {name}
@@ -39,8 +47,8 @@ export function PersonRoles({
           )}
         </h3>
         <p className="text-muted-foreground">
-          Código {person.code}
-          {person.verification !== "VERIFIED" && ", sin verificar"}
+          Código <AccountCode code={person.code} />
+          {person.verification !== "VERIFIED" && " Sin verificar"}
         </p>
       </div>
       <div className="space-y-3">
@@ -97,13 +105,27 @@ export function PersonRoles({
             Ver ficha
           </Link>
         )}
-        {hasAuthority && !adding && (
-          <>
+        {hasAuthority && !adding && usual && (
+          <Button
+            variant="ghost"
+            aria-expanded={more}
+            aria-label={`Más opciones de ${name}`}
+            onClick={() => setMore(!more)}
+          >
+            Más opciones
+            <ChevronDown
+              aria-hidden
+              className={cn("transition-transform", more && "rotate-180")}
+            />
+          </Button>
+        )}
+        {hasAuthority && !adding && (more || !usual) && (
+          <div className="flex w-full flex-wrap gap-3 lg:justify-end">
             {account?.verifiesPeople && !person.suspended && (
               <PersonVerification person={person} />
             )}
             {account?.suspendsPeople && <PersonSuspension person={person} />}
-          </>
+          </div>
         )}
       </div>
     </li>

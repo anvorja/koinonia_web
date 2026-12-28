@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router"
+import { AccountCode } from "@/components/AccountCode"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
@@ -12,6 +13,7 @@ import type { FileRef } from "@/features/records/api/records"
 import { GiveAccess } from "@/features/records/components/GiveAccess"
 import { RecordForm } from "@/features/records/components/RecordForm"
 import { usePersonFile } from "@/features/records/hooks/useRecords"
+import { RolesOfPerson } from "@/features/roles/components/RolesOfPerson"
 import { OpenVisit } from "@/features/visits/components/OpenVisit"
 import { useAuth } from "@/hooks/useAuth"
 import { dayOf, formatDate } from "@/lib/dates"
@@ -41,7 +43,20 @@ function FileOf({ file: ref }: { file: FileRef }) {
     <div className="space-y-8">
       <PageHeader
         title={name}
-        description={`${file.code ? `Código ${file.code}.` : "Todavía no tiene cuenta."} Queda registro de quién consulta esta ficha.`}
+        description={
+          <>
+            <span className="block">
+              {file.code ? (
+                <>
+                  Código <AccountCode code={file.code} />
+                </>
+              ) : (
+                "Todavía no tiene cuenta."
+              )}
+            </span>
+            Queda registro de quién consulta esta ficha.
+          </>
+        }
       />
       <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="space-y-10">
@@ -72,6 +87,7 @@ function FileOf({ file: ref }: { file: FileRef }) {
           )}
         </div>
         <div className="space-y-10">
+          {file.code && <RolesOfPerson code={file.code} />}
           {file.recordId && !file.self && (
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">Acceso a Koinonía</h2>

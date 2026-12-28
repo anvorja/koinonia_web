@@ -1,4 +1,5 @@
 import { useId, useState } from "react"
+import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
 import { fieldClass } from "@/components/ui/field"
@@ -37,6 +38,7 @@ export function RolesPage() {
 
 function PeopleWithRoles({ grantable }: { grantable: Role[] }) {
   const id = useId()
+  const { account } = useAuth()
   const [text, setText] = useState("")
   const { query, searching } = usePeople(text)
   return (
@@ -59,6 +61,16 @@ function PeopleWithRoles({ grantable }: { grantable: Role[] }) {
         <p id={`${id}-help`} className="text-muted-foreground">
           Escribe su nombre o el código que aparece en su perfil. Dos personas
           pueden llamarse igual: confirma el código antes de hacer un cambio.
+          {account?.verifiesPeople && (
+            <>
+              {" "}
+              También puedes darle el rol desde su{" "}
+              <Link to="/administracion/fichas" className="underline">
+                ficha
+              </Link>
+              .
+            </>
+          )}
         </p>
       </div>
       <section className="space-y-4" aria-busy={query.isPlaceholderData}>

@@ -14,3 +14,12 @@ export function usePeople(text: string) {
   })
   return { query, searching: search !== "" }
 }
+
+/** The searches are counted, so it is not repeated just because the window gets the focus. */
+export const usePersonByCode = (code: string) =>
+  useQuery({
+    queryKey: [...queryKeys.people, code],
+    queryFn: () => fetchPeople(code),
+    select: (found) => found.find((person) => person.code === code) ?? null,
+    refetchOnWindowFocus: false,
+  })

@@ -1,3 +1,4 @@
+import { AccountCode } from "@/components/AccountCode"
 import { cn } from "cn"
 import { Link } from "react-router"
 import { buttonVariants } from "@/components/ui/button"
@@ -37,7 +38,9 @@ export function AccountSummary({ account }: { account: Account }) {
         )}
         <div>
           <dt className="text-muted-foreground">Código de tu cuenta</dt>
-          <dd className="font-medium tabular-nums">{account.code}</dd>
+          <dd className="font-medium">
+            <AccountCode code={account.code} />
+          </dd>
           <dd className="text-muted-foreground">
             Con él la iglesia te reconoce y tu familia puede agregarte.
           </dd>
