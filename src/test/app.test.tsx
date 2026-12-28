@@ -1093,6 +1093,66 @@ describe("privacy", () => {
     })
   })
 
+  it("brings to the record what the person declared, to compare it", async () => {
+    const file = {
+      recordId: null,
+      displayName: "Jaime",
+      code: "0000JAIM",
+      self: false,
+      contact: null,
+      official: null,
+      history: [],
+    }
+    const answer = {
+      ...signedIn,
+      "GET /api/v1/me": [200, pastor] as Reply,
+    }
+    open("/administracion/personas/a1", {
+      ...answer,
+      "GET /api/v1/admin/accounts/a1/record": [
+        200,
+        {
+          ...file,
+          declared: {
+            legalName: "Jaime Prueba",
+            birthDate: "1970-04-05",
+            attendingSince: null,
+          },
+        },
+      ],
+    })
+    expect(
+      await screen.findByRole("link", { name: "Revisar lo que declaró" })
+    ).toHaveAttribute("href", "/administracion/verificaciones/a1")
+    await userEvent.click(screen.getByRole("button", { name: "Registrar" }))
+    expect(screen.getByLabelText("Nombre completo")).toHaveValue("Jaime Prueba")
+    const birth = screen.getByLabelText("Fecha de nacimiento")
+    expect(birth).toHaveValue("1970-04-05")
+    expect(birth).toHaveAccessibleDescription(/Es lo que declaró/)
+    expect(screen.getByLabelText("Asiste desde")).toHaveValue("")
+    cleanup()
+    open("/administracion/personas/a1", {
+      ...answer,
+      "GET /api/v1/admin/accounts/a1/record": [
+        200,
+        {
+          ...file,
+          recordId: "r1",
+          declared: null,
+          contact: { birthDate: "1971-01-02", mayContact: true },
+          official: { ...own.official, birthDate: null },
+        },
+      ],
+    })
+    await userEvent.click(await screen.findByRole("button", { name: "Editar" }))
+    expect(screen.getByLabelText("Fecha de nacimiento")).toHaveValue(
+      "1971-01-02"
+    )
+    expect(
+      screen.getByLabelText("Nombre completo")
+    ).not.toHaveAccessibleDescription()
+  })
+
   it("asks someone registered by the church to review their data", async () => {
     const official = { ...own.official, reviewed: false }
     const fetchMock = open("/inicio", {
@@ -1593,6 +1653,9 @@ describe("verification", () => {
       await screen.findByRole("button", { name: "Crear una ficha nueva" })
     )
     expect(screen.getByLabelText("Nombre completo")).toHaveValue("Olga Prueba")
+    expect(screen.getByLabelText("Fecha de nacimiento")).toHaveValue(
+      "1970-04-05"
+    )
     await userEvent.type(
       screen.getByLabelText("Motivo o soporte"),
       "La conoce el pastor"
@@ -1603,6 +1666,7 @@ describe("verification", () => {
         [
           `${queue}/o1/record`,
           expect.objectContaining({
+            birthDate: "1970-04-05",
             baptism: "UNVERIFIED",
             membership: "NEWCOMER",
             version: 3,

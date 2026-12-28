@@ -94,6 +94,11 @@ export type PersonFile = {
     birthDate: string | null
     mayContact: boolean
   } | null
+  /** What the person sent to be recognized, while nobody has answered it. */
+  declared?: Pick<
+    OfficialRecord,
+    "legalName" | "birthDate" | "attendingSince"
+  > | null
   official: OfficialRecord | null
   history: { result: OfficialRecord; note: string; changedAt: string }[]
 }

@@ -1,4 +1,4 @@
-import { useParams } from "react-router"
+import { Link, useParams } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
@@ -104,6 +104,18 @@ function Official({ file, fileRef }: { file: PersonFile; fileRef: FileRef }) {
   return (
     <section className="space-y-4 lg:rounded-2xl lg:bg-card lg:p-8">
       <h2 className="text-xl font-semibold">Datos oficiales</h2>
+      {file.declared && !file.self && "accountId" in fileRef && (
+        <p className="max-w-prose">
+          Pidió que la iglesia verifique su cuenta.{" "}
+          <Link
+            to={`/administracion/verificaciones/${fileRef.accountId}`}
+            className="font-semibold text-secondary-foreground underline underline-offset-4"
+          >
+            Revisar lo que declaró
+          </Link>
+          .
+        </p>
+      )}
       {file.self ? (
         <>
           <Facts rows={rows} />
@@ -119,6 +131,9 @@ function Official({ file, fileRef }: { file: PersonFile; fileRef: FileRef }) {
           form={(close) => (
             <RecordForm
               record={file.official}
+              suggested={
+                file.declared ?? { birthDate: file.contact?.birthDate }
+              }
               pending={save.isPending}
               error={save.error}
               onEdit={save.reset}
