@@ -81,7 +81,11 @@ export function DesktopNavigation() {
   return (
     <div className="sticky top-0 flex h-dvh flex-col border-r bg-card">
       <Brand className="px-6 pt-7 pb-5" />
-      <nav aria-label="Principal" className="flex-1 overflow-y-auto px-3 pb-4">
+      {/* `relative` keeps the hidden texts of the list inside it: otherwise they make the whole page longer. */}
+      <nav
+        aria-label="Principal"
+        className="relative flex-1 overflow-y-auto px-3 pb-4"
+      >
         <ul className="space-y-0.5">
           {main.map(({ to, label, Icon }) => (
             <li key={to}>
