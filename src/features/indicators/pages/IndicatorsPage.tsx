@@ -9,6 +9,7 @@ import type { Baptism, Membership } from "@/features/people/api/people"
 import { baptismLabels, membershipLabels } from "@/features/people/labels"
 import { OfficeOnly } from "@/features/records/components/OfficeOnly"
 import { dayOf, formatDate, formatTime } from "@/lib/dates"
+import { roleLabels, roles } from "@/lib/roles"
 
 const memberships: Membership[] = [
   "NEWCOMER",
@@ -66,7 +67,8 @@ function Found({ figures }: { figures: Indicators }) {
       <p className="max-w-prose text-muted-foreground">
         Cuando son menos de {minimum} personas no se dice el número, para que
         nadie adivine quiénes son. A veces se oculta también otra cifra, porque
-        con una resta se descubriría la primera.
+        con una resta se descubriría la primera. Los roles sí se cuentan
+        completos, porque ya se ven en «Personas y roles».
       </p>
       <div className="grid gap-8 lg:grid-cols-2">
         <Block
@@ -91,6 +93,39 @@ function Found({ figures }: { figures: Indicators }) {
               figure: figures.baptism[each],
             }))}
           />
+        </Block>
+        <Block
+          title="Roles"
+          more={{
+            to: "/administracion/roles",
+            label: "Ver personas y roles",
+          }}
+        >
+          <FigureList
+            rows={[
+              {
+                label: "Con algún rol",
+                meaning: "Personas con cuenta que sirven en algo.",
+                figure: figures.roles.with,
+              },
+              {
+                label: "Sin ningún rol",
+                meaning: "Las demás personas con cuenta, tengan o no ficha.",
+                figure: figures.roles.without,
+              },
+            ]}
+          />
+        </Block>
+        <Block title="Personas en cada rol">
+          <FigureList
+            rows={roles.map((each) => ({
+              label: roleLabels[each],
+              figure: figures.roles.byRole[each],
+            }))}
+          />
+          <p className="text-muted-foreground">
+            Quien tiene dos roles cuenta en los dos.
+          </p>
         </Block>
         <Block
           title="Última importación"

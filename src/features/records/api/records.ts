@@ -4,6 +4,7 @@ import type {
   PersonFile,
 } from "@/features/people/api/people"
 import { request } from "@/lib/api"
+import type { Role } from "@/lib/roles"
 
 /** The same file is reached by the account of the person or by its own id. */
 export type FileRef = { accountId: string } | { recordId: string }
@@ -29,6 +30,7 @@ export type FoundRecords = {
     campus: string | null
     sourceCode: string | null
     hasAccount: boolean
+    roles: Role[]
   }[]
 }
 
