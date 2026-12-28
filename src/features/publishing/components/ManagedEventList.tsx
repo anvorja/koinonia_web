@@ -55,7 +55,7 @@ function Days({ events }: { events: ManagedEvent[] }) {
           <h2 className="text-lg font-semibold text-secondary-foreground md:pt-4">
             {formatDay(day[0].startsAt)}
           </h2>
-          <ul className="divide-y rounded-2xl bg-card px-5">
+          <ul className="divide-y panel px-5">
             {day.map((event) => (
               <li key={event.id}>
                 <Link

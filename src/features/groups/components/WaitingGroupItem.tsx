@@ -110,6 +110,7 @@ function Decide({ group }: { group: WaitingGroup }) {
       <div className="flex flex-wrap gap-3">
         {hostAgreed && (
           <Button
+            variant="go"
             disabled={decide.isPending}
             onClick={() => decide.mutate({ id, version, decision: "approval" })}
           >

@@ -40,7 +40,7 @@ function Groups({ contacts }: { contacts: Contact[] }) {
         .map(({ title, items }) => (
           <section key={title} className="space-y-4">
             <h2 className="text-xl font-semibold">{title}</h2>
-            <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+            <ul className="max-w-3xl divide-y panel px-5">
               {items.map((contact) => (
                 <ContactItem key={contact.id} contact={contact} />
               ))}

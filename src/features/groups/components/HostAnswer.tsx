@@ -24,7 +24,7 @@ export function HostAnswer({ id }: { id: string }) {
       onSubmit={submit}
       noValidate
       aria-label="Recibir el grupo en tu casa"
-      className="max-w-xl space-y-4 rounded-2xl bg-secondary p-5"
+      className="max-w-xl space-y-4 rounded-panel bg-secondary p-5"
     >
       <p>
         Te preguntan si este grupo se puede reunir en tu casa. Es tu decisión, y

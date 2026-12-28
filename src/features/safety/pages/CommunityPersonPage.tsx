@@ -55,7 +55,7 @@ function Profile({ person }: { person: CommunityPerson }) {
         ))}
       </div>
       <PersonTalents accountId={person.accountId} name={name} own={own} />
-      <section className="max-w-prose space-y-2 rounded-2xl bg-card p-5">
+      <section className="max-w-prose space-y-2 panel p-5">
         <h2 className="text-lg font-semibold">Qué revisó la iglesia</h2>
         <p>
           La iglesia verificó que esta cuenta es de quien dice ser. Eso no

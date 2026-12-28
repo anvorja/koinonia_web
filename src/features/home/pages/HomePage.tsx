@@ -36,7 +36,7 @@ export function HomePage() {
       <FamilyNotice />
       <AssignedVisitsNotice />
       {!account?.displayName && (
-        <section className="space-y-4 rounded-2xl bg-secondary p-6">
+        <section className="space-y-4 rounded-panel bg-secondary p-6">
           <h2 className="text-xl font-semibold">
             ¿Cómo quieres que te llamemos?
           </h2>

@@ -39,7 +39,7 @@ function Scopes({ kinds }: { kinds: ScopeKind[] }) {
   const scopes = useScopes()
   return (
     <div className="grid items-start gap-10 xl:grid-cols-[24rem_minmax(0,1fr)]">
-      <section className="space-y-4 lg:rounded-2xl lg:bg-card lg:p-8">
+      <section className="space-y-4 lg:panel lg:p-8">
         <h2 className="text-xl font-semibold">Crear</h2>
         <CreateScopeForm kinds={kinds} />
       </section>
@@ -57,7 +57,7 @@ function Scopes({ kinds }: { kinds: ScopeKind[] }) {
                     <h2 className="text-xl font-semibold">
                       {scopeKinds[kind].many}
                     </h2>
-                    <ul className="divide-y rounded-2xl bg-card px-5">
+                    <ul className="divide-y panel px-5">
                       {ofKind.map((scope) => (
                         <ScopeItem key={scope.id} scope={scope} />
                       ))}

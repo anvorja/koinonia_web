@@ -56,7 +56,7 @@ function Content({ report }: { report: Report }) {
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">Qué se ha hecho</h2>
           {report.steps.length > 0 ? (
-            <ol className="max-w-2xl divide-y rounded-2xl bg-card px-5">
+            <ol className="max-w-2xl divide-y panel px-5">
               {report.steps.map((step) => (
                 <li key={`${step.at}${step.kind}`} className="space-y-1 py-4">
                   <p className="font-medium">

@@ -24,7 +24,7 @@ export function RecognitionNotice() {
   if (!own.data) return null
   const { text, action } = states[own.data.declaration?.status ?? "none"]
   return (
-    <section className="space-y-4 rounded-2xl bg-card p-6">
+    <section className="space-y-4 panel p-6">
       <h2 className="text-xl font-semibold">Verificar tu cuenta</h2>
       <p className="max-w-prose">{text}</p>
       <Link to="/verificacion" className={cn(buttonVariants())}>

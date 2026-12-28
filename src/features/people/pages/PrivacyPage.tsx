@@ -36,7 +36,7 @@ export function PrivacyPage() {
         {audiences.map(({ audience, title }) => (
           <section key={audience} className="space-y-4">
             <h2 className="text-xl font-semibold">{title}</h2>
-            <ul className="max-w-2xl divide-y rounded-2xl bg-card px-5">
+            <ul className="max-w-2xl divide-y panel px-5">
               {privacy.choices
                 .filter((choice) => choice.audience === audience)
                 .map((choice) => (

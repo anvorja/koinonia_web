@@ -10,7 +10,7 @@ export type FigureRow = {
 /** Figures in a column, so that they can be compared. */
 export function FigureList({ rows }: { rows: FigureRow[] }) {
   return (
-    <dl className="divide-y rounded-2xl bg-card px-5">
+    <dl className="divide-y panel px-5">
       {rows.map(({ label, meaning, figure }) => (
         <div
           key={label}

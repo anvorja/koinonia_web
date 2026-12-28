@@ -38,7 +38,7 @@ export function AttendReport({ report }: Props) {
 function Take({ report }: Props) {
   const take = useReportChange(takeReport)
   return (
-    <section className="space-y-4 rounded-2xl bg-card p-5">
+    <section className="space-y-4 panel p-5">
       <p>
         {report.responsible
           ? `La tiene a cargo ${report.responsible}. Si la tomas, quedará a tu nombre.`
@@ -55,7 +55,7 @@ function Take({ report }: Props) {
 function Reopen({ report }: Props) {
   const reopen = useReportChange(reopenReport)
   return (
-    <section className="space-y-4 rounded-2xl bg-card p-5">
+    <section className="space-y-4 panel p-5">
       <p>
         Respuesta que se envió:{" "}
         <span className="break-words">{report.answer}</span>

@@ -32,7 +32,7 @@ function Talents({ own: { shown, talents } }: { own: OwnTalents }) {
   const [adding, setAdding] = useState(false)
   return (
     <>
-      <div className="flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-2xl bg-secondary px-5 py-4 text-secondary-foreground">
+      <div className="flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-panel bg-secondary px-5 py-4 text-secondary-foreground">
         <p className="max-w-prose font-medium">
           {shown
             ? "La comunidad los ve y puede pedirte contacto."
@@ -51,7 +51,7 @@ function Talents({ own: { shown, talents } }: { own: OwnTalents }) {
         <Button onClick={() => setAdding(true)}>Agregar</Button>
       )}
       {talents.length > 0 ? (
-        <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+        <ul className="max-w-3xl divide-y panel px-5">
           {talents.map((talent) => (
             <OwnTalentItem key={talent.id} talent={talent} />
           ))}

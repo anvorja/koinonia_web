@@ -33,7 +33,7 @@ export function OwnDataPage() {
         title="Tus datos"
         description="Todo lo que la iglesia tiene de ti en la aplicación."
       />
-      <section className="space-y-4 lg:rounded-2xl lg:bg-card lg:p-8">
+      <section className="space-y-4 lg:panel lg:p-8">
         <h2 className="text-xl font-semibold">Lo que lleva la iglesia</h2>
         {official ? (
           <OwnRecord record={official} />
@@ -53,7 +53,7 @@ export function OwnDataPage() {
                 presentación, primero danos permiso.
               </p>
               {keeping && (
-                <ul className="max-w-2xl rounded-2xl bg-card px-5">
+                <ul className="max-w-2xl panel px-5">
                   <ConsentChoice privacy={privacy.data} choice={keeping} />
                 </ul>
               )}
@@ -68,7 +68,7 @@ export function OwnDataPage() {
           </p>
           <AskAboutDataForm />
           {requests.length > 0 && (
-            <ul className="max-w-2xl divide-y rounded-2xl bg-card px-5">
+            <ul className="max-w-2xl divide-y panel px-5">
               {requests.map((request) => (
                 <li key={request.id} className="space-y-1 py-4">
                   <p className="font-medium">

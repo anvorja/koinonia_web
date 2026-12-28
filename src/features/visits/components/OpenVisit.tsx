@@ -14,6 +14,7 @@ export function OpenVisit({ recordId }: { recordId: string }) {
       ) : (
         <ConfirmAction
           label="Abrir una visita"
+          danger={false}
           message="Hazlo solo si la persona la pidió. Quien elijas verá su dirección hasta que termine."
           confirmLabel="Sí, la pidió"
           pendingLabel="Abriendo…"

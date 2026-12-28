@@ -23,11 +23,11 @@ export function AccountCode({ code }: { code: string }) {
         aria-label={`Copiar el código ${code}`}
         title="Copiar el código"
         onClick={() => mutate()}
-        className="-my-3 inline-grid size-11 place-items-center rounded-full align-middle text-primary outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="-my-3 inline-grid size-11 place-items-center rounded-full align-middle text-link outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 desk:-my-2 desk:size-8"
       >
         <Icon aria-hidden className="size-4.5" />
       </button>
-      <span role="status" className="text-sm font-medium text-primary">
+      <span role="status" className="text-sm font-medium text-link">
         {isSuccess && "Copiado"}
         {isError && "No se pudo copiar. Selecciónalo."}
       </span>

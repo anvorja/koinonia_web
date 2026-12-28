@@ -86,7 +86,7 @@ function PeopleWithRoles({ grantable }: { grantable: Role[] }) {
           }
         >
           {(people) => (
-            <ul className="divide-y rounded-2xl bg-card px-5">
+            <ul className="divide-y panel px-5">
               {people.map((person) => (
                 <PersonRoles
                   key={person.id}

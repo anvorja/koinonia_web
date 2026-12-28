@@ -46,7 +46,7 @@ function Group({ title, items }: { title: string; items: MinorCase[] }) {
   return (
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">{title}</h2>
-      <ul className="divide-y rounded-2xl bg-card px-5">
+      <ul className="divide-y panel px-5">
         {items.map((each) => (
           <MinorCaseItem key={`${each.id}-${each.version}`} found={each} />
         ))}

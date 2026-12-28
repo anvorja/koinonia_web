@@ -16,7 +16,7 @@ export function RecentImports({ limit }: { limit?: number }) {
   return (
     <QueryState query={imports} empty="Todavía no hay importaciones.">
       {(jobs) => (
-        <ul className="divide-y rounded-2xl bg-card px-5">
+        <ul className="divide-y panel px-5">
           {jobs.slice(0, limit).map((job) => (
             <li key={job.id}>
               <Link

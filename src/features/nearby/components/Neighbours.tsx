@@ -29,7 +29,7 @@ export function Neighbours({ home }: { home: Place }) {
         <div className="space-y-3">
           <Suspense
             fallback={
-              <div className="h-[min(24rem,50svh)] rounded-2xl bg-muted lg:h-[min(40rem,70svh)]" />
+              <div className="h-[min(24rem,50svh)] rounded-panel bg-muted lg:h-[min(40rem,70svh)]" />
             }
           >
             <NeighbourMap
@@ -58,7 +58,7 @@ export function Neighbours({ home }: { home: Place }) {
           ) : found.length > 0 ? (
             <NeighbourList found={found} selected={selected} />
           ) : (
-            <p className="rounded-2xl bg-card px-5 py-6 text-muted-foreground">
+            <p className="panel px-5 py-6 text-muted-foreground">
               Nadie aparece a esta distancia. Prueba con una mayor, o invita a
               tus vecinos de la iglesia a aparecer.
             </p>

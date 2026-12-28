@@ -24,7 +24,7 @@ export function OwnPrayersPage() {
         empty="Todavía no has escrito ninguna."
       >
         {(prayers) => (
-          <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+          <ul className="max-w-3xl divide-y panel px-5">
             {prayers.map((prayer) => (
               <OwnPrayerItem key={prayer.id} prayer={prayer} />
             ))}

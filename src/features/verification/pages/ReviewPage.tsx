@@ -28,13 +28,13 @@ function ReviewOf({ accountId }: { accountId: string }) {
         description={`Código ${review.code}. Envió sus datos el ${formatDate(dayOf(declaration.sentAt))}.`}
       />
       {review.withdrawn && (
-        <p className="max-w-prose rounded-2xl bg-secondary p-6 font-medium">
+        <p className="max-w-prose rounded-panel bg-secondary p-6 font-medium">
           La iglesia ya le retiró la verificación a esta cuenta. Revisa por qué
           antes de aceptar.
         </p>
       )}
       <div className="grid items-start gap-10 xl:grid-cols-[22rem_minmax(0,1fr)]">
-        <section className="space-y-4 rounded-2xl bg-card p-6">
+        <section className="space-y-4 panel p-6">
           <h2 className="text-xl font-semibold">Lo que declaró</h2>
           <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
             {declaredRows(declaration).map(([name, value]) => (

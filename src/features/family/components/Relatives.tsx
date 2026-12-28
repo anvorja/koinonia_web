@@ -33,7 +33,7 @@ export function Relatives({
         </p>
       </div>
       {relatives.length > 0 && (
-        <ul className="divide-y rounded-2xl bg-card px-5">
+        <ul className="divide-y panel px-5">
           {relatives.map((each) => (
             <RelativeItem key={each.id} relative={each} />
           ))}

@@ -22,8 +22,8 @@ export function ScopeItem({ scope }: { scope: Scope }) {
               : "Sin responsable"}
           </p>
         </div>
-        {mode === "view" && (
-          <div className="-mx-5 flex">
+        {mode !== "rename" && (
+          <div className="-mx-5 flex desk:-mx-3.5">
             <Button
               variant="ghost"
               aria-label={`Cambiar el nombre de ${scope.name}`}
@@ -88,25 +88,20 @@ function Rename({ scope, onClose }: Props) {
 function Close({ scope, onClose }: Props) {
   const close = useScopeChange(closeScope)
   return (
-    <div className="space-y-3">
-      <ConfirmPanel
-        label={`Cerrar ${scope.name}`}
-        message={`${
-          scope.leaders.length > 0
-            ? `Le quita este rol a ${leaderNames(scope)} de inmediato. `
-            : ""
-        }No se puede volver a abrir, pero puedes crear otro con el mismo nombre.`}
-        confirmLabel="Cerrar"
-        pendingLabel="Cerrando…"
-        pending={close.isPending}
-        onConfirm={() => close.mutate(scope.id)}
-        onCancel={onClose}
-      />
-      {close.error && (
-        <p role="alert" className="text-destructive">
-          {close.error.message}
-        </p>
-      )}
-    </div>
+    <ConfirmPanel
+      label={`Cerrar ${scope.name}`}
+      message={`${
+        scope.leaders.length > 0
+          ? `Le quita este rol a ${leaderNames(scope)} de inmediato. `
+          : ""
+      }No se puede volver a abrir, pero puedes crear otro con el mismo nombre.`}
+      confirmLabel="Cerrar"
+      pendingLabel="Cerrando…"
+      pending={close.isPending}
+      error={close.error}
+      danger
+      onConfirm={() => close.mutate(scope.id)}
+      onCancel={onClose}
+    />
   )
 }

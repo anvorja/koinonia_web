@@ -1,12 +1,16 @@
+import { AlertDialog } from "@base-ui/react/alert-dialog"
+import { DialogFrame } from "@/components/DialogFrame"
 import { Button } from "@/components/ui/button"
 
-/** Explains what will happen and asks before doing it, in the same place. */
+/** Explains what will happen and asks before doing it. It is mounted only while it asks. */
 export function ConfirmPanel({
   label,
   message,
   confirmLabel,
   pendingLabel,
   pending,
+  error,
+  danger = false,
   onConfirm,
   onCancel,
 }: {
@@ -15,20 +19,39 @@ export function ConfirmPanel({
   confirmLabel: string
   pendingLabel: string
   pending: boolean
+  error?: Error | null
+  /** It takes something away. */
+  danger?: boolean
   onConfirm: () => void
   onCancel: () => void
 }) {
   return (
-    <div role="group" aria-label={label} className="space-y-3">
-      <p className="max-w-prose">{message}</p>
-      <div className="flex flex-wrap gap-3">
-        <Button autoFocus disabled={pending} onClick={onConfirm}>
-          {pending ? pendingLabel : confirmLabel}
-        </Button>
-        <Button variant="outline" onClick={onCancel}>
-          Volver
-        </Button>
-      </div>
-    </div>
+    <AlertDialog.Root
+      open
+      onOpenChange={(open) => !open && !pending && onCancel()}
+    >
+      <DialogFrame parts={AlertDialog} title={label}>
+        <AlertDialog.Description className="max-w-prose text-muted-foreground">
+          {message}
+        </AlertDialog.Description>
+        {error && (
+          <p role="alert" className="mt-3 text-destructive">
+            {error.message}
+          </p>
+        )}
+        <div className="dialog-actions">
+          <Button
+            variant={danger ? "danger" : "default"}
+            disabled={pending}
+            onClick={onConfirm}
+          >
+            {pending ? pendingLabel : confirmLabel}
+          </Button>
+          <Button variant="outline" disabled={pending} onClick={onCancel}>
+            Volver
+          </Button>
+        </div>
+      </DialogFrame>
+    </AlertDialog.Root>
   )
 }

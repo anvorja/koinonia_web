@@ -23,7 +23,7 @@ export function ExportForm() {
     <form
       onSubmit={submit}
       onChange={() => take.reset()}
-      className="space-y-6 lg:rounded-2xl lg:bg-card lg:p-8"
+      className="space-y-6 lg:panel lg:p-8"
     >
       <LabeledTextarea
         label="Para qué necesitas la lista"

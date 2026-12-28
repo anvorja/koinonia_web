@@ -25,7 +25,7 @@ function Reviews() {
       empty="No hay profesiones por comprobar."
     >
       {(items) => (
-        <ul className="divide-y rounded-2xl bg-card px-5">
+        <ul className="divide-y panel px-5">
           {items.map((review) => (
             <ReviewItem key={review.id} review={review} />
           ))}

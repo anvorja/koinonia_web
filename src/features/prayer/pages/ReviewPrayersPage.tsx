@@ -27,7 +27,7 @@ function Waiting() {
   return (
     <QueryState query={useWaitingPrayers()} empty="No hay peticiones por leer.">
       {(prayers) => (
-        <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+        <ul className="max-w-3xl divide-y panel px-5">
           {prayers.map((prayer) => (
             <WaitingPrayerItem
               key={`${prayer.id}-${prayer.version}`}

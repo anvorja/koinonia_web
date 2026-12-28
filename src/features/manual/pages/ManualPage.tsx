@@ -14,7 +14,7 @@ export function ManualPage() {
         title="Manual de usuario"
         description="Lo que puedes hacer con tu cuenta. Abre el tema que necesites."
       />
-      <div className="max-w-2xl divide-y rounded-2xl bg-card px-5">
+      <div className="max-w-2xl divide-y panel px-5">
         {chapters.map((chapter) => (
           <details key={chapter.title} className="group">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">

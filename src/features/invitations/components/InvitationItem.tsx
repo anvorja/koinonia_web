@@ -37,10 +37,10 @@ export function InvitationItem({ invitation }: { invitation: Invitation }) {
             Invitó {invitation.createdBy.displayName ?? "alguien sin nombre"}.
           </p>
         </div>
-        {pending && !confirming && (
+        {pending && (
           <Button
             variant="ghost"
-            className="-mx-5"
+            className="-mx-5 desk:-mx-3.5"
             aria-label={label}
             onClick={() => setConfirming(true)}
           >
@@ -55,14 +55,11 @@ export function InvitationItem({ invitation }: { invitation: Invitation }) {
           confirmLabel="Cancelar invitación"
           pendingLabel="Cancelando…"
           pending={cancel.isPending}
+          error={cancel.error}
+          danger
           onConfirm={() => cancel.mutate(invitation.id)}
           onCancel={() => setConfirming(false)}
         />
-      )}
-      {cancel.error && (
-        <p role="alert" className="text-destructive">
-          {cancel.error.message}
-        </p>
       )}
     </li>
   )

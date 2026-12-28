@@ -28,7 +28,7 @@ export function NewRecordPage() {
         description="Escribe solo lo que la persona o un documento confirmó. Lo demás puede quedar vacío."
       />
       <OfficeOnly>
-        <div className="lg:rounded-2xl lg:bg-card lg:p-8">
+        <div className="lg:panel lg:p-8">
           <RecordForm
             record={null}
             pending={create.isPending}

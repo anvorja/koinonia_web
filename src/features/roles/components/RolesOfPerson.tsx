@@ -39,7 +39,7 @@ function Roles({ person, grantable }: { person: Person; grantable: Role[] }) {
   return (
     <>
       {person.roles.length > 0 ? (
-        <ul className="divide-y rounded-2xl bg-card px-5 py-1">
+        <ul className="divide-y panel px-5 py-1">
           {person.roles.map((assignment) => (
             <AssignedRole
               key={assignment.id}
@@ -53,16 +53,15 @@ function Roles({ person, grantable }: { person: Person; grantable: Role[] }) {
         !person.superAdmin && <p>Todavía no tiene ningún rol.</p>
       )}
       <Why person={person} />
-      {adding && options.length > 0 ? (
+      {options.length > 0 && (
+        <Button onClick={() => setAdding(true)}>Dar un rol</Button>
+      )}
+      {adding && options.length > 0 && (
         <GrantRoleForm
           person={person}
           options={options}
           onClose={() => setAdding(false)}
         />
-      ) : (
-        options.length > 0 && (
-          <Button onClick={() => setAdding(true)}>Dar un rol</Button>
-        )
       )}
     </>
   )

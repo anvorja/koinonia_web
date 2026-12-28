@@ -25,7 +25,7 @@ const needs = {
 export function FamilyNeeds({ need }: { need: NonNullable<Family["needs"]> }) {
   const { text, to, label } = needs[need]
   return (
-    <div className="flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-2xl bg-secondary px-5 py-4 text-secondary-foreground">
+    <div className="flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-panel bg-secondary px-5 py-4 text-secondary-foreground">
       <p className="max-w-prose font-medium">{text}</p>
       <Link to={to} className={cn(buttonVariants({ variant: "outline" }))}>
         {label}

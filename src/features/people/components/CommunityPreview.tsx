@@ -23,7 +23,7 @@ export function CommunityPreview({ data }: { data: OwnData }) {
   }
   const { accountId, displayName, about } = data.community
   return (
-    <div className="max-w-md space-y-2 rounded-2xl bg-card p-5">
+    <div className="max-w-md space-y-2 panel p-5">
       <p className="text-lg font-semibold break-words">
         {displayName ?? "Sin nombre"}
       </p>

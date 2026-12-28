@@ -13,7 +13,7 @@ export function ContactsNotice() {
     0
   if (waiting === 0) return null
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-secondary p-6">
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-panel bg-secondary p-6">
       <h2 className="text-xl font-semibold">
         {waiting === 1
           ? "Una persona quiere hablar contigo"
