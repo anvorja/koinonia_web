@@ -201,6 +201,20 @@ describe("session", () => {
   })
 })
 
+describe("the email of the account", () => {
+  it("is in the profile of who signed in", async () => {
+    open("/perfil", {
+      "GET /bff/session": [
+        200,
+        { ...(session(true)[1] as object), email: "ana@ejemplo.test" },
+      ],
+      "GET /api/v1/me": [200, visitor],
+    })
+    expect(await screen.findByText("ana@ejemplo.test")).toBeVisible()
+    expect(screen.getByText("Correo con el que ingresas")).toBeVisible()
+  })
+})
+
 describe("an address that does not exist", () => {
   it("takes anonymous people to the public start page", async () => {
     open("/no-existe.png", { "GET /bff/session": session(false) })

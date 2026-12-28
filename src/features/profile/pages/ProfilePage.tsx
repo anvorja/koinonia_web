@@ -14,7 +14,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { useIsDesktop } from "@/hooks/useIsDesktop"
 
 export function ProfilePage() {
-  const { status, account, error, retry, signIn, signOut } = useAuth()
+  const { status, account, email, error, retry, signIn, signOut } = useAuth()
   const { sections } = useOffice()
   const desktop = useIsDesktop()
   const leave = useMutation({ mutationFn: signOut })
@@ -33,7 +33,7 @@ export function ProfilePage() {
               <ProfileNameForm />
             </section>
           )}
-          {account && <AccountSummary account={account} />}
+          {account && <AccountSummary account={account} email={email} />}
           {account && (
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">

@@ -6,12 +6,26 @@ import type { Account } from "@/features/auth/api/session"
 import { roleLabels } from "@/lib/roles"
 import { kindLedBy } from "@/lib/scopes"
 
-export function AccountSummary({ account }: { account: Account }) {
+export function AccountSummary({
+  account,
+  email,
+}: {
+  account: Account
+  email: string | null
+}) {
   const general = account.roles.filter((role) => !kindLedBy(role))
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Tu cuenta</h2>
       <dl className="max-w-md space-y-4">
+        {email && (
+          <div>
+            <dt className="text-muted-foreground">
+              Correo con el que ingresas
+            </dt>
+            <dd className="font-medium break-words">{email}</dd>
+          </div>
+        )}
         {account.roles.length > 0 && (
           <div>
             <dt className="text-muted-foreground">Tus roles</dt>

@@ -3,6 +3,8 @@ import type { Role } from "@/lib/roles"
 
 export type Session = {
   authenticated: boolean
+  /** The one this person signs in with. */
+  email?: string | null
   csrfParameter: string
   csrfToken: string
   /** The provider has no page to set up the authenticator app. */

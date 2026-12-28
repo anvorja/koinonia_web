@@ -173,7 +173,7 @@ function Waiting({ count }: { count: number }) {
 }
 
 function Person({ current }: { current: boolean }) {
-  const { account, status } = useAuth()
+  const { account, email, status } = useAuth()
   return (
     <div className="border-t p-3">
       <Link
@@ -199,6 +199,14 @@ function Person({ current }: { current: boolean }) {
           <span className="block text-sm text-muted-foreground">
             {account ? roleNames(account) : "Perfil y apariencia"}
           </span>
+          {email && (
+            <span
+              title={email}
+              className="block truncate text-sm text-muted-foreground"
+            >
+              {email}
+            </span>
+          )}
         </span>
       </Link>
     </div>
