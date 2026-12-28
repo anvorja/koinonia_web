@@ -1117,6 +1117,8 @@ describe("privacy", () => {
             legalName: "Jaime Prueba",
             birthDate: "1970-04-05",
             attendingSince: null,
+            membership: "MEMBER",
+            baptism: "UNVERIFIED",
           },
         },
       ],
@@ -1130,6 +1132,10 @@ describe("privacy", () => {
     expect(birth).toHaveValue("1970-04-05")
     expect(birth).toHaveAccessibleDescription(/Es lo que declaró/)
     expect(screen.getByLabelText("Asiste desde")).toHaveValue("")
+    expect(screen.getByLabelText("Relación con la iglesia")).toHaveValue(
+      "MEMBER"
+    )
+    expect(screen.getAllByRole("checkbox")).toHaveLength(3)
     cleanup()
     open("/administracion/personas/a1", {
       ...answer,
@@ -1617,7 +1623,13 @@ describe("verification", () => {
       [`POST ${queue}/o1/join`]: [204, null],
       "GET /api/v1/admin/records/r1": [500, { code: "X", message: "La ficha" }],
     })
-    await userEvent.click(await screen.findByRole("link", { name: /Olga/ }))
+    await screen.findByRole("link", { name: /Olga/ })
+    const reads = () =>
+      fetchMock.mock.calls.filter(([url]) => url === queue).length
+    const before = reads()
+    await userEvent.click(screen.getByRole("button", { name: "Actualizar" }))
+    await waitFor(() => expect(reads()).toBe(before + 1))
+    await userEvent.click(screen.getByRole("link", { name: /Olga/ }))
     expect(await screen.findByText("Dice que sí")).toBeVisible()
     expect(screen.getByText(/ya le retiró la verificación/)).toBeVisible()
     await userEvent.click(
@@ -1644,7 +1656,7 @@ describe("verification", () => {
     ).toHaveLength(1)
   })
 
-  it("does not make official a baptism that was only declared", async () => {
+  it("asks to check each thing that was declared before it is official", async () => {
     const fetchMock = open("/administracion/verificaciones/o1", {
       ...office,
       [`POST ${queue}/o1/record`]: [204, null],
@@ -1660,7 +1672,31 @@ describe("verification", () => {
       screen.getByLabelText("Motivo o soporte"),
       "La conoce el pastor"
     )
-    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    expect(screen.getByLabelText("Relación con la iglesia")).toHaveValue(
+      "MEMBER"
+    )
+    const save = screen.getByRole("button", { name: "Guardar" })
+    await userEvent.click(save)
+    expect(screen.getByRole("alert")).toHaveTextContent(/Marca «Lo comprobé»/)
+    expect(sent(fetchMock, "POST")).toEqual([])
+    const membership = screen.getByRole("checkbox", { name: /relación/ })
+    await userEvent.click(membership)
+    // Another answer has to be checked again.
+    await userEvent.selectOptions(
+      screen.getByLabelText("Relación con la iglesia"),
+      "Congregante"
+    )
+    expect(membership).not.toBeChecked()
+    await userEvent.selectOptions(
+      screen.getByLabelText("Bautismo"),
+      "Sin verificar"
+    )
+    expect(
+      screen.queryByRole("checkbox", { name: /bautismo/ })
+    ).not.toBeInTheDocument()
+    for (const check of screen.getAllByRole("checkbox"))
+      await userEvent.click(check)
+    await userEvent.click(save)
     await waitFor(() =>
       expect(sent(fetchMock, "POST")).toEqual([
         [
@@ -1668,7 +1704,8 @@ describe("verification", () => {
           expect.objectContaining({
             birthDate: "1970-04-05",
             baptism: "UNVERIFIED",
-            membership: "NEWCOMER",
+            membership: "RECOGNIZED",
+            confirmed: ["LEGAL_NAME", "BIRTH_DATE", "MEMBERSHIP"],
             version: 3,
             anyway: false,
           }),

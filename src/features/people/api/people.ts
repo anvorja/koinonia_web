@@ -97,7 +97,7 @@ export type PersonFile = {
   /** What the person sent to be recognized, while nobody has answered it. */
   declared?: Pick<
     OfficialRecord,
-    "legalName" | "birthDate" | "attendingSince"
+    "legalName" | "birthDate" | "attendingSince" | "membership" | "baptism"
   > | null
   official: OfficialRecord | null
   history: { result: OfficialRecord; note: string; changedAt: string }[]

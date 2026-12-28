@@ -3,7 +3,7 @@ import type {
   Membership,
   OfficialRecord,
 } from "@/features/people/api/people"
-import type { RecordDraft } from "@/features/records/api/records"
+import type { CheckedDraft } from "@/features/records/api/records"
 import { request } from "@/lib/api"
 
 /** What a person says about themselves. The church has not confirmed it. */
@@ -84,7 +84,7 @@ export const joinRecord = ({
 export const registerPerson = ({
   accountId,
   ...body
-}: RecordDraft & { accountId: string; anyway: boolean }) =>
+}: CheckedDraft & { accountId: string; anyway: boolean }) =>
   request<null>(`${pathOf(accountId)}/record`, { method: "POST", body })
 
 export const rejectDeclaration = ({
