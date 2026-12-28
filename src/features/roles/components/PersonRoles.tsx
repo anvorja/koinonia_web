@@ -79,24 +79,23 @@ export function PersonRoles({
         )}
       </div>
       <div className="flex flex-wrap items-start gap-3 lg:justify-end">
-        {adding && options.length > 0 ? (
+        {options.length > 0 && (
+          <Button
+            variant="outline"
+            aria-label={`Dar un rol a ${name}`}
+            onClick={() => setAdding(true)}
+          >
+            Dar un rol
+          </Button>
+        )}
+        {adding && options.length > 0 && (
           <GrantRoleForm
             person={person}
             options={options}
             onClose={() => setAdding(false)}
           />
-        ) : (
-          options.length > 0 && (
-            <Button
-              variant="outline"
-              aria-label={`Dar un rol a ${name}`}
-              onClick={() => setAdding(true)}
-            >
-              Dar un rol
-            </Button>
-          )
         )}
-        {account?.verifiesPeople && !adding && (
+        {account?.verifiesPeople && (
           <Link
             to={`/administracion/personas/${person.id}`}
             aria-label={`Ver la ficha de ${name}`}
@@ -105,7 +104,7 @@ export function PersonRoles({
             Ver ficha
           </Link>
         )}
-        {hasAuthority && !adding && usual && (
+        {hasAuthority && usual && (
           <Button
             variant="ghost"
             aria-expanded={more}
@@ -119,7 +118,7 @@ export function PersonRoles({
             />
           </Button>
         )}
-        {hasAuthority && !adding && (more || !usual) && (
+        {hasAuthority && (more || !usual) && (
           <div className="flex w-full flex-wrap gap-3 lg:justify-end">
             {account?.verifiesPeople && !person.suspended && (
               <PersonVerification person={person} />

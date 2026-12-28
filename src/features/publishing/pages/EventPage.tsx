@@ -117,7 +117,7 @@ function Edit({ event }: { event: ManagedEvent }) {
 function GuestsLink({ event }: { event: ManagedEvent }) {
   if (!event.signUp && event.signedUp === 0) return null
   return (
-    <div className="flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary p-5">
+    <div className="flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-panel bg-secondary p-5">
       <p className="font-semibold">{guestCount(event)}</p>
       <Link
         to={`/administracion/agenda/${event.id}/inscritos`}
@@ -151,6 +151,7 @@ function Cancelled({ event }: { event: ManagedEvent }) {
       <FormResult error={publish.error} />
       <div className="flex flex-wrap gap-3">
         <Button
+          variant="go"
           disabled={publish.isPending}
           onClick={() =>
             publish.mutate(event, {

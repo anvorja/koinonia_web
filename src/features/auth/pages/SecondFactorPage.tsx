@@ -34,7 +34,7 @@ function SetUp() {
     return (
       <section
         role="status"
-        className="max-w-2xl space-y-4 rounded-2xl bg-secondary p-6"
+        className="max-w-2xl space-y-4 rounded-panel bg-secondary p-6"
       >
         <h2 className="text-xl font-semibold">Tu app ya está lista</h2>
         <p>
@@ -87,9 +87,9 @@ function AddKey({
     if (!pending) onConfirm(code)
   }
   return (
-    <div className="grid items-start gap-8 rounded-2xl bg-card p-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:p-8">
+    <div className="grid items-start gap-8 panel p-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:p-8">
       {/* Cameras need dark over white, also in the dark theme. */}
-      <div className="w-fit rounded-2xl bg-white p-4">
+      <div className="w-fit rounded-panel bg-white p-4">
         <QRCodeSVG
           value={uri}
           size={208}

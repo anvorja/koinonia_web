@@ -59,7 +59,7 @@ function Guests() {
               {receiving &&
                 `, ${guests.filter(({ came }) => came).length} marcadas con «Vino»`}
             </p>
-            <ul className="divide-y rounded-2xl bg-card px-5">
+            <ul className="divide-y panel px-5">
               {guests.map((guest) => (
                 <GuestItem
                   key={guest.accountId}

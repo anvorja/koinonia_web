@@ -16,7 +16,7 @@ export function ResponsibilityPage() {
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Quién está a cargo</h2>
         {scope.leaders.length > 0 ? (
-          <ul className="max-w-md divide-y rounded-2xl bg-card px-5">
+          <ul className="max-w-md divide-y panel px-5">
             {scope.leaders.map(({ displayName, code }) => (
               <li key={code} className="py-4">
                 <p className="font-medium break-words">

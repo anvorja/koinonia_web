@@ -15,7 +15,7 @@ export function Block({
 }) {
   return (
     <section className="space-y-3">
-      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4">
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 desk:min-h-9">
         <h2 className="text-xl font-semibold">{title}</h2>
         {more && (
           <Link

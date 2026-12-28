@@ -11,7 +11,7 @@ export function NoticeBell() {
     <NavLink
       to="/avisos"
       aria-label={unread > 0 ? `Avisos, ${unread} sin leer` : "Avisos"}
-      className="relative grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground"
+      className="relative grid size-11 shrink-0 place-items-center rounded-button text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground desk:size-9"
     >
       <Bell aria-hidden className="size-5" />
       {unread > 0 && (

@@ -71,7 +71,7 @@ export function SignUp({ event }: { event: ChurchEvent }) {
     if (own.need && asked) {
       const { text, to, label } = needs[own.need]
       return (
-        <div className="space-y-3 rounded-xl bg-secondary p-4">
+        <div className="space-y-3 rounded-control bg-secondary p-4">
           <p role="status">{text}</p>
           <Link to={to} className={cn(buttonVariants({ variant: "outline" }))}>
             {label}
@@ -81,6 +81,7 @@ export function SignUp({ event }: { event: ChurchEvent }) {
     }
     return (
       <Button
+        variant="go"
         aria-label={`Inscribirme en ${title}`}
         disabled={change.isPending}
         onClick={() =>

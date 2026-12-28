@@ -19,7 +19,7 @@ export function NeighbourList({
       {steps.map((step) => (
         <section key={step} className="space-y-2">
           <h2 className="font-semibold">{closenessLabels[step]}</h2>
-          <ul className="divide-y rounded-2xl bg-card px-5">
+          <ul className="divide-y panel px-5">
             {shown
               .filter(({ closeness }) => closeness === step)
               .map(({ accountId, displayName, neighborhood }) => (

@@ -10,7 +10,7 @@ export function OwnReports() {
       empty="No has enviado denuncias. Aquí verás en qué va cada una."
     >
       {(reports) => (
-        <ul className="max-w-2xl divide-y rounded-2xl bg-card px-5">
+        <ul className="max-w-2xl divide-y panel px-5">
           {reports.map((report) => (
             <li key={report.id} className="space-y-1 py-4">
               <p className="font-medium">

@@ -22,7 +22,7 @@ export function MapFrame({
 }) {
   if (failed) {
     return (
-      <p className="rounded-2xl bg-card px-5 py-6">
+      <p className="panel px-5 py-6">
         Este navegador no pudo mostrar el mapa. Actualízalo o prueba en otro.
       </p>
     )
@@ -31,13 +31,13 @@ export function MapFrame({
     <div
       role="region"
       aria-label={label}
-      className={`relative isolate overflow-hidden rounded-2xl bg-muted ${className}`}
+      className={`relative isolate overflow-hidden rounded-panel bg-muted ${className}`}
     >
       {/* The styles of the library make it relative, so it takes its size from here. */}
       <div ref={container} className="size-full" />
       {children}
       {map && (
-        <div className="absolute top-3 right-3 divide-y overflow-hidden rounded-xl border">
+        <div className="absolute top-3 right-3 divide-y overflow-hidden rounded-control border">
           <button
             type="button"
             aria-label="Acercar"

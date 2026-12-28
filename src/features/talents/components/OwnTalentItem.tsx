@@ -55,6 +55,7 @@ export function OwnTalentItem({ talent }: { talent: OwnTalent }) {
         {mayAsk && (
           <ConfirmAction
             label="Pedir comprobación"
+            danger={false}
             message="La iglesia revisará el documento que lo demuestra, como un diploma o una tarjeta profesional. Llévalo a la secretaría. No guardamos copia."
             confirmLabel="Pedirla"
             pendingLabel="Enviando…"

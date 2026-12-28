@@ -113,6 +113,7 @@ function Draft({ text: { slug, draft }, onEdit }: Props) {
       <div className="flex flex-wrap gap-3">
         {account?.approvesWelcome && (
           <Button
+            variant="go"
             disabled={approve.isPending}
             onClick={() =>
               approve.mutate(target, {
@@ -189,7 +190,7 @@ function Reading({
   children: ReactNode
 }) {
   return (
-    <section className="space-y-5 rounded-2xl bg-card p-6">
+    <section className="space-y-5 panel p-6">
       <div>
         <h2 className="text-xl font-semibold">{heading}</h2>
         <p className="text-muted-foreground">{note}</p>

@@ -15,8 +15,15 @@ export function PersonVerification({ person }: { person: Person }) {
     : `Verificar a ${name}`
 
   return (
-    <div className="space-y-3">
-      {confirming ? (
+    <>
+      <Button
+        variant={verified ? "ghost" : "go"}
+        aria-label={label}
+        onClick={() => setConfirming(true)}
+      >
+        {verified ? "Retirar verificación" : "Verificar"}
+      </Button>
+      {confirming && (
         <ConfirmPanel
           label={label}
           message={
@@ -27,28 +34,20 @@ export function PersonVerification({ person }: { person: Person }) {
           confirmLabel={verified ? "Retirar verificación" : "Verificar"}
           pendingLabel="Guardando…"
           pending={change.isPending}
+          error={change.error}
+          danger={verified}
           onConfirm={() =>
             change.mutate(
               { personId: person.id, verified: !verified },
               { onSuccess: () => setConfirming(false) }
             )
           }
-          onCancel={() => setConfirming(false)}
+          onCancel={() => {
+            setConfirming(false)
+            change.reset()
+          }}
         />
-      ) : (
-        <Button
-          variant={verified ? "ghost" : "outline"}
-          aria-label={label}
-          onClick={() => setConfirming(true)}
-        >
-          {verified ? "Retirar verificación" : "Verificar"}
-        </Button>
       )}
-      {change.error && (
-        <p role="alert" className="text-destructive">
-          {change.error.message}
-        </p>
-      )}
-    </div>
+    </>
   )
 }

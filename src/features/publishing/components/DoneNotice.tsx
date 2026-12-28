@@ -4,7 +4,7 @@ export function DoneNotice() {
   return (
     <p
       role="status"
-      className="rounded-2xl bg-secondary px-5 py-4 font-medium text-secondary-foreground empty:hidden"
+      className="rounded-panel bg-secondary px-5 py-4 font-medium text-secondary-foreground empty:hidden"
     >
       {useDoneNotice()}
     </p>

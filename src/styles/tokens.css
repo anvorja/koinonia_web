@@ -21,6 +21,22 @@
   --border: #d3ddd8;
   --input: #7d8f86;
   --ring: #1f5a48;
+  --go: #1f5a48;
+  --go-foreground: #fdfefd;
+  --danger: #b3261e;
+  --danger-foreground: #fdfefd;
+  --link: #1f5a48;
+  --success: #dfebe5;
+  --success-foreground: #1f5a48;
+  --sidebar: #fdfefd;
+  --sidebar-current: #dfebe5;
+  --avatar: #1f5a48;
+  --avatar-foreground: #fdfefd;
+  --overlay: rgb(23 37 31 / 0.5);
+  --shape-panel: 1rem;
+  --shape-control: 0.75rem;
+  --shape-button: 999px;
+  --shape-badge: 999px;
   --radius: 0.75rem;
   /* The green of the mark, the same in both themes. */
   --brand: #1f5a48;
@@ -50,4 +66,14 @@
   --border: #2f4138;
   --input: #7b8f85;
   --ring: #8fd3b6;
+  --go: #8fd3b6;
+  --go-foreground: #0e1f18;
+  --link: #8fd3b6;
+  --success: #26382f;
+  --success-foreground: #b5e3cf;
+  --sidebar: #1a2721;
+  --sidebar-current: #26382f;
+  --avatar: #8fd3b6;
+  --avatar-foreground: #0e1f18;
+  --overlay: rgb(0 0 0 / 0.6);
 }

@@ -72,11 +72,13 @@ export function ConsentChoice({
           confirmLabel="Borrar y desactivar"
           pendingLabel="Borrando…"
           pending={decision.isPending}
+          error={decision.error}
+          danger
           onConfirm={() => decide(false)}
           onCancel={() => setConfirming(false)}
         />
       )}
-      {decision.error && (
+      {decision.error && !confirming && (
         <p role="alert" className="text-destructive">
           {decision.error.message}
         </p>

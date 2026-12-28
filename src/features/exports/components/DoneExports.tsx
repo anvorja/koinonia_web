@@ -19,7 +19,7 @@ export function DoneExports() {
   return (
     <QueryState query={exports} empty="Nadie ha exportado fichas.">
       {(items) => (
-        <ul className="divide-y rounded-2xl bg-card px-5">
+        <ul className="divide-y panel px-5">
           {items.map((item) => (
             <li key={item.id} className="space-y-1 py-4">
               <p className="font-semibold break-words">{item.reason}</p>

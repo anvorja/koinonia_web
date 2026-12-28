@@ -33,7 +33,7 @@ export function Household({
         </p>
       </div>
       {invitations.length > 0 && (
-        <ul className="divide-y rounded-2xl bg-card px-5">
+        <ul className="divide-y panel px-5">
           {invitations.map(({ id, home: name, by }) => (
             <li key={id} className="space-y-3 py-5">
               <h3 className="text-lg font-semibold break-words">
@@ -48,7 +48,7 @@ export function Household({
         </ul>
       )}
       {home && (
-        <ul className="divide-y rounded-2xl bg-card px-5">
+        <ul className="divide-y panel px-5">
           {home.residents.map((each) => (
             <ResidentItem
               key={each.id}

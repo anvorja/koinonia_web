@@ -32,7 +32,7 @@ export function VisitsPage() {
       {assigned.data && assigned.data.length > 0 && (
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">Personas que vas a visitar</h2>
-          <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+          <ul className="max-w-3xl divide-y panel px-5">
             {assigned.data.map((visit) => (
               <Assigned key={visit.id} visit={visit} />
             ))}
@@ -64,6 +64,7 @@ function Assigned({ visit }: { visit: Visit }) {
       <div className="flex flex-wrap gap-3">
         <ConfirmAction
           label="Ya la visité"
+          danger={false}
           message="La visita se cierra y dejas de ver la dirección."
           confirmLabel="Sí, ya la visité"
           pendingLabel="Guardando…"

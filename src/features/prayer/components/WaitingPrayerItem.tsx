@@ -107,6 +107,7 @@ function Decide({ prayer }: { prayer: WaitingPrayer }) {
     <div className="space-y-3">
       <div className="flex flex-wrap gap-3">
         <Button
+          variant="go"
           disabled={publish.isPending}
           onClick={() => publish.mutate({ id, version })}
         >

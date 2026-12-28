@@ -71,7 +71,7 @@ function Requests() {
     >
       <QueryState query={requests} empty="No hay solicitudes pendientes.">
         {(items) => (
-          <ul className="divide-y rounded-2xl bg-card px-5">
+          <ul className="divide-y panel px-5">
             {items.slice(0, 5).map((request) => (
               <li
                 key={request.id}

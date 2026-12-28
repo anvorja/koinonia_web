@@ -9,7 +9,7 @@ export function SecondFactorNotice() {
   const { sections } = useOffice()
   if (!account?.secondFactorNeeded) return null
   return (
-    <section className="rounded-2xl bg-secondary p-6 lg:flex lg:items-start lg:gap-8 lg:p-8">
+    <section className="rounded-panel bg-secondary p-6 lg:flex lg:items-start lg:gap-8 lg:p-8">
       <ShieldCheck
         aria-hidden
         className="hidden size-10 shrink-0 text-secondary-foreground lg:block"

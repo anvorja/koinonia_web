@@ -23,7 +23,7 @@ export function JoinRecord({
       {similar.length > 0 ? (
         <ul className="space-y-4">
           {similar.map(({ id, record, taken }) => (
-            <li key={id} className="space-y-4 rounded-2xl bg-card p-6">
+            <li key={id} className="space-y-4 panel p-6">
               <Facts rows={recordRows(record)} />
               {taken ? (
                 <p className="font-medium">
@@ -42,7 +42,7 @@ export function JoinRecord({
           ))}
         </ul>
       ) : (
-        <p className="rounded-2xl bg-card px-5 py-6 text-muted-foreground">
+        <p className="panel px-5 py-6 text-muted-foreground">
           Ninguna ficha se parece a lo que declaró.
         </p>
       )}
@@ -101,7 +101,7 @@ function Results({
       empty="No hay fichas sin cuenta con ese nombre."
     >
       {(items) => (
-        <ul className="divide-y rounded-2xl bg-card px-5">
+        <ul className="divide-y panel px-5">
           {items.map((item) => (
             <li
               key={item.id}

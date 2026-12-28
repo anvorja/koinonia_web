@@ -23,7 +23,7 @@ export function FoundTalents({ filters }: { filters: string }) {
           ))}
         </ul>
       ) : (
-        <p className="rounded-2xl bg-card px-5 py-6 text-muted-foreground">
+        <p className="panel px-5 py-6 text-muted-foreground">
           {search.hasNextPage
             ? "Aún no encontramos a nadie. Puedes seguir buscando."
             : filters
@@ -52,7 +52,7 @@ export function FoundTalents({ filters }: { filters: string }) {
 function Item({ item }: { item: FoundTalent }) {
   const name = item.displayName ?? "Sin nombre"
   return (
-    <li className="space-y-3 rounded-2xl bg-card p-5">
+    <li className="space-y-3 panel p-5">
       <h2 className="text-lg font-semibold break-words">{item.talent.title}</h2>
       <TalentFacts talent={item.talent} />
       <Link

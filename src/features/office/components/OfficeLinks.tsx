@@ -6,7 +6,7 @@ import { useOffice } from "@/features/office/hooks/useOffice"
 export function OfficeLinks() {
   const { locked, sections } = useOffice()
   return (
-    <ul className="divide-y rounded-2xl bg-card px-5">
+    <ul className="divide-y panel px-5">
       {sections.map(({ to, label, hint, Icon }) => (
         <li key={to}>
           <Link

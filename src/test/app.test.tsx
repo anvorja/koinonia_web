@@ -735,7 +735,7 @@ describe("office on a large screen", () => {
       await screen.findByRole("link", { name: /Fichas.*falta confirmar/ })
     ).toBeVisible()
     expect(screen.getByText(/Se abrirán/)).toBeVisible()
-    expect(screen.getByRole("link", { name: /Esteban.*Pastor/ })).toBeVisible()
+    expect(screen.getByRole("button", { name: /Esteban/ })).toBeVisible()
   })
 
   it("counts what waits for an answer", async () => {

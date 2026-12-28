@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router"
 import { ConfirmPanel } from "@/components/ConfirmPanel"
-import { FormResult } from "@/components/FormResult"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
 import { Button } from "@/components/ui/button"
@@ -67,7 +66,7 @@ function Declare() {
           Para recibir tus datos, primero necesitamos tu permiso. Si prefieres
           no enviarlos por aquí, acércate a la oficina de la iglesia.
         </p>
-        <ul className="max-w-2xl rounded-2xl bg-card px-5">
+        <ul className="max-w-2xl panel px-5">
           <ConsentChoice privacy={privacy.data} choice={keeping} />
         </ul>
         <PolicyLink>Leer la política de datos</PolicyLink>
@@ -80,7 +79,7 @@ function Declare() {
   return (
     <div className="space-y-6">
       {declaration?.status === "REJECTED" && (
-        <section className="max-w-2xl space-y-2 rounded-2xl bg-secondary p-6">
+        <section className="max-w-2xl space-y-2 rounded-panel bg-secondary p-6">
           <h2 className="text-xl font-semibold">
             Todavía no pudimos confirmar tu cuenta
           </h2>
@@ -103,7 +102,7 @@ function Sent({ sent, onEdit }: { sent: Declaration; onEdit: () => void }) {
   return (
     <section
       role="status"
-      className="max-w-2xl space-y-4 rounded-2xl bg-secondary p-6"
+      className="max-w-2xl space-y-4 rounded-panel bg-secondary p-6"
     >
       <h2 className="text-xl font-semibold">Recibimos tus datos</h2>
       <p>
@@ -115,27 +114,27 @@ function Sent({ sent, onEdit }: { sent: Declaration; onEdit: () => void }) {
         Mientras no te respondan, puedes corregirlos sin perder tu turno. Cuando
         lo hagan, te llegará un aviso a la campana y verás aquí la respuesta.
       </p>
-      {asking ? (
+      <div className="flex flex-wrap gap-3">
+        <Button variant="outline" onClick={onEdit}>
+          Corregir mis datos
+        </Button>
+        <Button variant="outline" onClick={() => setAsking(true)}>
+          Retirar la solicitud
+        </Button>
+      </div>
+      {asking && (
         <ConfirmPanel
           label="Retirar la solicitud"
           message="Borraremos lo que enviaste. Podrás enviarlo de nuevo cuando quieras."
           confirmLabel="Borrar y retirar"
           pendingLabel="Borrando…"
           pending={withdraw.isPending}
+          error={withdraw.error}
+          danger
           onConfirm={() => withdraw.mutate()}
           onCancel={() => setAsking(false)}
         />
-      ) : (
-        <div className="flex flex-wrap gap-3">
-          <Button variant="outline" onClick={onEdit}>
-            Corregir mis datos
-          </Button>
-          <Button variant="outline" onClick={() => setAsking(true)}>
-            Retirar la solicitud
-          </Button>
-        </div>
       )}
-      <FormResult error={withdraw.error} />
     </section>
   )
 }

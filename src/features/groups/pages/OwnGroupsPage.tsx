@@ -40,7 +40,7 @@ function Own() {
         empty="Todavía no estás en ningún grupo."
       >
         {(groups) => (
-          <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+          <ul className="max-w-3xl divide-y panel px-5">
             {groups.map((group) => (
               <OwnGroupItem key={group.id} group={group} />
             ))}

@@ -44,7 +44,7 @@ function Board() {
         empty="Todavía no hay grupos aprobados. Puedes proponer uno en «Tus grupos»."
       >
         {(groups) => (
-          <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+          <ul className="max-w-3xl divide-y panel px-5">
             {groups.map((group) => (
               <CommunityGroupItem
                 key={group.id}

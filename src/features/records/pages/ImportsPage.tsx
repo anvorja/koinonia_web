@@ -43,10 +43,7 @@ function Upload() {
       })
   }
   return (
-    <form
-      onSubmit={submit}
-      className="space-y-5 lg:rounded-2xl lg:bg-card lg:p-8"
-    >
+    <form onSubmit={submit} className="space-y-5 lg:panel lg:p-8">
       <div className="space-y-2">
         <label htmlFor="people-file" className="block font-medium">
           Archivo de Excel
@@ -57,7 +54,7 @@ function Upload() {
           type="file"
           accept=".xlsx"
           aria-describedby="people-file-help"
-          className="block w-full rounded-xl border border-input bg-card p-3 text-base outline-none file:mr-4 file:h-10 file:rounded-full file:border-0 file:bg-secondary file:px-4 file:font-semibold file:text-secondary-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="block w-full rounded-control border border-input bg-card p-3 text-base outline-none file:mr-4 file:h-10 file:rounded-full file:border-0 file:bg-secondary file:px-4 file:font-semibold file:text-secondary-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           onChange={(event) => {
             setFile(event.target.files?.[0] ?? null)
             upload.reset()

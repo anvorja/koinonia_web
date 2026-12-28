@@ -20,7 +20,7 @@ export function PersonTalents({
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Talentos</h2>
-      <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+      <ul className="max-w-3xl divide-y panel px-5">
         {data.map((talent) => (
           <li key={talent.id} className="space-y-4 py-5">
             <div className="space-y-1">

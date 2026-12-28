@@ -159,7 +159,11 @@ export function EventForm({
       </div>
       <FormResult error={error} />
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={pending}>
+        <Button
+          variant={published ? "default" : "go"}
+          type="submit"
+          disabled={pending}
+        >
           {pending ? "Guardando…" : published ? "Guardar cambios" : "Publicar"}
         </Button>
         {!published && (

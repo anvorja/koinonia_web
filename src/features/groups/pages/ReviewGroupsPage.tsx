@@ -35,7 +35,7 @@ function Waiting() {
       empty="No hay propuestas por revisar."
     >
       {(groups) => (
-        <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+        <ul className="max-w-3xl divide-y panel px-5">
           {groups.map((group) => (
             <WaitingGroupItem
               key={`${group.id}-${group.version}`}
@@ -57,7 +57,7 @@ function Official() {
         empty="Todavía no hay grupos aprobados."
       >
         {(groups) => (
-          <ul className="max-w-3xl divide-y rounded-2xl bg-card px-5">
+          <ul className="max-w-3xl divide-y panel px-5">
             {groups.map((group) => (
               <OfficialGroupItem key={group.id} group={group} />
             ))}
