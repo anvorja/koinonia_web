@@ -66,7 +66,8 @@ function Join({
       </h2>
       <p className="max-w-prose">
         Esta cuenta quedará verificada y verá esa ficha. Los datos de la ficha
-        no cambian.
+        no cambian. Solo si le falta la fecha de nacimiento, se guarda la que
+        declaró: compárala antes con su documento.
       </p>
       <SupportForm
         label="¿Cómo confirmaste quién es?"
@@ -113,8 +114,8 @@ function Register({
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Crear una ficha nueva</h2>
       <p className="max-w-prose">
-        Corrige lo que haga falta y deja solo lo que confirmaste. Al guardar, la
-        cuenta queda verificada.
+        Compara lo que declaró con su documento o con el registro de la iglesia,
+        y corrige lo que haga falta. Al guardar, la cuenta queda verificada.
       </p>
       <div className="lg:rounded-2xl lg:bg-card lg:p-8">
         <RecordForm

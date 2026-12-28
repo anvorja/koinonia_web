@@ -24,8 +24,10 @@ export function RecordForm({
   onCancel,
 }: {
   record: OfficialRecord | null
-  /** To start a new one with something already written. */
-  suggested?: Pick<OfficialRecord, "legalName" | "birthDate" | "attendingSince">
+  /** What the person said, for what the record does not have yet. */
+  suggested?: Partial<
+    Pick<OfficialRecord, "legalName" | "birthDate" | "attendingSince">
+  >
   pending: boolean
   error: Error | null
   onSubmit: (draft: RecordDraft) => void
@@ -34,10 +36,10 @@ export function RecordForm({
   onCancel: () => void
 }) {
   const [data, setData] = useState({
-    legalName: (record ?? suggested)?.legalName ?? "",
+    legalName: record?.legalName ?? suggested?.legalName ?? "",
     membership: record?.membership ?? ("NEWCOMER" as Membership),
-    birthDate: (record ?? suggested)?.birthDate ?? "",
-    attendingSince: (record ?? suggested)?.attendingSince ?? "",
+    birthDate: record?.birthDate ?? suggested?.birthDate ?? "",
+    attendingSince: record?.attendingSince ?? suggested?.attendingSince ?? "",
     memberSince: record?.memberSince ?? "",
     baptism: record?.baptism ?? ("UNVERIFIED" as Baptism),
     baptizedOn: record?.baptizedOn ?? "",
@@ -67,6 +69,10 @@ export function RecordForm({
     event.preventDefault()
     if (!pending) onSubmit(draft())
   }
+  const declared = (name: "legalName" | "birthDate" | "attendingSince") =>
+    !record?.[name] && suggested?.[name]
+      ? "Es lo que declaró. Compáralo y corrígelo si hace falta."
+      : undefined
   const date = { type: "date", max: today() }
   const text = { maxLength: 80, autoComplete: "off" }
   return (
@@ -76,6 +82,7 @@ export function RecordForm({
           label="Nombre completo"
           {...text}
           maxLength={120}
+          help={declared("legalName")}
           {...field("legalName")}
         />
         <LabeledSelect
@@ -92,11 +99,13 @@ export function RecordForm({
         <LabeledInput
           label="Fecha de nacimiento"
           {...date}
+          help={declared("birthDate")}
           {...field("birthDate")}
         />
         <LabeledInput
           label="Asiste desde"
           {...date}
+          help={declared("attendingSince")}
           {...field("attendingSince")}
         />
         <LabeledInput
