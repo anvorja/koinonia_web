@@ -10,7 +10,7 @@ import { useOfficeChange } from "@/features/people/hooks/usePeopleData"
 import { recordRows } from "@/features/people/labels"
 import { saveRecord } from "@/features/records/api/records"
 import type { FileRef } from "@/features/records/api/records"
-import { GiveAccess } from "@/features/records/components/GiveAccess"
+import { PersonAccess } from "@/features/records/components/PersonAccess"
 import { RecordForm } from "@/features/records/components/RecordForm"
 import { usePersonFile } from "@/features/records/hooks/useRecords"
 import { RolesOfPerson } from "@/features/roles/components/RolesOfPerson"
@@ -89,22 +89,10 @@ function FileOf({ file: ref }: { file: FileRef }) {
         <div className="space-y-10">
           {file.code && <RolesOfPerson code={file.code} />}
           {file.recordId && !file.self && (
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">Acceso a Koinonía</h2>
-              {file.code ? (
-                <GiveAccess
-                  recordIds={[file.recordId]}
-                  label="Dar otra clave temporal"
-                  message="Solo sirve si la persona todavía no ha elegido su propia clave. La anterior dejará de funcionar."
-                />
-              ) : (
-                <GiveAccess
-                  recordIds={[file.recordId]}
-                  label="Dar acceso"
-                  message="Crearemos su cuenta ya verificada, con una clave temporal que solo verás una vez."
-                />
-              )}
-            </section>
+            <PersonAccess
+              recordId={file.recordId}
+              hasAccount={Boolean(file.code)}
+            />
           )}
           {file.recordId && <OpenVisit recordId={file.recordId} />}
           <Contact contact={file.contact} />

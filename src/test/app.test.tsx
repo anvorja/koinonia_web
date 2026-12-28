@@ -1586,6 +1586,67 @@ describe("records", () => {
     expect(screen.queryByText("ABCD-EFGH-JKLM-NPQR")).not.toBeInTheDocument()
   })
 
+  const rosa = {
+    recordId: "r1",
+    displayName: "Rosa",
+    code: "0193F0A1",
+    sourceCode: null,
+    self: false,
+    contact: null,
+    official: null,
+    history: [],
+  }
+
+  it("does not offer a temporary password to whoever chose their own", async () => {
+    open("/administracion/fichas/r1", {
+      ...office,
+      "GET /api/v1/admin/records/r1": [200, rosa],
+      "GET /api/v1/admin/records/r1/access": [200, { ownPassword: true }],
+    })
+    expect(
+      await screen.findByText("Ya ingresa con su propia clave.")
+    ).toBeVisible()
+    expect(screen.getByText(/la recupera desde la pantalla/)).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Dar otra clave temporal" })
+    ).not.toBeInTheDocument()
+  })
+
+  it("keeps the new password in sight when the account appears", async () => {
+    const replies: Record<string, Reply> = {
+      ...office,
+      "GET /api/v1/admin/records/r1": [200, { ...rosa, code: null }],
+      "GET /api/v1/admin/records/r1/access": [200, { ownPassword: false }],
+      "POST /api/v1/admin/record-accesses": [
+        200,
+        [
+          {
+            recordId: "r1",
+            name: "Rosa Prueba",
+            email: "rosa@ejemplo.test",
+            temporaryPassword: "ABCD-EFGH-JKLM-NPQR",
+            expiresAt: "2027-01-01T17:00:00Z",
+            problem: null,
+          },
+        ],
+      ],
+    }
+    open("/administracion/fichas/r1", replies)
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Dar acceso" })
+    )
+    replies["GET /api/v1/admin/records/r1"] = [200, rosa]
+    await userEvent.click(
+      screen.getByRole("button", { name: "Crear clave temporal" })
+    )
+    expect(await screen.findByText(/dura 7 días/)).toBeVisible()
+    expect(screen.getByText("ABCD-EFGH-JKLM-NPQR")).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Ya las anoté" }))
+    expect(
+      screen.getByRole("button", { name: "Dar otra clave temporal" })
+    ).toBeVisible()
+  })
+
   it("warns before registering someone twice", async () => {
     const fetchMock = open("/administracion/fichas/nueva", {
       ...office,
