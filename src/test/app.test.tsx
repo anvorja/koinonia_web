@@ -3115,6 +3115,41 @@ describe("notices", () => {
     expect(read[0][1]?.body).toBe(JSON.stringify({ until: notice.createdAt }))
   })
 
+  it("lets each person keep a subject off their phone", async () => {
+    const choice = (topic: string, title: string, office: boolean) => ({
+      topic,
+      title,
+      text: `Sobre ${title}.`,
+      office,
+      on: true,
+    })
+    const replies = {
+      ...inbox(),
+      "GET /api/v1/me": [200, { ...visitor, displayName: "Ana" }] as Reply,
+      "GET /api/v1/me/notice-choices": [
+        200,
+        [choice("PRAYER", "Oración", false), choice("OFFICE", "Tareas", true)],
+      ] as Reply,
+      "PUT /api/v1/me/notice-choices/PRAYER": [204, null] as Reply,
+    }
+    const fetchMock = open("/avisos", replies)
+    await userEvent.click(
+      await screen.findByRole("link", { name: /Elegir qué avisos/ })
+    )
+    const prayer = await screen.findByRole("switch", { name: "Oración" })
+    expect(screen.getByRole("link", { name: "Volver" })).toHaveAttribute(
+      "href",
+      "/avisos"
+    )
+    expect(prayer).toBeChecked()
+    // It is for who has a role in the office.
+    expect(screen.queryByRole("switch", { name: "Tareas" })).toBeNull()
+    await userEvent.click(prayer)
+    await waitFor(() => expect(prayer).not.toBeChecked())
+    const sent = fetchMock.mock.calls.find(([url]) => url.endsWith("/PRAYER"))
+    expect(sent?.[1]?.body).toBe(JSON.stringify({ on: false }))
+  })
+
   it("is not there without a session", async () => {
     const fetchMock = open("/agenda", {
       "GET /bff/session": session(false),

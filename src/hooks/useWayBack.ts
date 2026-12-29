@@ -11,6 +11,7 @@ const parents: [path: string, parent: string][] = [
   ["/perfil/:page", "/perfil"],
   ["/comunidad/contactos", "/comunidad/talentos"],
   ["/comunidad/cerca", "/inicio"],
+  ["/avisos/preferencias", "/avisos"],
   ["/oracion/mias", "/oracion"],
   ["/oracion", "/inicio"],
   ["/grupos/:id/personas", "/grupos/mios"],
