@@ -3116,6 +3116,57 @@ describe("family", () => {
   })
 })
 
+describe("the account that runs the platform", () => {
+  const boss: Record<string, Reply> = {
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [
+      200,
+      {
+        ...pastor,
+        displayName: "Kandres",
+        roles: ["SUPER_ADMIN"],
+        communityAccess: false,
+        caresAtHome: false,
+        attendsNeeds: false,
+      },
+    ],
+  }
+
+  it("only sees the administration and never asks to be verified", async () => {
+    const fetchMock = open("/inicio", boss)
+    expect(
+      await screen.findByRole("heading", {
+        name: "Esta cuenta es solo para administrar",
+      })
+    ).toBeVisible()
+    expect(screen.queryByText("Todo a su tiempo")).toBeNull()
+    expect(screen.queryByRole("link", { name: "Oración" })).toBeNull()
+    expect(screen.queryByRole("link", { name: "Agenda" })).toBeNull()
+    expect(
+      fetchMock.mock.calls.some(([url]) =>
+        /\/community\/|connections|assigned-visits|me\/(data|family)$/.test(url)
+      )
+    ).toBe(false)
+  })
+
+  it("does not open what is of the community", async () => {
+    const fetchMock = open("/comunidad/cerca", boss)
+    expect(await screen.findByText(/con tu cuenta personal/)).toBeVisible()
+    expect(fetchMock.mock.calls.some(([url]) => url.includes("nearby"))).toBe(
+      false
+    )
+  })
+
+  it("keeps only the security of the account in its profile", async () => {
+    open("/perfil", boss)
+    expect(await screen.findByRole("link", { name: "Seguridad" })).toBeVisible()
+    expect(screen.queryByRole("link", { name: "Tus datos" })).toBeNull()
+    expect(
+      screen.queryByRole("link", { name: "Usar una invitación" })
+    ).toBeNull()
+  })
+})
+
 describe("near you", () => {
   const own = "/api/v1/me/nearby"
   const home = { latitude: 3.3712, longitude: -76.5304 }

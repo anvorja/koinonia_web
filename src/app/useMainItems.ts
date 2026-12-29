@@ -15,6 +15,7 @@ import {
   UsersRound,
 } from "lucide-react"
 import { useAuth } from "@/hooks/useAuth"
+import { isTechnical } from "@/lib/people"
 
 /** The places that fit in a phone. */
 export function useMainItems() {
@@ -25,8 +26,12 @@ export function useMainItems() {
       label: "Inicio",
       Icon: House,
     },
-    { to: "/primeros-pasos", label: "Primeros Pasos", Icon: Footprints },
-    { to: "/agenda", label: "Agenda", Icon: CalendarDays },
+    ...(isTechnical(account)
+      ? []
+      : [
+          { to: "/primeros-pasos", label: "Primeros Pasos", Icon: Footprints },
+          { to: "/agenda", label: "Agenda", Icon: CalendarDays },
+        ]),
     ...(account?.communityAccess
       ? [{ to: "/comunidad/talentos", label: "Talentos", Icon: HandHelping }]
       : []),
@@ -38,7 +43,8 @@ export function useMainItems() {
 export function useSideItems() {
   const { account } = useAuth()
   const items = useMainItems().filter(({ to }) => to !== "/perfil")
-  if (account) items.push({ to: "/oracion", label: "Oración", Icon: HandHeart })
+  if (account && !isTechnical(account))
+    items.push({ to: "/oracion", label: "Oración", Icon: HandHeart })
   if (account?.communityAccess) {
     items.push(
       { to: "/grupos", label: "Grupos en hogares", Icon: UsersRound },

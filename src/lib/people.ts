@@ -8,6 +8,10 @@ export function initials(name: string) {
   return chosen.map((word) => ([...word][0] ?? "").toUpperCase()).join("")
 }
 
+/** An account that only runs the platform: it takes no part in the community. */
+export const isTechnical = (account: Account | null | undefined) =>
+  account?.roles.includes("SUPER_ADMIN") === true
+
 /** What the person is for the church, in one line. */
 export function roleNames({ roles, communityAccess }: Account) {
   if (roles.length > 0) return roles.map((role) => roleLabels[role]).join(", ")

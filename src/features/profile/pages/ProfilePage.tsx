@@ -12,10 +12,12 @@ import { AppearanceSetting } from "@/features/profile/components/AppearanceSetti
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { useAuth } from "@/hooks/useAuth"
 import { useIsDesktop } from "@/hooks/useIsDesktop"
+import { isTechnical } from "@/lib/people"
 
 export function ProfilePage() {
   const { status, account, email, error, retry, signIn, signOut } = useAuth()
   const { sections } = useOffice()
+  const technical = isTechnical(account)
   const desktop = useIsDesktop()
   const leave = useMutation({ mutationFn: signOut })
   return (
@@ -37,48 +39,56 @@ export function ProfilePage() {
           {account && (
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">
-                Tus datos y tu privacidad
+                {technical
+                  ? "Seguridad de tu cuenta"
+                  : "Tus datos y tu privacidad"}
               </h2>
               <p className="max-w-prose">
-                Mira lo que la iglesia tiene de ti y decide quién lo ve.
+                {technical
+                  ? "Esta cuenta es solo para administrar: no aparece ni participa en la comunidad."
+                  : "Mira lo que la iglesia tiene de ti y decide quién lo ve."}
               </p>
               <div className="flex flex-wrap gap-3">
-                <Link
-                  to="/perfil/datos"
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  Tus datos
-                </Link>
-                <Link
-                  to="/perfil/talentos"
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  Tus talentos
-                </Link>
-                <Link
-                  to="/perfil/familia"
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  Familia y hogar
-                </Link>
-                <Link
-                  to="/perfil/visitas"
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  Visitas
-                </Link>
-                <Link
-                  to="/perfil/acompanamiento"
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  Acompañamiento en casa
-                </Link>
-                <Link
-                  to="/perfil/privacidad"
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  Privacidad
-                </Link>
+                {!technical && (
+                  <>
+                    <Link
+                      to="/perfil/datos"
+                      className={cn(buttonVariants({ variant: "outline" }))}
+                    >
+                      Tus datos
+                    </Link>
+                    <Link
+                      to="/perfil/talentos"
+                      className={cn(buttonVariants({ variant: "outline" }))}
+                    >
+                      Tus talentos
+                    </Link>
+                    <Link
+                      to="/perfil/familia"
+                      className={cn(buttonVariants({ variant: "outline" }))}
+                    >
+                      Familia y hogar
+                    </Link>
+                    <Link
+                      to="/perfil/visitas"
+                      className={cn(buttonVariants({ variant: "outline" }))}
+                    >
+                      Visitas
+                    </Link>
+                    <Link
+                      to="/perfil/acompanamiento"
+                      className={cn(buttonVariants({ variant: "outline" }))}
+                    >
+                      Acompañamiento en casa
+                    </Link>
+                    <Link
+                      to="/perfil/privacidad"
+                      className={cn(buttonVariants({ variant: "outline" }))}
+                    >
+                      Privacidad
+                    </Link>
+                  </>
+                )}
                 <Link
                   to="/perfil/seguridad"
                   className={cn(buttonVariants({ variant: "outline" }))}
@@ -89,6 +99,7 @@ export function ProfilePage() {
             </section>
           )}
           {account &&
+            !technical &&
             !account.communityAccess &&
             !account.secondFactorNeeded && (
               <section className="space-y-4">
