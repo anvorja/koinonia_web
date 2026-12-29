@@ -3,6 +3,7 @@ import {
   CarFront,
   Footprints,
   Gift,
+  GraduationCap,
   HandHeart,
   HandHelping,
   HeartHandshake,
@@ -41,6 +42,7 @@ export function useSideItems() {
     items.push(
       { to: "/grupos", label: "Grupos en hogares", Icon: UsersRound },
       { to: "/voluntariado", label: "Voluntariado", Icon: HeartHandshake },
+      { to: "/talleres", label: "Talleres y mentorías", Icon: GraduationCap },
       { to: "/transporte", label: "Transporte", Icon: CarFront },
       { to: "/donaciones", label: "Donaciones y préstamos", Icon: Gift },
       { to: "/comunidad/cerca", label: "Cerca de Ti", Icon: MapPinned },
