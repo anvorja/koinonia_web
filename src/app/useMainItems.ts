@@ -3,6 +3,7 @@ import {
   Footprints,
   HandHeart,
   HandHelping,
+  HeartHandshake,
   House,
   MapPinned,
   UserRound,
@@ -36,6 +37,7 @@ export function useSideItems() {
   if (account?.communityAccess) {
     items.push(
       { to: "/grupos", label: "Grupos en hogares", Icon: UsersRound },
+      { to: "/voluntariado", label: "Voluntariado", Icon: HeartHandshake },
       { to: "/comunidad/cerca", label: "Cerca de Ti", Icon: MapPinned }
     )
   }

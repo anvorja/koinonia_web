@@ -116,6 +116,21 @@ export function HomePage() {
           )}
           {account?.communityAccess && (
             <section className="max-w-prose space-y-4">
+              <h2 className="text-2xl font-bold">Voluntariado</h2>
+              <p>
+                Mira qué hace falta en los ministerios de la iglesia y ofrécete
+                a servir.
+              </p>
+              <Link
+                to="/voluntariado"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Ver dónde servir
+              </Link>
+            </section>
+          )}
+          {account?.communityAccess && (
+            <section className="max-w-prose space-y-4">
               <h2 className="text-2xl font-bold">Cerca de Ti</h2>
               <p>
                 Mira quién de la comunidad vive en tu cuadra o en tu barrio. En

@@ -29,6 +29,10 @@ export type Account = {
   /** Reads the prayer requests before the community does. */
   reviewsPrayers: boolean
   approvesGroups: boolean
+  /** Leads a ministry, or is a pastor. */
+  organizesService: boolean
+  /** Says who may do delicate tasks. */
+  clearsVolunteers: boolean
   /** Groups, ministries and sectors this person leads. */
   responsibilities: { role: Role; scopeId: string; scopeName: string }[]
   /** Some roles wait until this person signs in with a second factor. */

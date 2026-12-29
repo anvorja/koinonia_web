@@ -62,7 +62,7 @@ export function MemberItem({
       ) : (
         <ConfirmAction
           label="Retirar"
-          message={`${name} deja de ver la dirección. No le decimos el motivo.`}
+          message={`${name} deja de ver la dirección. No le decimos el motivo. Si está en el grupo de WhatsApp, retira también a esta persona allí: la aplicación no puede hacerlo.`}
           confirmLabel="Sí, retirar"
           pendingLabel="Guardando…"
           change={remove}
