@@ -6,9 +6,7 @@ import { LabeledInput } from "@/components/ui/labeled"
 import type { Area, Sector } from "@/features/territory/api/territory"
 import { useDrawSector } from "@/features/territory/hooks/useTerritory"
 import { countOf } from "@/features/territory/labels"
-
-const plain = (text: string) =>
-  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+import { plain } from "@/lib/text"
 
 export function SectorForm({
   sector,

@@ -13,12 +13,14 @@ export function NeighbourList({
   const shown = selected
     ? found.filter((each) => pointKey(each) === selected)
     : found
+  if (shown.length === 0)
+    return <p>Nadie de la lista tiene ese nombre o ese barrio.</p>
   const steps = [...new Set(shown.map(({ closeness }) => closeness))]
   return (
     <div className="space-y-6">
       {steps.map((step) => (
         <section key={step} className="space-y-2">
-          <h2 className="font-semibold">{closenessLabels[step]}</h2>
+          <h3 className="font-semibold">{closenessLabels[step]}</h3>
           <ul className="divide-y panel px-5">
             {shown
               .filter(({ closeness }) => closeness === step)

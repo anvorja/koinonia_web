@@ -7,6 +7,7 @@ import { Modal } from "@/components/Modal"
 import { fieldClass } from "@/components/ui/field"
 import { useOffice } from "@/features/office/hooks/useOffice"
 import { useShortcut } from "@/hooks/useShortcut"
+import { plain } from "@/lib/text"
 
 /** To reach any section by writing its name. */
 export function SectionSearch({ narrow = false }: { narrow?: boolean }) {
@@ -34,9 +35,6 @@ export function SectionSearch({ narrow = false }: { narrow?: boolean }) {
     </>
   )
 }
-
-const plain = (text: string) =>
-  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 
 /** «fi» finds «Fichas» and not «Verificaciones», with or without accents. */
 const startsAWord = (
