@@ -20,6 +20,8 @@ import { InvitationPage } from "@/features/invitations/pages/InvitationPage"
 import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
 import { LearningDeskPage } from "@/features/learning/pages/LearningDeskPage"
 import { LearningPage } from "@/features/learning/pages/LearningPage"
+import { MarketDeskPage } from "@/features/market/pages/MarketDeskPage"
+import { MarketPage } from "@/features/market/pages/MarketPage"
 import { ManualPage } from "@/features/manual/pages/ManualPage"
 import { NearbyPage } from "@/features/nearby/pages/NearbyPage"
 import { CompanyPage } from "@/features/newcomers/pages/CompanyPage"
@@ -141,6 +143,11 @@ export const routes: RouteObject[] = [
           { path: "/emergencias", element: <EmergenciesPage /> },
           { path: "/emergencias/:id", element: <EmergencyBoardPage /> },
           { path: "/talleres", element: <LearningPage /> },
+          { path: "/emprendimientos", element: <MarketPage /> },
+          {
+            path: "/administracion/emprendimientos",
+            element: <MarketDeskPage />,
+          },
           { path: "/administracion/talleres", element: <LearningDeskPage /> },
           { path: "/transporte", element: <TripsPage /> },
           { path: "/transporte/:id", element: <PassengersPage /> },

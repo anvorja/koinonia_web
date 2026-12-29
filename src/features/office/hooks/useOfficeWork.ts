@@ -8,6 +8,7 @@ import { useManagedTexts } from "@/features/publishing/hooks/usePublishing"
 import { useReports } from "@/features/safety/hooks/useReports"
 import { useSharingWork } from "@/features/sharing/hooks/useSharing"
 import { useLearningBoard } from "@/features/learning/hooks/useLearning"
+import { useMarketBoard } from "@/features/market/hooks/useMarket"
 import { useStoreAccess } from "@/features/sharing/hooks/useStore"
 import { useTalentReviews } from "@/features/talents/hooks/useTalents"
 import { useWaiting } from "@/features/verification/hooks/useDeclarations"
@@ -47,6 +48,7 @@ export function useOfficeWork(): Record<string, number> {
   const incidents = useIncidents(account?.caresAtHome === true)
   const sharing = useSharingWork(account?.attendsNeeds === true)
   const store = useStoreAccess(account?.attendsNeeds === true)
+  const market = useMarketBoard(account?.attendsNeeds === true)
   const learning = useLearningBoard(account?.attendsNeeds === true)
   const unread = [
     ...(learning.data?.workshops ?? []),
@@ -54,6 +56,9 @@ export function useOfficeWork(): Record<string, number> {
   ].filter(({ status, own }) => status === "WAITING" && !own)
   return {
     "/administracion/talleres": unread.length,
+    "/administracion/emprendimientos": (market.data ?? []).filter(
+      ({ status, own }) => status === "WAITING" && !own
+    ).length,
     "/administracion/inventario": store.data?.waiting ?? 0,
     "/administracion/donaciones": sharing.data ?? 0,
     "/administracion/acompanamiento":
