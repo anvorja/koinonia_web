@@ -24,6 +24,8 @@ export type Account = {
   verifiesPeople: boolean
   /** May suspend accounts and see why they are suspended. */
   suspendsPeople: boolean
+  /** May delete accounts. */
+  closesAccounts: boolean
   /** May read and attend what people report. */
   attendsReports: boolean
   /** Reads the prayer requests before the community does. */

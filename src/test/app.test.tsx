@@ -38,6 +38,7 @@ const visitor = {
   grantableRoles: [],
   verifiesPeople: false,
   suspendsPeople: false,
+  closesAccounts: false,
   attendsReports: false,
   reviewsPrayers: false,
   approvesGroups: false,
@@ -84,6 +85,8 @@ const ana = {
   superAdmin: false,
   suspended: false,
   suspension: null,
+  closed: false,
+  closure: null,
   roles: [
     {
       id: "r1",
@@ -737,6 +740,7 @@ describe("office on a large screen", () => {
     grantableRoles: [],
     verifiesPeople: false,
     suspendsPeople: false,
+    closesAccounts: false,
     secondFactorNeeded: true,
   }
 
@@ -866,6 +870,7 @@ describe("account protection", () => {
           grantableRoles: [],
           verifiesPeople: false,
           suspendsPeople: false,
+          closesAccounts: false,
           secondFactorNeeded: true,
         },
       ],
@@ -967,6 +972,71 @@ describe("account protection", () => {
     const put = fetchMock.mock.calls.find(([, o]) => o?.method === "PUT")
     expect(put?.[1]?.body).toBe(
       JSON.stringify({ reason: "Pausa", lastDay: dayAhead(7) })
+    )
+  })
+
+  it("deletes an account only with the code of the person", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, { ...pastor, closesAccounts: true }],
+      [`GET ${people}?query=`]: [200, [ana]],
+      [`PUT ${people}/a1/closure`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Más opciones de Ana" })
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Borrar la cuenta de Ana" })
+    )
+    await userEvent.type(screen.getByLabelText("Motivo"), "Lo pidió")
+    const code = screen.getByLabelText(/escribe el código 0000AAAA/)
+    await userEvent.type(code, "0000BBBB")
+    const send = screen.getByRole("button", { name: "Borrar cuenta" })
+    expect(send).toBeDisabled()
+    await userEvent.clear(code)
+    await userEvent.type(code, "0000aaaa")
+    await userEvent.click(send)
+    await waitFor(() => expect(code).not.toBeInTheDocument())
+    const put = fetchMock.mock.calls.find(([, o]) => o?.method === "PUT")
+    expect(put?.[1]?.body).toBe('{"reason":"Lo pidió","code":"0000aaaa"}')
+  })
+
+  it("undoes the deletion while there is time", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, { ...pastor, closesAccounts: true }],
+      [`GET ${people}?query=`]: [
+        200,
+        [
+          {
+            ...ana,
+            closed: true,
+            closure: {
+              reason: "Lo pidió",
+              since: "2026-12-29T12:00:00Z",
+              lastDay: "2027-01-28",
+            },
+          },
+        ],
+      ],
+      [`DELETE ${people}/a1/closure`]: [204, null],
+    })
+    expect(
+      await screen.findByText(/deshacer hasta el 28 de enero de 2027/)
+    ).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: /Suspender|Dar un rol/ })
+    ).not.toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Deshacer el borrado de Ana" })
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Deshacer el borrado" })
+    )
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([, o]) => o?.method === "DELETE")).toBe(
+        true
+      )
     )
   })
 

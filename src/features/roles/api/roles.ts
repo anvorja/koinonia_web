@@ -25,6 +25,9 @@ export type Person = Pick<Account, "displayName" | "code" | "verification"> & {
     /** Last day of the suspension; null until someone ends it. */
     lastDay: string | null
   } | null
+  closed: boolean
+  /** Until its last day it can be undone; then everything is erased. */
+  closure: { reason: string; since: string; lastDay: string } | null
   roles: RoleAssignment[]
 }
 
@@ -79,3 +82,11 @@ export const suspendAccount = ({ personId, ...body }: Suspension) =>
 
 export const reactivateAccount = (personId: string) =>
   request<null>(`${accounts}/${personId}/suspension`, { method: "DELETE" })
+
+export type Closure = { personId: string; reason: string; code: string }
+
+export const closeAccount = ({ personId, ...body }: Closure) =>
+  request<null>(`${accounts}/${personId}/closure`, { method: "PUT", body })
+
+export const reopenAccount = (personId: string) =>
+  request<null>(`${accounts}/${personId}/closure`, { method: "DELETE" })
