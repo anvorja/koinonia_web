@@ -1,0 +1,70 @@
+import { request } from "@/lib/api"
+
+export type Area = {
+  code: string
+  name: string
+  kind: "BARRIO" | "SECTOR" | "CORREGIMIENTO"
+  comuna: string | null
+}
+
+/** Where the person is counted. */
+export type OwnArea = { known: "AREA" | "OUTSIDE" | "NO"; name: string | null }
+
+export type CoverageState = "NEEDS_GROUP" | "COVERED" | "FEW"
+
+export type Coverage = {
+  code: string
+  name: string
+  comuna: string | null
+  /** Null when they are few: with the number, someone could tell who they are. */
+  interested: number | null
+  groups: number
+  free: number
+  /** Places in the areas that touch it. */
+  near: number
+  state: CoverageState
+}
+
+export type Summary = {
+  at: string
+  source: string
+  needed: number
+  wholeCity: boolean
+  sectors: string[]
+  /** Null for who sees the whole city. */
+  ownAreas: number | null
+  interested: number | null
+  areas: Coverage[]
+  unknown: number | null
+  outside: number | null
+  /** Groups whose area is not in the map; null for who only sees a sector. */
+  unplaced: string[] | null
+}
+
+export type Sector = { id: string; name: string; areas: string[] }
+
+const interest = "/api/v1/me/group-interest"
+
+export const fetchAreas = () =>
+  request<{ source: string; areas: Area[] }>("/api/v1/areas")
+
+export const fetchOwnArea = () => request<OwnArea>("/api/v1/me/area")
+
+export const fetchInterest = () => request<{ since: string | null }>(interest)
+
+export const wantGroup = () =>
+  request<{ since: string | null }>(interest, { method: "PUT" })
+
+export const stopWantingGroup = () =>
+  request<null>(interest, { method: "DELETE" })
+
+export const fetchSummary = () =>
+  request<Summary>("/api/v1/admin/territorial-summary")
+
+export const fetchSectors = () => request<Sector[]>("/api/v1/admin/sectors")
+
+export const drawSector = ({ id, areas }: { id: string; areas: string[] }) =>
+  request<null>(`/api/v1/admin/sectors/${id}/areas`, {
+    method: "PUT",
+    body: { areas },
+  })

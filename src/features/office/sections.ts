@@ -13,6 +13,7 @@ import {
   Inbox,
   LayoutDashboard,
   Mail,
+  MapPinned,
   Megaphone,
   Network,
   ShieldAlert,
@@ -238,6 +239,16 @@ export const officeSections: OfficeSection[] = [
     Icon: UsersRound,
     roles: ["SUPER_ADMIN", "PASTOR"],
     opens: ({ approvesGroups }) => approvesGroups,
+  },
+  {
+    to: "/administracion/cobertura",
+    label: "Dónde faltan grupos",
+    group: "roles",
+    hint: "Cuántas personas esperan en cada barrio",
+    Icon: MapPinned,
+    covers: ["/administracion/cobertura/"],
+    roles: ["SUPER_ADMIN", "PASTOR", "TERRITORIAL_COORDINATOR"],
+    opens: ({ seesCoverage }) => seesCoverage,
   },
 ]
 

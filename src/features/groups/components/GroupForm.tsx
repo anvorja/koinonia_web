@@ -17,6 +17,7 @@ import {
 } from "@/features/groups/components/HomeFields"
 import { useGroupChange } from "@/features/groups/hooks/useGroups"
 import { dayLabels } from "@/features/groups/labels"
+import { AreaInput } from "@/features/territory/components/AreaInput"
 
 /** @param group the one that changes; without it, a new proposal */
 export function GroupForm({
@@ -87,11 +88,10 @@ export function GroupForm({
         help="Por ejemplo: leemos la Biblia, oramos y compartimos un café."
         onChange={(event) => edit(setAbout)(event.target.value)}
       />
-      <LabeledInput
+      <AreaInput
         label="Barrio"
-        maxLength={80}
         value={zone}
-        help="Lo ve toda la comunidad. No escribas aquí la dirección."
+        help="Elígelo de la lista si aparece. Lo ve toda la comunidad. No escribas aquí la dirección."
         onChange={(event) => edit(setZone)(event.target.value)}
       />
       <div className="grid gap-5 sm:grid-cols-2">

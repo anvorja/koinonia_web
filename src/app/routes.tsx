@@ -56,6 +56,8 @@ import { ContactsPage } from "@/features/talents/pages/ContactsPage"
 import { OwnTalentsPage } from "@/features/talents/pages/OwnTalentsPage"
 import { TalentReviewsPage } from "@/features/talents/pages/TalentReviewsPage"
 import { TalentsPage } from "@/features/talents/pages/TalentsPage"
+import { CoveragePage } from "@/features/territory/pages/CoveragePage"
+import { SectorsPage } from "@/features/territory/pages/SectorsPage"
 import { DeclarePage } from "@/features/verification/pages/DeclarePage"
 import { ReviewPage } from "@/features/verification/pages/ReviewPage"
 import { WaitingPage } from "@/features/verification/pages/WaitingPage"
@@ -103,6 +105,11 @@ export const routes: RouteObject[] = [
           {
             path: "/administracion/propuestas",
             element: <ReviewGroupsPage />,
+          },
+          { path: "/administracion/cobertura", element: <CoveragePage /> },
+          {
+            path: "/administracion/cobertura/sectores",
+            element: <SectorsPage />,
           },
           { path: "/acompanamiento", element: <CompanyPage /> },
           {

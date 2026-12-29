@@ -29,6 +29,9 @@ export type Account = {
   /** Reads the prayer requests before the community does. */
   reviewsPrayers: boolean
   approvesGroups: boolean
+  /** Sees how many people wait for a group, in their sector or in all the city. */
+  seesCoverage: boolean
+  seesWholeCity: boolean
   /** Leads a ministry, or is a pastor. */
   organizesService: boolean
   /** Says who may do delicate tasks. */
