@@ -18,6 +18,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   UserCheck,
+  UserRoundPlus,
   UsersRound,
 } from "lucide-react"
 import type { Account } from "@/features/auth/api/session"
@@ -134,6 +135,15 @@ export const officeSections: OfficeSection[] = [
     Icon: ChartNoAxesColumn,
     roles: keepers,
     opens: keepsRecords,
+  },
+  {
+    to: "/administracion/nuevos",
+    label: "Personas nuevas",
+    group: "care",
+    hint: "Acompañar a quien nos visita",
+    Icon: UserRoundPlus,
+    roles: ["SUPER_ADMIN", "PASTOR", "SECRETARY", "WELCOME_TEAM"],
+    opens: ({ welcomesPeople }) => welcomesPeople,
   },
   {
     to: "/administracion/denuncias",

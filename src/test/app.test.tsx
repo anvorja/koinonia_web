@@ -41,6 +41,7 @@ const visitor = {
   approvesGroups: false,
   organizesService: false,
   clearsVolunteers: false,
+  welcomesPeople: false,
   editsAgenda: false,
   writesWelcome: false,
   approvesWelcome: false,
@@ -59,6 +60,7 @@ const pastor = {
   approvesGroups: true,
   organizesService: true,
   clearsVolunteers: true,
+  welcomesPeople: true,
   editsAgenda: true,
   writesWelcome: true,
   approvesWelcome: true,
@@ -4169,6 +4171,222 @@ describe("volunteering", () => {
       expect(calls(fetchMock, "DELETE", `${clearances}/a3/MONEY`)).toHaveLength(
         1
       )
+    )
+  })
+})
+
+describe("people who are new", () => {
+  const own = "/api/v1/me/company"
+  const admin = "/api/v1/admin/newcomers"
+  const signedIn = (account: object, replies: Record<string, Reply>) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    ...replies,
+  })
+  const calls = (mock: ReturnType<typeof open>, method: string, url: string) =>
+    mock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => (init?.body ? JSON.parse(init.body as string) : null))
+  const consent = (status: string): Record<string, Reply> => ({
+    "GET /api/v1/me/data": [
+      200,
+      { personal: { phone: "+573001234567" }, official: null },
+    ],
+    "GET /api/v1/me/privacy": [
+      200,
+      {
+        policyVersion: 10,
+        choices: [{ purpose: "PERSONAL_DATA", status, changedAt: null }],
+      },
+    ],
+  })
+  const waiting = {
+    id: "n1",
+    name: "Beto",
+    guest: false,
+    channel: "WHATSAPP",
+    phone: null,
+    interests: ["KNOW"],
+    mine: false,
+    waiting: true,
+    companion: null,
+    message: null,
+    nextStep: null,
+    createdAt: "2026-12-27T15:00:00Z",
+    contactedAt: null,
+    version: 1,
+  }
+
+  it("lets a visitor without a verified account ask for company", async () => {
+    const fetchMock = open(
+      "/acompanamiento",
+      signedIn(
+        { ...visitor, displayName: "Beto" },
+        {
+          ...consent("GIVEN"),
+          [`GET ${own}`]: [200, { company: null }],
+          [`PUT ${own}`]: [204, null],
+        }
+      )
+    )
+    const channel = await screen.findByLabelText(
+      "¿Cómo prefieres que te contactemos?"
+    )
+    expect(screen.queryByLabelText("Teléfono")).toBeNull()
+    await userEvent.selectOptions(channel, "WHATSAPP")
+    expect(screen.getByLabelText("Teléfono")).toHaveValue("+573001234567")
+    await userEvent.click(screen.getByLabelText("Conocer la iglesia"))
+    await userEvent.click(screen.getByLabelText("Soy mayor de edad"))
+    await userEvent.click(
+      screen.getByRole("button", { name: "Pedir que me acompañen" })
+    )
+    await waitFor(() =>
+      expect(calls(fetchMock, "PUT", own)).toEqual([
+        {
+          channel: "WHATSAPP",
+          phone: "+573001234567",
+          interests: ["KNOW"],
+          message: "",
+          adult: true,
+        },
+      ])
+    )
+  })
+
+  it("asks for the permission first and lets them leave", async () => {
+    open(
+      "/acompanamiento",
+      signedIn(visitor, {
+        ...consent("NOT_ASKED"),
+        [`GET ${own}`]: [200, { company: null }],
+      })
+    )
+    expect(
+      await screen.findByText("Para contactarte, primero danos permiso.")
+    ).toBeVisible()
+    cleanup()
+    const fetchMock = open(
+      "/acompanamiento",
+      signedIn(visitor, {
+        ...consent("GIVEN"),
+        [`GET ${own}`]: [
+          200,
+          {
+            company: {
+              ...waiting,
+              waiting: false,
+              companion: "Luz",
+              nextStep: "El domingo a las 9:45",
+            },
+          },
+        ],
+        [`DELETE ${own}`]: [204, null],
+      })
+    )
+    expect(await screen.findByText("Te acompaña Luz")).toBeVisible()
+    expect(screen.getByText(/El domingo a las 9:45/)).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ya no lo necesito" })
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Sí, borrarla" }))
+    await waitFor(() => expect(calls(fetchMock, "DELETE", own)).toHaveLength(1))
+  })
+
+  it("lets the team take, contact and register people", async () => {
+    const fetchMock = open(
+      "/administracion/nuevos",
+      signedIn(
+        { ...visitor, displayName: "Luz", welcomesPeople: true },
+        {
+          [`GET ${admin}`]: [
+            200,
+            {
+              team: [],
+              cases: [
+                waiting,
+                {
+                  ...waiting,
+                  id: "n2",
+                  name: "Eva",
+                  guest: true,
+                  mine: true,
+                  waiting: false,
+                  phone: "+573007654321",
+                  version: 2,
+                },
+              ],
+            },
+          ],
+          [`PUT ${admin}/n1/companion`]: [204, null],
+          [`POST ${admin}/n2/contact`]: [204, null],
+          [`POST ${admin}`]: [
+            422,
+            { code: "PERMISSION_NEEDED", message: "Confirma su permiso." },
+          ],
+        }
+      )
+    )
+    expect(
+      await screen.findByRole("link", { name: "Abrir WhatsApp" })
+    ).toHaveAttribute("href", "https://wa.me/573007654321")
+    expect(screen.queryByText("Las acompaña alguien más")).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: /Elegir quién acompaña/ })
+    ).toBeNull()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Yo acompaño a Beto" })
+    )
+    await waitFor(() =>
+      expect(calls(fetchMock, "PUT", `${admin}/n1/companion`)).toEqual([
+        { accountId: null, version: 1 },
+      ])
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Ya hablamos" }))
+    await userEvent.type(
+      screen.getByLabelText("Próximo paso (opcional)"),
+      "Llamarle"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", `${admin}/n2/contact`)).toEqual([
+        { nextStep: "Llamarle", version: 2 },
+      ])
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registrar a un visitante" })
+    )
+    await userEvent.type(screen.getByLabelText("Nombre"), "Iván")
+    await userEvent.click(screen.getByRole("button", { name: "Registrar" }))
+    expect(await screen.findByText("Confirma su permiso.")).toBeVisible()
+  })
+
+  it("lets a pastor choose who accompanies", async () => {
+    const fetchMock = open(
+      "/administracion/nuevos",
+      signedIn(pastor, {
+        [`GET ${admin}`]: [
+          200,
+          {
+            team: [{ id: "a7", name: "Luz" }],
+            cases: [{ ...waiting, waiting: false, companion: "Leo" }],
+          },
+        ],
+        [`PUT ${admin}/n1/companion`]: [204, null],
+      })
+    )
+    expect(await screen.findByText("Acompaña Leo")).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Elegir quién acompaña a Beto" })
+    )
+    await userEvent.selectOptions(
+      screen.getByLabelText("Quién acompaña"),
+      "Luz"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "PUT", `${admin}/n1/companion`)).toEqual([
+        { accountId: "a7", version: 1 },
+      ])
     )
   })
 })
