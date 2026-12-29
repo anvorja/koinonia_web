@@ -7,6 +7,7 @@ import { CommunityGroupItem } from "@/features/groups/components/CommunityGroupI
 import { NeedNotice } from "@/features/groups/components/NeedNotice"
 import { useGroups } from "@/features/groups/hooks/useGroups"
 import { CommunityOnly } from "@/features/talents/components/CommunityOnly"
+import { GroupInterest } from "@/features/territory/components/GroupInterest"
 import { useAuth } from "@/hooks/useAuth"
 
 export function GroupsPage() {
@@ -55,6 +56,7 @@ function Board() {
           </ul>
         )}
       </QueryState>
+      {data && !data.need && <GroupInterest />}
     </div>
   )
 }

@@ -39,6 +39,8 @@ const visitor = {
   attendsReports: false,
   reviewsPrayers: false,
   approvesGroups: false,
+  seesCoverage: false,
+  seesWholeCity: false,
   organizesService: false,
   clearsVolunteers: false,
   welcomesPeople: false,
@@ -58,6 +60,8 @@ const pastor = {
   attendsReports: true,
   reviewsPrayers: true,
   approvesGroups: true,
+  seesCoverage: true,
+  seesWholeCity: true,
   organizesService: true,
   clearsVolunteers: true,
   welcomesPeople: true,
@@ -4704,5 +4708,169 @@ describe("shared transport", () => {
     await waitFor(() =>
       expect(sent(fetchMock, "DELETE", `${board}/t1/people/p2`)).toHaveLength(1)
     )
+  })
+})
+
+describe("coverage by area", () => {
+  const signedIn = (
+    account: object,
+    replies: Record<string, Reply>
+  ): Record<string, Reply> => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account],
+    ...replies,
+  })
+  const areas = {
+    source: "Alcaldía",
+    areas: [
+      { code: "0301", name: "San Antonio", kind: "BARRIO", comuna: "03" },
+      { code: "0302", name: "San Cayetano", kind: "BARRIO", comuna: "03" },
+      { code: "1901", name: "Meléndez", kind: "BARRIO", comuna: "19" },
+    ],
+  }
+  const summary = {
+    at: "2026-12-29T15:00:00Z",
+    source: "Alcaldía",
+    needed: 15,
+    wholeCity: true,
+    sectors: [],
+    ownAreas: null,
+    interested: null,
+    areas: [
+      {
+        code: "0301",
+        name: "San Antonio",
+        comuna: "03",
+        interested: 16,
+        groups: 1,
+        free: 2,
+        near: 1,
+        state: "NEEDS_GROUP",
+      },
+      {
+        code: "1901",
+        name: "Meléndez",
+        comuna: "19",
+        interested: null,
+        groups: 0,
+        free: 0,
+        near: 0,
+        state: "FEW",
+      },
+    ],
+    unknown: 0,
+    outside: null,
+    unplaced: ["Casa azul"],
+  }
+  const url = "/api/v1/admin/territorial-summary"
+
+  it("shows where a group is missing, and never a small number", async () => {
+    open(
+      "/administracion/cobertura",
+      signedIn(pastor, { [`GET ${url}`]: [200, summary] })
+    )
+    expect(
+      await screen.findByRole("heading", { name: "Falta un grupo" })
+    ).toBeVisible()
+    expect(screen.getByText("16 esperan")).toBeVisible()
+    expect(
+      screen.getByText(/1 grupo con 2 cupos. 1 cupo en barrios vecinos/)
+    ).toBeVisible()
+    expect(screen.getByText("Menos de 5 esperan")).toBeVisible()
+    expect(screen.getByText(/ni el total/)).toBeVisible()
+    expect(screen.getByText("Oculta")).toBeVisible()
+    expect(screen.getByText(/Casa azul/)).toBeVisible()
+  })
+
+  it("tells a coordinator that their sector has no areas yet", async () => {
+    open(
+      "/administracion/cobertura",
+      signedIn(
+        { ...visitor, communityAccess: true, seesCoverage: true },
+        {
+          [`GET ${url}`]: [
+            200,
+            {
+              ...summary,
+              wholeCity: false,
+              sectors: ["Sur"],
+              ownAreas: 0,
+              interested: 0,
+              areas: [],
+              unknown: null,
+              unplaced: null,
+            },
+          ],
+        }
+      )
+    )
+    expect(await screen.findByText(/todavía no tiene barrios/)).toBeVisible()
+    expect(screen.queryByText(/Sin contar en ningún/)).toBeNull()
+    expect(
+      screen.queryByRole("link", { name: "Barrios de cada sector" })
+    ).toBeNull()
+  })
+
+  it("chooses the areas of a sector by comuna", async () => {
+    const fetchMock = open(
+      "/administracion/cobertura/sectores",
+      signedIn(pastor, {
+        "GET /api/v1/areas": [200, areas],
+        "GET /api/v1/admin/sectors": [
+          200,
+          [{ id: "s1", name: "Oeste", areas: ["1901"] }],
+        ],
+        "PUT /api/v1/admin/sectors/s1/areas": [204, null],
+      })
+    )
+    const choose = await screen.findByRole("button", {
+      name: "Elegir los barrios de Oeste",
+    })
+    await waitFor(() => expect(choose).toBeEnabled())
+    await userEvent.click(choose)
+    expect(screen.getByRole("checkbox", { name: "Meléndez" })).toBeChecked()
+    await userEvent.type(screen.getByRole("searchbox"), "comuna 3")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Elegir todos estos" })
+    )
+    await userEvent.clear(screen.getByRole("searchbox"))
+    await userEvent.click(screen.getByRole("checkbox", { name: "Meléndez" }))
+    expect(screen.getByText("2 barrios en este sector")).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/v1/admin/sectors/s1/areas",
+        expect.objectContaining({
+          body: JSON.stringify({ areas: ["0301", "0302"] }),
+        })
+      )
+    )
+  })
+
+  it("asks for a group near home and says where the person is counted", async () => {
+    const interest = "/api/v1/me/group-interest"
+    const replies = signedIn(
+      { ...pastor, communityAccess: true },
+      {
+        "GET /api/v1/community/groups": [200, { groups: [], need: null }],
+        [`GET ${interest}`]: [200, { since: null }],
+        [`PUT ${interest}`]: [200, { since: "2026-12-29T15:00:00Z" }],
+        "GET /api/v1/me/area": [200, { known: "NO", name: null }],
+      }
+    )
+    const fetchMock = open("/grupos", replies)
+    const ask = await screen.findByRole("button", {
+      name: "Quiero un grupo cerca de mi casa",
+    })
+    replies[`GET ${interest}`] = [200, { since: "2026-12-29T15:00:00Z" }]
+    await userEvent.click(ask)
+    expect(
+      await screen.findByRole("button", { name: "Ya no lo necesito" })
+    ).toBeVisible()
+    expect(fetchMock).toHaveBeenCalledWith(
+      interest,
+      expect.objectContaining({ method: "PUT" })
+    )
+    expect(await screen.findByText(/No sabemos en qué barrio/)).toBeVisible()
   })
 })

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { LabeledInput, LabeledTextarea } from "@/components/ui/labeled"
 import type { PersonalData } from "@/features/people/api/people"
 import { useSaveOwnData } from "@/features/people/hooks/usePeopleData"
+import { AreaInput } from "@/features/territory/components/AreaInput"
 import { today } from "@/lib/dates"
 
 export function PersonalDataForm({
@@ -49,11 +50,9 @@ export function PersonalDataForm({
         help="Nunca se muestra a la comunidad."
         {...field("phone")}
       />
-      <LabeledInput
+      <AreaInput
         label="Barrio"
-        maxLength={80}
-        autoComplete="off"
-        help="Solo el barrio, sin la dirección."
+        help="Elígelo de la lista si aparece. Solo el barrio, sin la dirección."
         {...field("neighborhood")}
       />
       <LabeledInput
