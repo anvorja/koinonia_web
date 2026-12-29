@@ -2,6 +2,7 @@ import {
   CalendarDays,
   CarFront,
   Footprints,
+  Gift,
   HandHeart,
   HandHelping,
   HeartHandshake,
@@ -40,6 +41,7 @@ export function useSideItems() {
       { to: "/grupos", label: "Grupos en hogares", Icon: UsersRound },
       { to: "/voluntariado", label: "Voluntariado", Icon: HeartHandshake },
       { to: "/transporte", label: "Transporte", Icon: CarFront },
+      { to: "/donaciones", label: "Donaciones y préstamos", Icon: Gift },
       { to: "/comunidad/cerca", label: "Cerca de Ti", Icon: MapPinned }
     )
   }

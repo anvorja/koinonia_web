@@ -2,6 +2,7 @@ import {
   Bell,
   CalendarClock,
   CarFront,
+  Gift,
   HandHeart,
   HandHelping,
   HeartHandshake,
@@ -60,6 +61,10 @@ const places: Record<string, { to: string; Icon: LucideIcon }> = {
   TRIP_ASKED: { to: "/transporte", Icon: CarFront },
   TRIP_LEFT: { to: "/transporte", Icon: CarFront },
   TRIP_CHANGED: { to: "/transporte", Icon: CarFront },
+  SHARING_WAITING: { to: "/administracion/donaciones", Icon: Gift },
+  SHARING_CHANGED: { to: "/donaciones", Icon: Gift },
+  LOAN_ASKED: { to: "/donaciones", Icon: Gift },
+  MEDICINE_WAITING: { to: "/donaciones", Icon: Gift },
   EVENT_CHANGED: { to: "/agenda", Icon: CalendarClock },
   VISIT_ASSIGNED: { to: "/perfil/visitas", Icon: MapPinned },
 }

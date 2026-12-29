@@ -7,6 +7,7 @@ import {
   FilePenLine,
   FileSpreadsheet,
   Files,
+  Gift,
   HandHeart,
   HandHelping,
   HeartHandshake,
@@ -183,6 +184,15 @@ export const officeSections: OfficeSection[] = [
     Icon: HousePlus,
     roles: ["PASTOR", "CARE_TEAM"],
     opens: ({ caresAtHome }) => caresAtHome,
+  },
+  {
+    to: "/administracion/donaciones",
+    label: "Donaciones y préstamos",
+    group: "care",
+    hint: "Leer lo que ofrecen y ayudar a quien pide",
+    Icon: Gift,
+    roles: ["PASTOR", "SECRETARY"],
+    opens: ({ attendsNeeds }) => attendsNeeds,
   },
   {
     to: "/administracion/voluntariado",

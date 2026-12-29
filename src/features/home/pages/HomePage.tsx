@@ -159,6 +159,21 @@ export function HomePage() {
           )}
           {account?.communityAccess && (
             <section className="max-w-prose space-y-4">
+              <h2 className="text-2xl font-bold">Donaciones y préstamos</h2>
+              <p>
+                Da lo que ya no usas, pide lo que te hace falta y presta o pide
+                prestado.
+              </p>
+              <Link
+                to="/donaciones"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Ver donaciones y préstamos
+              </Link>
+            </section>
+          )}
+          {account?.communityAccess && (
+            <section className="max-w-prose space-y-4">
               <h2 className="text-2xl font-bold">Cerca de Ti</h2>
               <p>
                 Mira quién de la comunidad vive en tu cuadra o en tu barrio. En

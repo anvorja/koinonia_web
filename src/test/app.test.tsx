@@ -45,6 +45,7 @@ const visitor = {
   clearsVolunteers: false,
   welcomesPeople: false,
   caresAtHome: false,
+  attendsNeeds: false,
   editsAgenda: false,
   writesWelcome: false,
   approvesWelcome: false,
@@ -67,6 +68,7 @@ const pastor = {
   clearsVolunteers: true,
   welcomesPeople: true,
   caresAtHome: true,
+  attendsNeeds: true,
   editsAgenda: true,
   writesWelcome: true,
   approvesWelcome: true,
@@ -5266,6 +5268,473 @@ describe("help at home", () => {
     const fetchMock = open("/administracion/acompanamiento", as(visitor, {}))
     expect(
       await screen.findByText(/Solo los pastores y el equipo de protección/)
+    ).toBeVisible()
+    expect(fetchMock.mock.calls.some(([url]) => url === admin)).toBe(false)
+  })
+})
+
+describe("giving and lending", () => {
+  const catalogue = "/api/v1/community/sharing"
+  const own = "/api/v1/me/sharing"
+  const medicines = "/api/v1/me/medicines"
+  const admin = "/api/v1/admin/sharing"
+  const member = {
+    ...visitor,
+    displayName: "Ana",
+    verification: "VERIFIED",
+    communityAccess: true,
+  }
+  const nothing = {
+    requirement: null,
+    gifts: [],
+    needs: [],
+    things: [],
+    lent: [],
+    borrowed: [],
+  }
+  const as = (account: object, more: Record<string, Reply>) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    [`GET ${catalogue}`]: [200, { gifts: [], things: [] }] as Reply,
+    [`GET ${own}`]: [200, nothing] as Reply,
+    [`GET ${medicines}`]: [200, { cleared: false, waiting: [] }] as Reply,
+    ...more,
+  })
+  const sent = (
+    fetchMock: ReturnType<typeof open>,
+    method: string,
+    url: string
+  ) =>
+    fetchMock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => init?.body && JSON.parse(init.body as string))
+  const press = async (name: string) =>
+    userEvent.click(await screen.findByRole("button", { name }))
+  const type = (label: string, text: string) =>
+    userEvent.type(screen.getByLabelText(label), text)
+
+  it("gives a medicine only with its date", async () => {
+    const fetchMock = open(
+      "/donaciones",
+      as(member, { "POST /api/v1/me/gifts": [204, null] })
+    )
+    await press("Donar algo")
+    await type("Qué donas", "Amoxicilina")
+    expect(screen.queryByLabelText("Fecha de vencimiento")).toBeNull()
+    await userEvent.click(screen.getByLabelText("Es una medicina"))
+    await type("Fecha de vencimiento", "2099-01-04")
+    await userEvent.click(screen.getByLabelText("Exige fórmula médica"))
+    await userEvent.click(screen.getByLabelText(/Está cerrada/))
+    await press("Donar")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", "/api/v1/me/gifts")).toEqual([
+        {
+          title: "Amoxicilina",
+          details: "",
+          medicine: { expiresOn: "2099-01-04", prescription: true, fit: true },
+        },
+      ])
+    )
+  })
+
+  it("asks for what is there and for what is not", async () => {
+    const fetchMock = open(
+      "/donaciones",
+      as(member, {
+        [`GET ${catalogue}`]: [
+          200,
+          { gifts: [{ id: "g1", title: "Cuna", details: null }], things: [] },
+        ],
+        "POST /api/v1/me/needs": [204, null],
+      })
+    )
+    await press("Lo necesito: Cuna")
+    expect(await screen.findByText(/solo ellos lo ven/)).toBeVisible()
+    await press("Pedir algo que necesito")
+    await type("Qué necesitas", "Pañales etapa 3")
+    await press("Pedir")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", "/api/v1/me/needs")).toEqual([
+        { giftId: "g1", what: null, medicine: false },
+        { giftId: null, what: "Pañales etapa 3", medicine: false },
+      ])
+    )
+  })
+
+  it("does not let take part without what is missing", async () => {
+    open(
+      "/donaciones",
+      as(member, {
+        [`GET ${own}`]: [200, { ...nothing, requirement: "ADULT" }],
+      })
+    )
+    expect(
+      await screen.findByRole("link", { name: "Ir a Tus datos" })
+    ).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Donar algo" })).toBeNull()
+  })
+
+  const loan = {
+    id: "l1",
+    thingId: "t1",
+    title: "Taladro",
+    conditions: "Devolverlo limpio",
+    other: "Beto",
+    firstDay: "2020-01-04",
+    lastDay: "2020-01-05",
+    message: "Para una mudanza",
+    status: "ASKED",
+    iSaid: false,
+    otherSaid: false,
+    out: false,
+    phone: null,
+    problems: [],
+  }
+
+  it("lends: accepts, confirms and tells what went wrong", async () => {
+    const replies = {
+      "POST /api/v1/me/loans/l1/answer": [204, null] as Reply,
+      "POST /api/v1/me/loans/l1/confirmation": [204, null] as Reply,
+      "POST /api/v1/me/loans/l1/problem": [204, null] as Reply,
+    }
+    const asked = open(
+      "/donaciones",
+      as(member, {
+        ...replies,
+        [`GET ${own}`]: [200, { ...nothing, lent: [loan] }],
+      })
+    )
+    expect(await screen.findByText("Espera tu respuesta")).toBeVisible()
+    await press("Aceptar")
+    await type("Tu teléfono (opcional)", "3001234567")
+    await press("Aceptar el préstamo")
+    await waitFor(() =>
+      expect(sent(asked, "POST", "/api/v1/me/loans/l1/answer")).toEqual([
+        { accepted: true, phone: "3001234567" },
+      ])
+    )
+    cleanup()
+    const lent = open(
+      "/donaciones",
+      as(member, {
+        ...replies,
+        [`GET ${own}`]: [
+          200,
+          {
+            ...nothing,
+            borrowed: [
+              { ...loan, status: "LENT", out: true, phone: "+573001234567" },
+            ],
+          },
+        ],
+      })
+    )
+    expect(await screen.findByText("Lo tienes tú")).toBeVisible()
+    expect(
+      screen.getByRole("link", { name: "Llamar al +573001234567" })
+    ).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull()
+    await press("Contar que algo salió mal")
+    await type("¿Qué pasó?", "Se dañó el motor")
+    await press("Enviar")
+    await press("Ya se devolvió")
+    await press("Sí, se devolvió")
+    await waitFor(() =>
+      expect(sent(lent, "POST", "/api/v1/me/loans/l1/confirmation")).toEqual([
+        { back: true },
+      ])
+    )
+    expect(sent(lent, "POST", "/api/v1/me/loans/l1/problem")).toEqual([
+      { text: "Se dañó el motor" },
+    ])
+  })
+
+  it("borrows for some days and offers a thing", async () => {
+    const fetchMock = open(
+      "/donaciones",
+      as(member, {
+        [`GET ${catalogue}`]: [
+          200,
+          {
+            gifts: [],
+            things: [
+              {
+                id: "t1",
+                title: "Carpa",
+                details: null,
+                conditions: "Guardarla seca",
+                owner: "Beto",
+                mine: false,
+                taken: [{ firstDay: "2099-01-04", lastDay: "2099-01-04" }],
+              },
+            ],
+          },
+        ],
+        "POST /api/v1/me/things/t1/loans": [204, null],
+        "POST /api/v1/me/things": [204, null],
+      })
+    )
+    expect(await screen.findByText(/Ocupado: .*4 de enero/)).toBeVisible()
+    await press("Pedir prestado: Carpa")
+    await type("Desde", "2099-02-01")
+    await type("Hasta", "2099-02-03")
+    await press("Pedir")
+    await press("Prestar algo")
+    await type("Qué prestas", "Taladro")
+    await type("Tus condiciones", "Devolverlo limpio")
+    await press("Prestar")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", "/api/v1/me/things")).toHaveLength(1)
+    )
+    expect(sent(fetchMock, "POST", "/api/v1/me/things/t1/loans")).toEqual([
+      {
+        firstDay: "2099-02-01",
+        lastDay: "2099-02-03",
+        message: "",
+        phone: "",
+      },
+    ])
+  })
+
+  it("shows what is theirs and confirms what they received", async () => {
+    const fetchMock = open(
+      "/donaciones",
+      as(member, {
+        [`GET ${own}`]: [
+          200,
+          {
+            ...nothing,
+            needs: [
+              {
+                id: "n1",
+                what: "Pañales",
+                medicine: false,
+                status: "HANDED",
+                gift: "Pañales etapa 3",
+                ready: false,
+                prescription: false,
+                reason: null,
+              },
+            ],
+            gifts: [
+              {
+                id: "g1",
+                title: "Cuna",
+                details: null,
+                status: "RETURNED",
+                atChurch: false,
+                expiresOn: null,
+                reason: "Está rota",
+              },
+            ],
+          },
+        ],
+        "POST /api/v1/me/needs/n1/confirmation": [204, null],
+        "DELETE /api/v1/me/gifts/g1": [204, null],
+      })
+    )
+    expect(
+      await screen.findByText("No se pudo recibir: Está rota")
+    ).toBeVisible()
+    await press("Ya lo recibí")
+    await press("Retirar")
+    await press("Sí, retirarlo")
+    await waitFor(() =>
+      expect(sent(fetchMock, "DELETE", "/api/v1/me/gifts/g1")).toHaveLength(1)
+    )
+    expect(
+      sent(fetchMock, "POST", "/api/v1/me/needs/n1/confirmation")
+    ).toHaveLength(1)
+  })
+
+  it("checks a medicine without learning who it is for", async () => {
+    const fetchMock = open(
+      "/donaciones",
+      as(member, {
+        [`GET ${medicines}`]: [
+          200,
+          {
+            cleared: true,
+            waiting: [
+              {
+                id: "g1",
+                title: "Amoxicilina",
+                details: null,
+                expiresOn: "2099-01-04",
+                prescription: true,
+              },
+            ],
+          },
+        ],
+        [`POST ${medicines}/g1/check`]: [204, null],
+      })
+    )
+    // Who gave it said so, and nobody takes it away.
+    await userEvent.click(await screen.findByLabelText("Exige fórmula médica"))
+    await press("Está bien: Amoxicilina")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${medicines}/g1/check`)).toEqual([
+        { good: true, prescription: true },
+      ])
+    )
+  })
+
+  const gift = {
+    id: "g1",
+    title: "Amoxicilina",
+    details: null,
+    giver: "Ana",
+    mine: false,
+    status: "AVAILABLE",
+    atChurch: false,
+    expiresOn: "2099-01-04",
+    prescription: true,
+    checked: false,
+    createdAt: "2026-12-29T15:00:00Z",
+    version: 2,
+  }
+  const need = {
+    id: "n1",
+    person: "Beto",
+    mine: false,
+    what: "Un antibiótico",
+    medicine: true,
+    status: "WAITING",
+    giftId: null,
+    gift: null,
+    ready: false,
+    prescription: false,
+    createdAt: "2026-12-29T15:00:00Z",
+    version: 1,
+  }
+  const desk = (more: object): Reply => [
+    200,
+    {
+      gifts: [],
+      needs: [],
+      things: [],
+      problems: [],
+      medicinesChecked: true,
+      ...more,
+    },
+  ]
+
+  it("chooses what each person receives and looks at the prescription", async () => {
+    const post = "/api/v1/admin/needs/n1"
+    const first = open(
+      "/administracion/donaciones",
+      as(pastor, {
+        [`GET ${admin}`]: desk({
+          gifts: [
+            gift,
+            { ...gift, id: "g2", title: "Cuna", status: "WAITING" },
+          ],
+          needs: [need],
+          medicinesChecked: false,
+        }),
+        [`POST ${post}/gift`]: [204, null],
+        "POST /api/v1/admin/gifts/g2/publication": [204, null],
+        "POST /api/v1/admin/gifts/g1/arrival": [204, null],
+      })
+    )
+    expect(
+      await screen.findByText(/Nadie puede revisar medicinas todavía/)
+    ).toBeVisible()
+    await press("Publicar: Cuna")
+    await press("Elegir qué se le entrega a Beto")
+    await userEvent.selectOptions(screen.getByLabelText("Donación"), "g1")
+    await press("Entregarle esto")
+    await press("Ya llegó a la iglesia")
+    await press("Sí, ya llegó")
+    await waitFor(() =>
+      expect(sent(first, "POST", "/api/v1/admin/gifts/g1/arrival")).toEqual([
+        { version: 2 },
+      ])
+    )
+    expect(sent(first, "POST", `${post}/gift`)).toEqual([
+      { giftId: "g1", version: 1 },
+    ])
+    cleanup()
+    const second = open(
+      "/administracion/donaciones",
+      as(pastor, {
+        [`GET ${admin}`]: desk({
+          needs: [
+            {
+              ...need,
+              status: "ASSIGNED",
+              giftId: "g1",
+              gift: "Amoxicilina",
+              ready: true,
+              prescription: true,
+            },
+          ],
+        }),
+        [`POST ${post}/handover`]: [204, null],
+      })
+    )
+    await press("Ya se entregó")
+    const yes = screen.getByRole("button", { name: "Sí, ya se entregó" })
+    expect(yes).toBeDisabled()
+    await userEvent.click(screen.getByLabelText("Vi la fórmula médica vigente"))
+    await userEvent.click(yes)
+    await waitFor(() =>
+      expect(sent(second, "POST", `${post}/handover`)).toEqual([
+        { prescriptionSeen: true, version: 1 },
+      ])
+    )
+  })
+
+  it("helps when a loan went wrong and leaves their own to others", async () => {
+    const url = "/api/v1/admin/loan-problems/p1/review"
+    const fetchMock = open(
+      "/administracion/donaciones",
+      as(pastor, {
+        [`GET ${admin}`]: desk({
+          things: [
+            {
+              id: "t1",
+              title: "Carpa",
+              details: null,
+              conditions: "Guardarla seca",
+              owner: "Esteban",
+              mine: true,
+              createdAt: "2026-12-29T15:00:00Z",
+              version: 1,
+            },
+          ],
+          problems: [
+            {
+              id: "p1",
+              title: "Taladro",
+              owner: "Ana",
+              borrower: "Beto",
+              fromOwner: true,
+              text: "No lo devuelve",
+              out: true,
+              createdAt: "2026-12-29T15:00:00Z",
+            },
+          ],
+        }),
+        [`POST ${url}`]: [204, null],
+      })
+    )
+    expect(await screen.findByText(/Lo atiende otra persona/)).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Publicar: Carpa" })).toBeNull()
+    await type("Qué acordaron", "Lo paga en dos partes")
+    await userEvent.click(screen.getByLabelText("El préstamo termina aquí"))
+    await press("Guardar y cerrar")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", url)).toEqual([
+        { outcome: "Lo paga en dos partes", ended: true },
+      ])
+    )
+  })
+
+  it("keeps the needs from everyone else", async () => {
+    const fetchMock = open("/administracion/donaciones", as(member, {}))
+    expect(
+      await screen.findByText(/Solo los pastores y la secretaría/)
     ).toBeVisible()
     expect(fetchMock.mock.calls.some(([url]) => url === admin)).toBe(false)
   })
