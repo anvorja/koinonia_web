@@ -7,12 +7,16 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import type { Person } from "@/features/roles/api/roles"
 import { AssignedRole } from "@/features/roles/components/AssignedRole"
 import { GrantRoleForm } from "@/features/roles/components/GrantRoleForm"
+import { PersonClosure } from "@/features/roles/components/PersonClosure"
 import { PersonSuspension } from "@/features/roles/components/PersonSuspension"
 import { PersonVerification } from "@/features/roles/components/PersonVerification"
 import { useAuth } from "@/hooks/useAuth"
 import { dayOf, formatDate } from "@/lib/dates"
 import { roleLabels, rolesToOffer } from "@/lib/roles"
 import type { Role } from "@/lib/roles"
+
+const suspensionEnd = (lastDay: string | null) =>
+  lastDay ? ` hasta el ${formatDate(lastDay)}` : ""
 
 export function PersonRoles({
   person,
@@ -26,7 +30,9 @@ export function PersonRoles({
   const { account } = useAuth()
   const locked = person.self || person.superAdmin
   const options =
-    locked || person.suspended ? [] : rolesToOffer(grantable, person)
+    locked || person.suspended || person.closed
+      ? []
+      : rolesToOffer(grantable, person)
   // Both changes stop the roles of the person, so they need power over them.
   const hasAuthority =
     !locked && person.roles.every(({ role }) => grantable.includes(role))
@@ -34,7 +40,12 @@ export function PersonRoles({
   const usual =
     person.verification === "VERIFIED" &&
     !person.suspended &&
-    Boolean(account?.verifiesPeople || account?.suspendsPeople)
+    !person.closed &&
+    Boolean(
+      account?.verifiesPeople ||
+      account?.suspendsPeople ||
+      account?.closesAccounts
+    )
   const name = person.displayName ?? "Sin nombre"
 
   return (
@@ -56,7 +67,14 @@ export function PersonRoles({
           <p className="max-w-prose break-words">
             <span className="font-medium">Cuenta suspendida</span>
             {person.suspension &&
-              ` desde el ${formatDate(dayOf(person.suspension.since))}. Motivo: ${person.suspension.reason}`}
+              ` desde el ${formatDate(dayOf(person.suspension.since))}${suspensionEnd(person.suspension.lastDay)}. Motivo: ${person.suspension.reason}`}
+          </p>
+        )}
+        {person.closed && (
+          <p className="max-w-prose break-words">
+            <span className="font-medium">Cuenta borrada</span>
+            {person.closure &&
+              ` el ${formatDate(dayOf(person.closure.since))}. Se puede deshacer hasta el ${formatDate(person.closure.lastDay)}. Motivo: ${person.closure.reason}`}
           </p>
         )}
         {person.superAdmin && (
@@ -120,10 +138,13 @@ export function PersonRoles({
         )}
         {hasAuthority && (more || !usual) && (
           <div className="flex w-full flex-wrap gap-3 lg:justify-end">
-            {account?.verifiesPeople && !person.suspended && (
+            {account?.verifiesPeople && !person.suspended && !person.closed && (
               <PersonVerification person={person} />
             )}
-            {account?.suspendsPeople && <PersonSuspension person={person} />}
+            {account?.suspendsPeople && !person.closed && (
+              <PersonSuspension person={person} />
+            )}
+            {account?.closesAccounts && <PersonClosure person={person} />}
           </div>
         )}
       </div>

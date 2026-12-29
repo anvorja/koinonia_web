@@ -3,10 +3,12 @@ import type { FormEvent } from "react"
 import { ConfirmPanel } from "@/components/ConfirmPanel"
 import { Modal } from "@/components/Modal"
 import { Button } from "@/components/ui/button"
+import { fieldClass } from "@/components/ui/field"
 import { reactivateAccount, suspendAccount } from "@/features/roles/api/roles"
 import type { Person } from "@/features/roles/api/roles"
 import { useRoleChange } from "@/features/roles/hooks/useRoleChange"
 import { ApiError } from "@/lib/api"
+import { dayAhead, formatDate, today } from "@/lib/dates"
 
 type Suspendable = Pick<Person, "id" | "displayName" | "suspended">
 
@@ -69,28 +71,96 @@ function Reactivate({ person, label, onDone, onClose }: Props) {
   )
 }
 
+/** How many days each choice lasts. */
+const lengths = { week: 7, month: 30, quarter: 90 }
+type Length = keyof typeof lengths | "date" | "open"
+
+const lengthLabels: Record<Length, string> = {
+  week: "Una semana",
+  month: "Un mes",
+  quarter: "Tres meses",
+  date: "Hasta una fecha",
+  open: "Hasta que la reactiven",
+}
+
 function SuspendForm({ person, label, onDone, onClose }: Props) {
   const id = useId()
   const [reason, setReason] = useState("")
+  const [length, setLength] = useState<Length>("open")
+  const [day, setDay] = useState("")
+  const lastDay =
+    length === "open"
+      ? null
+      : length === "date"
+        ? day
+        : dayAhead(lengths[length])
   const suspend = useRoleChange(suspendAccount)
   const save = (event: FormEvent) => {
     event.preventDefault()
-    if (suspend.isPending) return
-    suspend.mutate({ personId: person.id, reason }, { onSuccess: onDone })
+    if (suspend.isPending || lastDay === "") return
+    suspend.mutate(
+      { personId: person.id, reason, lastDay },
+      { onSuccess: onDone }
+    )
   }
   return (
     <Modal title={label} onClose={onClose}>
       <form onSubmit={save} noValidate className="space-y-3">
         <p>
-          No podrá usar su cuenta ni sus roles hasta que la reactiven. El cambio
+          No podrá usar su cuenta ni sus roles durante ese tiempo. El cambio
           aplica de inmediato.
+        </p>
+        <label htmlFor={`${id}-length`} className="block font-medium">
+          ¿Por cuánto tiempo?
+        </label>
+        <select
+          id={`${id}-length`}
+          autoFocus
+          value={length}
+          aria-describedby={`${id}-end`}
+          onChange={(event) => {
+            setLength(event.target.value as Length)
+            suspend.reset()
+          }}
+          className={fieldClass}
+        >
+          {Object.entries(lengthLabels).map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+        {length === "date" && (
+          <>
+            <label htmlFor={`${id}-day`} className="block font-medium">
+              Último día de la suspensión
+            </label>
+            <input
+              id={`${id}-day`}
+              type="date"
+              min={today()}
+              max={dayAhead(364)}
+              value={day}
+              onChange={(event) => {
+                setDay(event.target.value)
+                suspend.reset()
+              }}
+              className={fieldClass}
+            />
+          </>
+        )}
+        <p id={`${id}-end`} className="text-muted-foreground">
+          {lastDay === null
+            ? "Seguirá suspendida hasta que alguien la reactive."
+            : lastDay === ""
+              ? "Elige el último día, máximo dentro de un año."
+              : `Podrá ingresar de nuevo después del ${formatDate(lastDay)}, sin que nadie haga nada. Al intentar ingresar, verá esa fecha.`}
         </p>
         <label htmlFor={id} className="block font-medium">
           Motivo
         </label>
         <textarea
           id={id}
-          autoFocus
           rows={3}
           value={reason}
           maxLength={300}
@@ -114,7 +184,11 @@ function SuspendForm({ person, label, onDone, onClose }: Props) {
             : "Solo lo ven quienes pueden suspender cuentas. No escribas detalles íntimos."}
         </p>
         <div className="dialog-actions">
-          <Button type="submit" variant="danger" disabled={suspend.isPending}>
+          <Button
+            type="submit"
+            variant="danger"
+            disabled={suspend.isPending || lastDay === ""}
+          >
             {suspend.isPending ? "Suspendiendo…" : "Suspender"}
           </Button>
           <Button type="button" variant="outline" onClick={onClose}>

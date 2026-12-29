@@ -35,7 +35,9 @@ function Roles({ person, grantable }: { person: Person; grantable: Role[] }) {
   const [adding, setAdding] = useState(false)
   const locked = person.self || person.superAdmin
   const options =
-    locked || person.suspended ? [] : rolesToOffer(grantable, person)
+    locked || person.suspended || person.closed
+      ? []
+      : rolesToOffer(grantable, person)
   return (
     <>
       {person.roles.length > 0 ? (
@@ -73,10 +75,12 @@ function Why({ person }: { person: Person }) {
     ? `${roleLabels.SUPER_ADMIN}. Su acceso se define en el servidor y no se puede cambiar desde aquí.`
     : person.self
       ? "Nadie cambia sus propios roles: lo debe hacer otra persona."
-      : person.suspended
-        ? "Su cuenta está suspendida. Reactívala para darle un rol."
-        : person.verification !== "VERIFIED"
-          ? "Su cuenta no está verificada. Verifícala para darle un rol de la iglesia."
-          : null
+      : person.closed
+        ? "Su cuenta está borrada. Se puede deshacer en «Personas y roles», mientras haya tiempo."
+        : person.suspended
+          ? "Su cuenta está suspendida. Reactívala para darle un rol."
+          : person.verification !== "VERIFIED"
+            ? "Su cuenta no está verificada. Verifícala para darle un rol de la iglesia."
+            : null
   return reason && <p className="max-w-prose text-muted-foreground">{reason}</p>
 }
