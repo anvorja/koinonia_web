@@ -61,6 +61,8 @@ import { ReviewPage } from "@/features/verification/pages/ReviewPage"
 import { WaitingPage } from "@/features/verification/pages/WaitingPage"
 import { ManageVisitsPage } from "@/features/visits/pages/ManageVisitsPage"
 import { VisitsPage } from "@/features/visits/pages/VisitsPage"
+import { PassengersPage } from "@/features/trips/pages/PassengersPage"
+import { TripsPage } from "@/features/trips/pages/TripsPage"
 import { ClearancesPage } from "@/features/volunteers/pages/ClearancesPage"
 import { OrganizeServicePage } from "@/features/volunteers/pages/OrganizeServicePage"
 import { VolunteerListPage } from "@/features/volunteers/pages/VolunteerListPage"
@@ -108,6 +110,8 @@ export const routes: RouteObject[] = [
             element: <NewcomersPage />,
           },
           { path: "/voluntariado", element: <VolunteersPage /> },
+          { path: "/transporte", element: <TripsPage /> },
+          { path: "/transporte/:id", element: <PassengersPage /> },
           {
             path: "/administracion/voluntariado",
             element: <OrganizeServicePage />,

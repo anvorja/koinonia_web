@@ -1,6 +1,6 @@
 import { request } from "@/lib/api"
 
-export type Risk = "NONE" | "MINORS" | "VULNERABLE" | "MONEY"
+export type Risk = "NONE" | "MINORS" | "VULNERABLE" | "MONEY" | "DRIVING"
 
 export type ServiceStatus = "OPEN" | "CLOSED" | "CANCELLED"
 

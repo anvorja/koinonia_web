@@ -27,7 +27,7 @@ export function ClearancesPage() {
     <div className="space-y-8">
       <PageHeader
         title="Tareas delicadas"
-        description="Quién puede servir con niños, con personas vulnerables o con dinero. Ser miembro o estar bautizado no basta: habla antes con la persona."
+        description="Quién puede servir con niños, con personas vulnerables, con dinero o llevar personas en carro. Ser miembro o estar bautizado no basta: habla antes con la persona."
       />
       <RoleOnly
         allowed={account?.clearsVolunteers}
@@ -171,7 +171,7 @@ function Cleared({
         </Button>
         <ConfirmAction
           label="Quitar la autorización"
-          message={`${name} deja de servir ahora mismo en las tareas de este tipo, y le avisamos.`}
+          message={`${risk === "DRIVING" ? `Los viajes que ${name} publicó se cancelan en unos minutos y avisamos a los pasajeros.` : `${name} deja de servir ahora mismo en las tareas de este tipo, y le avisamos.`}`}
           confirmLabel="Sí, quitarla"
           pendingLabel="Guardando…"
           change={revoke}

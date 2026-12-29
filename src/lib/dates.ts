@@ -34,6 +34,14 @@ export const formatDate = (day: string) =>
 /** An hour of the church written without zone, as an instant. Colombia has no summer time. */
 export const churchTime = (local: string) => `${local}-05:00`
 
+/** The hour of an instant in the church's time, as HH:mm. */
+export const hourOf = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-GB", {
+    ...zone,
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+
 export const formatTime = (iso: string) => hour.format(new Date(iso))
 
 export function formatDay(iso: string, now = new Date()) {

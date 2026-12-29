@@ -4390,3 +4390,235 @@ describe("people who are new", () => {
     )
   })
 })
+
+describe("shared transport", () => {
+  const member = {
+    ...visitor,
+    displayName: "Marcela",
+    verification: "VERIFIED",
+    communityAccess: true,
+  }
+  const board = "/api/v1/community/trips"
+  const link = "https://chat.whatsapp.com/ABCDEF123456"
+  const trip = {
+    id: "t1",
+    driver: "Andrés",
+    event: "Culto",
+    eventStartsAt: "2099-01-04T15:00:00Z",
+    sector: "Meléndez",
+    leavesAt: "2099-01-04T14:00:00Z",
+    seats: 3,
+    spots: 2,
+    note: null,
+    receives: true,
+    ended: null,
+    endedWhy: null,
+    status: null,
+    places: null,
+    own: false,
+    waiting: 0,
+    inside: null,
+    version: 4,
+  }
+  const inside = {
+    meeting: "Portería de Unicentro",
+    car: "Renault gris",
+    phone: "+573001234567",
+    chat: link,
+  }
+  const signed = (
+    trips: object[],
+    more: Record<string, Reply> = {},
+    extra = {}
+  ) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, member] as Reply,
+    [`GET ${board}`]: [
+      200,
+      { trips, events: [], driving: false, need: null, ...extra },
+    ] as Reply,
+    ...more,
+  })
+  const sent = (
+    fetchMock: ReturnType<typeof open>,
+    method: string,
+    url: string
+  ) =>
+    fetchMock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => (init?.body ? JSON.parse(String(init.body)) : null))
+
+  it("lets someone ask for a place and shows where they meet only once confirmed", async () => {
+    const fetchMock = open(
+      "/transporte",
+      signed(
+        [
+          trip,
+          { ...trip, id: "t2", sector: "Lleno", spots: 0 },
+          {
+            ...trip,
+            id: "t3",
+            sector: "Ciudad Jardín",
+            status: "CONFIRMED",
+            places: 2,
+            inside,
+          },
+        ],
+        {
+          [`POST ${board}/t1/seat`]: [204, null],
+          [`DELETE ${board}/t3/seat`]: [204, null],
+        }
+      )
+    )
+    expect(
+      await screen.findByText("Vas en este viaje, con 2 cupos")
+    ).toBeVisible()
+    expect(screen.getAllByText("Punto de encuentro")).toHaveLength(1)
+    expect(
+      screen.getByRole("link", { name: "Cómo llegar a Portería de Unicentro" })
+    ).toHaveAttribute(
+      "href",
+      expect.stringContaining("query=Porter%C3%ADa%20de%20Unicentro")
+    )
+    expect(
+      screen.queryByRole("button", { name: "Pedir cupo desde Lleno" })
+    ).toBeNull()
+    expect(screen.getByText(/un pastor debe autorizarte/)).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Pedir cupo desde Meléndez" })
+    )
+    await userEvent.selectOptions(
+      screen.getByLabelText("Cupos que necesitas"),
+      "2"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Enviar" }))
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${board}/t1/seat`)).toEqual([
+        { places: 2, phone: "", message: "" },
+      ])
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Ya no voy" }))
+    await userEvent.click(screen.getByRole("button", { name: "Sí, ya no voy" }))
+    await waitFor(() =>
+      expect(sent(fetchMock, "DELETE", `${board}/t3/seat`)).toHaveLength(1)
+    )
+  })
+
+  it("says what is missing before travelling", async () => {
+    open("/transporte", signed([trip], {}, { need: "CONSENT" }))
+    expect(
+      await screen.findByRole("link", { name: "Ir a Privacidad" })
+    ).toBeVisible()
+    expect(screen.queryByRole("button", { name: /Pedir cupo/ })).toBeNull()
+  })
+
+  it("lets a driver offer the car, change it and end the trip", async () => {
+    const fetchMock = open(
+      "/transporte",
+      signed(
+        [{ ...trip, own: true, waiting: 1, inside }],
+        {
+          [`POST ${board}`]: [201, { id: "t9" }],
+          [`PUT ${board}/t1`]: [204, null],
+          [`POST ${board}/t1/closure`]: [204, null],
+        },
+        {
+          driving: true,
+          events: [
+            {
+              id: "e1",
+              title: "Vigilia",
+              startsAt: "2099-02-01T00:30:00Z",
+              endsAt: "2099-02-01T03:00:00Z",
+            },
+          ],
+        }
+      )
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ofrecer mi carro" })
+    )
+    await userEvent.selectOptions(screen.getByLabelText("Encuentro"), "e1")
+    // The day of the event in the time of the church, not in that of the server.
+    expect(screen.getByLabelText("Día de salida")).toHaveValue("2099-01-31")
+    fireEvent.change(screen.getByLabelText("Hora de salida"), {
+      target: { value: "18:30" },
+    })
+    await userEvent.type(screen.getByLabelText("Cupos"), "3")
+    await userEvent.click(screen.getByRole("button", { name: "Publicar" }))
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", board)).toMatchObject([
+        { eventId: "e1", leavesAt: "2099-01-31T18:30", seats: 3 },
+      ])
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Cambiar" })
+    )
+    expect(screen.getByLabelText("Hora de salida")).toHaveValue("09:00")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Guardar cambios" })
+    )
+    await waitFor(() =>
+      expect(sent(fetchMock, "PUT", `${board}/t1`)).toMatchObject([
+        { leavesAt: "2099-01-04T09:00", meeting: inside.meeting, version: 4 },
+      ])
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "El viaje terminó" })
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Sí, terminó" }))
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${board}/t1/closure`)).toEqual([
+        { version: 4 },
+      ])
+    )
+  })
+
+  it("lets a driver confirm who goes", async () => {
+    const person = {
+      accountId: "p1",
+      name: "Camilo",
+      code: "AB12",
+      places: 1,
+      status: "ASKED",
+      message: "Llevo una maleta",
+      phone: null,
+    }
+    const fetchMock = open(
+      "/transporte/t1",
+      signed([{ ...trip, own: true, waiting: 1, inside }], {
+        [`GET ${board}/t1/people`]: [
+          200,
+          [
+            person,
+            {
+              ...person,
+              accountId: "p2",
+              name: "Rebeca",
+              status: "CONFIRMED",
+              phone: "+573110000000",
+            },
+          ],
+        ],
+        [`POST ${board}/t1/people/p1/answer`]: [204, null],
+        [`DELETE ${board}/t1/people/p2`]: [204, null],
+      })
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Confirmar a Camilo" })
+    )
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${board}/t1/people/p1/answer`)).toEqual([
+        { accepted: true },
+      ])
+    )
+    expect(screen.getByRole("link", { name: "+573110000000" })).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Quitar del viaje" })
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Sí, quitar" }))
+    await waitFor(() =>
+      expect(sent(fetchMock, "DELETE", `${board}/t1/people/p2`)).toHaveLength(1)
+    )
+  })
+})

@@ -144,6 +144,21 @@ export function HomePage() {
           )}
           {account?.communityAccess && (
             <section className="max-w-prose space-y-4">
+              <h2 className="text-2xl font-bold">Transporte</h2>
+              <p>
+                Pide un cupo en el carro de alguien de la comunidad para ir a un
+                encuentro.
+              </p>
+              <Link
+                to="/transporte"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Ver los viajes
+              </Link>
+            </section>
+          )}
+          {account?.communityAccess && (
+            <section className="max-w-prose space-y-4">
               <h2 className="text-2xl font-bold">Cerca de Ti</h2>
               <p>
                 Mira quién de la comunidad vive en tu cuadra o en tu barrio. En
