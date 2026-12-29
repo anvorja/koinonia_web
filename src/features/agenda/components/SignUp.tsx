@@ -10,6 +10,7 @@ import {
   useSignUpChange,
 } from "@/features/agenda/hooks/useSignUps"
 import { useAuth } from "@/hooks/useAuth"
+import { isTechnical } from "@/lib/people"
 
 const needs: Record<SignUpNeed, { text: string; to: string; label: string }> = {
   NAME: {
@@ -37,7 +38,7 @@ function spotsLeft(spots: number | null) {
 
 /** Only for an event that takes people, or where this person already has a place. */
 export function SignUp({ event }: { event: ChurchEvent }) {
-  const { status } = useAuth()
+  const { status, account } = useAuth()
   const own = useOwnSignUps().data
   const change = useSignUpChange()
   const [asked, setAsked] = useState(false)
@@ -55,7 +56,7 @@ export function SignUp({ event }: { event: ChurchEvent }) {
         </Link>
       )
     }
-    if (!own) return null
+    if (!own || isTechnical(account)) return null
     if (signedUp) {
       return (
         <Button

@@ -26,12 +26,8 @@ export function useMainItems() {
       label: "Inicio",
       Icon: House,
     },
-    ...(isTechnical(account)
-      ? []
-      : [
-          { to: "/primeros-pasos", label: "Primeros Pasos", Icon: Footprints },
-          { to: "/agenda", label: "Agenda", Icon: CalendarDays },
-        ]),
+    { to: "/primeros-pasos", label: "Primeros Pasos", Icon: Footprints },
+    { to: "/agenda", label: "Agenda", Icon: CalendarDays },
     ...(account?.communityAccess
       ? [{ to: "/comunidad/talentos", label: "Talentos", Icon: HandHelping }]
       : []),
@@ -43,8 +39,13 @@ export function useMainItems() {
 export function useSideItems() {
   const { account } = useAuth()
   const items = useMainItems().filter(({ to }) => to !== "/perfil")
-  if (account && !isTechnical(account))
-    items.push({ to: "/oracion", label: "Oración", Icon: HandHeart })
+  if (account) items.push({ to: "/oracion", label: "Oración", Icon: HandHeart })
+  if (isTechnical(account))
+    items.push({
+      to: "/comunidad/cerca",
+      label: "Cerca de Ti",
+      Icon: MapPinned,
+    })
   if (account?.communityAccess) {
     items.push(
       { to: "/grupos", label: "Grupos en hogares", Icon: UsersRound },

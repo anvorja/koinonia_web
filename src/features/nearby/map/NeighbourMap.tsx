@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import type { GeoJSONSource, Map } from "maplibre-gl"
-import type { Neighbour, Place } from "@/features/nearby/api/nearby"
-import { pointKey } from "@/features/nearby/labels"
+import type { Place, Watched } from "@/features/nearby/api/nearby"
+import { CITY, pointKey } from "@/features/nearby/labels"
 import { MapFrame } from "@/features/nearby/map/MapFrame"
 import { useMap } from "@/features/nearby/map/useMap"
 
@@ -21,8 +21,8 @@ const collection = (features: ReturnType<typeof at>[]) => ({
 /** One soft circle for each point, never a pin: it is an area, not a door. */
 function draw(
   map: Map,
-  home: Place,
-  found: Neighbour[],
+  home: Place | null,
+  found: Watched[],
   selected: string | null,
   dark: boolean
 ) {
@@ -45,7 +45,8 @@ function draw(
   const text = dark ? "#f2f3f3" : "#0c0d0d"
   const halo = dark ? "#070808" : "#ffffff"
   map.addSource("people", { type: "geojson", data: people })
-  map.addSource("home", { type: "geojson", data: collection([at(home, {})]) })
+  if (home)
+    map.addSource("home", { type: "geojson", data: collection([at(home, {})]) })
   map.addLayer({
     id: "people",
     type: "circle",
@@ -86,6 +87,7 @@ function draw(
       "text-halo-width": 1.5,
     },
   })
+  if (!home) return
   map.addLayer({
     id: "home",
     type: "circle",
@@ -117,8 +119,8 @@ function draw(
   })
 }
 
-function byPoint(found: Neighbour[]) {
-  const points = new globalThis.Map<string, Neighbour[]>()
+function byPoint(found: Watched[]) {
+  const points = new globalThis.Map<string, Watched[]>()
   for (const each of found) {
     const key = pointKey(each)
     points.set(key, [...(points.get(key) ?? []), each])
@@ -129,18 +131,22 @@ function byPoint(found: Neighbour[]) {
 export default function NeighbourMap({
   home,
   found,
-  meters,
+  meters = 0,
   selected,
   onSelect,
 }: {
-  home: Place
-  found: Neighbour[]
+  /** Null for who looks at the whole city without a home on it. */
+  home: Place | null
+  found: Watched[]
   /** How far the search goes. */
-  meters: number
+  meters?: number
   selected: string | null
   onSelect: (point: string | null) => void
 }) {
-  const { container, map, styled, failed, dark } = useMap(home, 14)
+  const { container, map, styled, failed, dark } = useMap(
+    home ?? CITY,
+    home ? 14 : 11
+  )
 
   useEffect(() => {
     // Also after a change of theme, which empties the map.
@@ -148,7 +154,7 @@ export default function NeighbourMap({
   }, [map, styled, home, found, selected, dark])
 
   useEffect(() => {
-    if (!map) return
+    if (!map || !home) return
     const tall = meters / 111_195
     const wide = tall / Math.cos((home.latitude * Math.PI) / 180)
     map.fitBounds(
@@ -159,6 +165,21 @@ export default function NeighbourMap({
       { padding: 24, maxZoom: 17, animate: false }
     )
   }, [map, home, meters])
+
+  useEffect(() => {
+    if (!map || home || found.length === 0) return
+    const south = Math.min(...found.map(({ point }) => point.latitude))
+    const north = Math.max(...found.map(({ point }) => point.latitude))
+    const west = Math.min(...found.map(({ point }) => point.longitude))
+    const east = Math.max(...found.map(({ point }) => point.longitude))
+    map.fitBounds(
+      [
+        [west, south],
+        [east, north],
+      ],
+      { padding: 48, maxZoom: 15, animate: false }
+    )
+  }, [map, home, found])
 
   useEffect(() => {
     if (!map) return
@@ -180,7 +201,7 @@ export default function NeighbourMap({
       container={container}
       map={map}
       failed={failed}
-      label="Mapa de quienes viven cerca. La lista tiene lo mismo."
+      label="Mapa de personas de la comunidad. La lista tiene lo mismo."
       className="h-[min(24rem,50svh)] lg:h-[min(40rem,70svh)]"
     />
   )

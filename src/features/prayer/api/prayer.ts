@@ -103,6 +103,10 @@ export const deletePrayer = (id: string) =>
 
 export const fetchWaitingPrayers = () => request<WaitingPrayer[]>(queue)
 
+/** What the community reads now, for who may take it away. */
+export const fetchPublishedPrayers = () =>
+  request<WaitingPrayer[]>(`${queue}/published`)
+
 export const publishPrayer = ({ id, version }: Versioned) =>
   request<null>(`${queue}/${id}/publication`, {
     method: "POST",

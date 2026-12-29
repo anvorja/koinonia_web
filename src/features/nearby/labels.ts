@@ -1,4 +1,4 @@
-import type { Closeness, Neighbour } from "@/features/nearby/api/nearby"
+import type { Closeness, Place, Watched } from "@/features/nearby/api/nearby"
 
 export const ranges: { value: Closeness; label: string }[] = [
   { value: "STEPS", label: "Mi cuadra" },
@@ -25,5 +25,8 @@ export const rangeMeters: Record<Closeness, number> = {
 }
 
 /** People of the same building share the point. */
-export const pointKey = ({ point }: Neighbour) =>
+export const pointKey = ({ point }: Pick<Watched, "point">) =>
   `${point.latitude},${point.longitude}`
+
+/** Where a map opens when it has no better place. */
+export const CITY: Place = { latitude: 3.4372, longitude: -76.5225 }

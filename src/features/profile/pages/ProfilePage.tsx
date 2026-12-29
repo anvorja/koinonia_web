@@ -45,7 +45,7 @@ export function ProfilePage() {
               </h2>
               <p className="max-w-prose">
                 {technical
-                  ? "Esta cuenta es solo para administrar: no aparece ni participa en la comunidad."
+                  ? "Con esta cuenta cuidas la comunidad, pero no apareces ni participas."
                   : "Mira lo que la iglesia tiene de ti y decide quién lo ve."}
               </p>
               <div className="flex flex-wrap gap-3">

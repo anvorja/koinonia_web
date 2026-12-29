@@ -3132,29 +3132,106 @@ describe("the account that runs the platform", () => {
     ],
   }
 
-  it("only sees the administration and never asks to be verified", async () => {
+  it("looks at the community without being asked to take part", async () => {
     const fetchMock = open("/inicio", boss)
     expect(
       await screen.findByRole("heading", {
-        name: "Esta cuenta es solo para administrar",
+        name: "Cuidas la comunidad sin participar",
       })
     ).toBeVisible()
     expect(screen.queryByText("Todo a su tiempo")).toBeNull()
-    expect(screen.queryByRole("link", { name: "Oración" })).toBeNull()
-    expect(screen.queryByRole("link", { name: "Agenda" })).toBeNull()
-    expect(
-      fetchMock.mock.calls.some(([url]) =>
-        /\/community\/|connections|assigned-visits|me\/(data|family)$/.test(url)
-      )
-    ).toBe(false)
+    expect(screen.getAllByRole("link", { name: "Agenda" })[0]).toBeVisible()
+    const asked = fetchMock.mock.calls.map(([url]) => url)
+    for (const place of ["/community/", "connections", "assigned-visits"])
+      expect(asked.filter((url) => url.includes(place))).toEqual([])
   })
 
-  it("does not open what is of the community", async () => {
-    const fetchMock = open("/comunidad/cerca", boss)
+  it("does not open where people take part", async () => {
+    open("/oracion/mias", boss)
     expect(await screen.findByText(/con tu cuenta personal/)).toBeVisible()
-    expect(fetchMock.mock.calls.some(([url]) => url.includes("nearby"))).toBe(
-      false
+  })
+
+  it("takes away a prayer that the community already reads", async () => {
+    const fetchMock = open("/oracion", {
+      ...boss,
+      "GET /api/v1/admin/prayers/published": [
+        200,
+        [
+          {
+            id: "p1",
+            audience: "COMMUNITY",
+            text: "Por mi vecina Rosa",
+            thanks: null,
+            author: "Ana",
+            anonymous: false,
+            own: false,
+            flagged: false,
+            createdAt: "2026-12-28T15:00:00Z",
+            version: 2,
+          },
+        ],
+      ],
+      "POST /api/v1/admin/prayers/p1/return": [204, null],
+    })
+    expect(await screen.findByText("Por mi vecina Rosa")).toBeVisible()
+    expect(screen.queryByRole("link", { name: "Tus peticiones" })).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: "Guardar en mi lista" })
+    ).toBeNull()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Quitar de la comunidad" })
     )
+    await userEvent.type(
+      screen.getByLabelText("¿Por qué la quitas?"),
+      "Nombra a otra persona"
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Quitar de la comunidad" })
+    )
+    const sent = fetchMock.mock.calls.find(([url]) => url.endsWith("/return"))
+    expect(JSON.parse(String(sent?.[1]?.body))).toEqual({
+      version: 2,
+      reason: "Nombra a otra persona",
+    })
+  })
+
+  it("sees who appears on the map without marking a home", async () => {
+    const fetchMock = open("/comunidad/cerca", {
+      ...boss,
+      "GET /api/v1/admin/nearby": [
+        200,
+        {
+          people: [
+            {
+              accountId: "a1",
+              displayName: "Ana",
+              neighborhood: "Meléndez",
+              point: { latitude: 3.37, longitude: -76.53 },
+            },
+            {
+              accountId: "a2",
+              displayName: "Beto",
+              neighborhood: null,
+              point: { latitude: 3.45, longitude: -76.52 },
+            },
+          ],
+          more: false,
+        },
+      ],
+    })
+    expect(
+      await screen.findByRole("heading", { name: "2 personas" })
+    ).toBeVisible()
+    await userEvent.type(
+      screen.getByLabelText("Buscar por nombre o barrio"),
+      "melendez"
+    )
+    expect(screen.getByText("Ana")).toBeVisible()
+    expect(screen.queryByText("Beto")).toBeNull()
+    expect(screen.queryByText(/Tu casa/)).toBeNull()
+    expect(
+      fetchMock.mock.calls.some(([url]) => url.includes("/me/nearby"))
+    ).toBe(false)
   })
 
   it("keeps only the security of the account in its profile", async () => {
