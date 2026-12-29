@@ -18,7 +18,8 @@ export function SecondFactorNotice() {
         <h2 className="text-xl font-semibold">Confirma que eres tú</h2>
         <p>
           Tu rol cuida información de otras personas. Confirma tu ingreso con el
-          código de tu app de autenticación. Si es la primera vez, te ayudamos a
+          código de tu app de autenticación. Se hace en cada dispositivo, aunque
+          ya lo hayas hecho en otro. Si es la primera vez, te ayudamos a
           configurarla.
         </p>
         {sections.length > 0 && (

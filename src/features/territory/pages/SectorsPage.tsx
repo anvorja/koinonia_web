@@ -1,9 +1,8 @@
 import { useState } from "react"
-import { cn } from "cn"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { RoleOnly } from "@/features/office/components/RoleOnly"
 import type { Sector } from "@/features/territory/api/territory"
 import { SectorForm } from "@/features/territory/components/SectorForm"
@@ -18,14 +17,6 @@ export function SectorsPage() {
       <PageHeader
         title="Barrios de cada sector"
         description="Cada coordinador territorial ve solo las cifras de los barrios de su sector."
-        actions={
-          <Link
-            to="/administracion/cobertura"
-            className={cn(buttonVariants({ variant: "outline" }))}
-          >
-            Dónde faltan grupos
-          </Link>
-        }
       />
       <RoleOnly
         allowed={account?.seesWholeCity}

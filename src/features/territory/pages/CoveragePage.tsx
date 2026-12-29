@@ -108,8 +108,8 @@ function Found({ summary }: { summary: Summary }) {
         </Block>
       )}
       <p className="text-sm text-muted-foreground">
-        Calculado el {formatDate(dayOf(summary.at))}, {formatTime(summary.at)}.
-        Mapa: {summary.source}
+        Mapa: {summary.source} Calculado el {formatDate(dayOf(summary.at))},{" "}
+        {formatTime(summary.at)}
       </p>
     </div>
   )
