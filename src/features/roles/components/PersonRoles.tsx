@@ -14,6 +14,9 @@ import { dayOf, formatDate } from "@/lib/dates"
 import { roleLabels, rolesToOffer } from "@/lib/roles"
 import type { Role } from "@/lib/roles"
 
+const suspensionEnd = (lastDay: string | null) =>
+  lastDay ? ` hasta el ${formatDate(lastDay)}` : ""
+
 export function PersonRoles({
   person,
   grantable,
@@ -56,7 +59,7 @@ export function PersonRoles({
           <p className="max-w-prose break-words">
             <span className="font-medium">Cuenta suspendida</span>
             {person.suspension &&
-              ` desde el ${formatDate(dayOf(person.suspension.since))}. Motivo: ${person.suspension.reason}`}
+              ` desde el ${formatDate(dayOf(person.suspension.since))}${suspensionEnd(person.suspension.lastDay)}. Motivo: ${person.suspension.reason}`}
           </p>
         )}
         {person.superAdmin && (

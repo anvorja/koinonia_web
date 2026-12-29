@@ -24,6 +24,10 @@ const plainDate = new Intl.DateTimeFormat("es-CO", {
 /** Today in the church's time, as YYYY-MM-DD. */
 export const today = () => dayKey.format(new Date())
 
+/** The day of the church so many days from now, as YYYY-MM-DD. */
+export const dayAhead = (days: number) =>
+  dayKey.format(new Date(Date.now() + days * 86_400_000))
+
 /** The day of an instant in the church's time, as YYYY-MM-DD. */
 export const dayOf = (iso: string) => dayKey.format(new Date(iso))
 

@@ -11,6 +11,7 @@ import {
 import userEvent from "@testing-library/user-event"
 import { RouterProvider, createMemoryRouter } from "react-router"
 import { describe, expect, it, vi } from "vitest"
+import { dayAhead } from "@/lib/dates"
 import { routes } from "@/app/routes"
 import { THEME_KEY } from "@/lib/theme"
 import { AuthProvider } from "@/providers/AuthProvider"
@@ -937,7 +938,36 @@ describe("account protection", () => {
       expect(screen.queryByLabelText("Motivo")).not.toBeInTheDocument()
     )
     const put = fetchMock.mock.calls.find(([, o]) => o?.method === "PUT")
-    expect(put?.[1]?.body).toBe('{"reason":"Cuenta robada"}')
+    expect(put?.[1]?.body).toBe('{"reason":"Cuenta robada","lastDay":null}')
+  })
+
+  it("suspends an account until a day", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      [`GET ${people}?query=`]: [200, [ana]],
+      [`PUT ${people}/a1/suspension`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Más opciones de Ana" })
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Suspender la cuenta de Ana" })
+    )
+    await userEvent.type(screen.getByLabelText("Motivo"), "Pausa")
+    const length = screen.getByLabelText("¿Por cuánto tiempo?")
+    await userEvent.selectOptions(length, "Hasta una fecha")
+    expect(screen.getByRole("button", { name: "Suspender" })).toBeDisabled()
+    await userEvent.selectOptions(length, "Una semana")
+    expect(screen.getByText(/Podrá ingresar de nuevo después/)).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Suspender" }))
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Motivo")).not.toBeInTheDocument()
+    )
+    const put = fetchMock.mock.calls.find(([, o]) => o?.method === "PUT")
+    expect(put?.[1]?.body).toBe(
+      JSON.stringify({ reason: "Pausa", lastDay: dayAhead(7) })
+    )
   })
 
   it("shows why an account is suspended and only offers to reactivate it", async () => {
@@ -950,12 +980,18 @@ describe("account protection", () => {
           {
             ...ana,
             suspended: true,
-            suspension: { reason: "Robada", since: "2026-12-25T12:00:00Z" },
+            suspension: {
+              reason: "Robada",
+              since: "2026-12-25T12:00:00Z",
+              lastDay: "2027-01-05",
+            },
           },
         ],
       ],
     })
-    expect(await screen.findByText(/Motivo: Robada/)).toBeVisible()
+    expect(
+      await screen.findByText(/hasta el 5 de enero de 2027. Motivo: Robada/)
+    ).toBeVisible()
     expect(
       screen.getByRole("button", { name: "Reactivar la cuenta de Ana" })
     ).toBeVisible()
