@@ -26,6 +26,20 @@ export type Relative = {
   kind: TieKind
   status: "PENDING" | "CONFIRMED"
   sent: boolean
+  /** Since when it counts. */
+  since: string | null
+  /** A correction that waits for one of the two. */
+  change: { kind: TieKind; sent: boolean } | null
+}
+
+export type Past = {
+  id: string
+  /** The other person, or the home. */
+  name: string | null
+  /** Null for a home. */
+  kind: TieKind | null
+  since: string
+  until: string
 }
 
 export type Resident = {
@@ -55,9 +69,12 @@ export type Family = {
   /** What the caller still has to do before taking part. */
   needs: "VERIFICATION" | "CONSENT" | "ADULT" | null
   relatives: Relative[]
-  home: { name: string; residents: Resident[] } | null
+  /** The date is when the caller entered. */
+  home: { name: string; since: string; residents: Resident[] } | null
   invitations: { id: string; home: string; by: string | null }[]
   minors: OwnMinor[]
+  /** What ended in the last year. */
+  past: Past[]
 }
 
 export type MinorDraft = {
@@ -98,6 +115,8 @@ const own = "/api/v1/me/family"
 const cases = "/api/v1/admin/minors"
 const post = (path: string, body: object) =>
   request<null>(path, { method: "POST", body })
+const put = (path: string, body: object) =>
+  request<null>(path, { method: "PUT", body })
 const remove = (path: string) => request<null>(path, { method: "DELETE" })
 
 type Answer = { id: string; accepted: boolean }
@@ -110,6 +129,13 @@ export const answerRelative = ({ id, accepted }: Answer) =>
   post(`${own}/relatives/${id}/answer`, { accepted })
 export const endRelative = (id: string) => remove(`${own}/relatives/${id}`)
 
+export const correctRelative = ({ id, kind }: { id: string; kind: TieKind }) =>
+  post(`${own}/relatives/${id}/correction`, { kind })
+export const answerCorrection = ({ id, accepted }: Answer) =>
+  post(`${own}/relatives/${id}/correction/answer`, { accepted })
+export const deletePast = (id: string) => remove(`${own}/history/${id}`)
+
+export const renameHome = (name: string) => put(`${own}/home`, { name })
 export const openHome = (name: string) => post(`${own}/home`, { name })
 export const inviteHome = (code: string) =>
   post(`${own}/home/invitations`, { code })
@@ -146,3 +172,11 @@ export const rejectMinor = ({
 }) => post(`${cases}/${id}/rejection`, body)
 export const endMinor = ({ id, reason }: { id: string; reason: string }) =>
   post(`${cases}/${id}/end`, { reason })
+
+/** The requests that wait for the caller. */
+export const waitingFamily = ({ invitations, relatives }: Family) =>
+  invitations.length +
+  relatives.filter(
+    ({ sent, status, change }) =>
+      (status === "PENDING" && !sent) || (change !== null && !change.sent)
+  ).length

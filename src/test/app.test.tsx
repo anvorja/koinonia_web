@@ -2684,6 +2684,8 @@ describe("family", () => {
     kind: "STEP_PARENT",
     status: "PENDING",
     sent: false,
+    since: null,
+    change: null,
   }
   const minor = {
     id: "m1",
@@ -2710,6 +2712,7 @@ describe("family", () => {
     home: null,
     invitations: [],
     minors: [],
+    past: [],
   }
   const signedIn = (family: object): Record<string, Reply> => ({
     "GET /bff/session": session(true),
@@ -2812,7 +2815,11 @@ describe("family", () => {
 
   it("offers to bring only a minor who is not at home yet", async () => {
     const child = { ...me, id: "h2", name: "Sofía", minor: true, self: false }
-    const home = { name: "Casa Ejemplo", residents: [me] }
+    const home = {
+      name: "Casa Ejemplo",
+      since: "2026-10-01T15:00:00Z",
+      residents: [me],
+    }
     const first = open("/perfil/familia", signedIn({ home, minors: [minor] }))
     expect(
       await screen.findByRole("button", { name: "Agregar a Sofía Prueba" })
@@ -2880,8 +2887,85 @@ describe("family", () => {
     )
   })
 
-  it("tells at home that someone waits", async () => {
-    open("/inicio", signedIn({ relatives: [relative] }))
+  const confirmed = {
+    ...relative,
+    status: "CONFIRMED",
+    since: "2026-10-01T15:00:00Z",
+  }
+
+  it("corrects a tie with the agreement of the other person", async () => {
+    const fetchMock = open("/perfil/familia", {
+      ...signedIn({ relatives: [confirmed] }),
+      [`POST ${own}/relatives/r1/correction`]: [204, null],
+    })
+    expect(
+      await screen.findByText("Desde el 1 de octubre de 2026")
+    ).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Corregir el parentesco con Paola" })
+    )
+    const send = screen.getByRole("button", { name: "Pedir que confirme" })
+    expect(send).toBeDisabled()
+    await userEvent.selectOptions(
+      screen.getByLabelText("¿Qué es de ti?"),
+      "Padre o madre"
+    )
+    await userEvent.click(send)
+    await waitFor(() =>
+      expect(sent(fetchMock, `${own}/relatives/r1/correction`)).toEqual({
+        kind: "PARENT",
+      })
+    )
+  })
+
+  it.each([
+    [false, "Confirmar cambio: Paola", true],
+    [true, "Cancelar cambio", false],
+  ])("answers a correction (own: %s)", async (mine, button, accepted) => {
+    const fetchMock = open("/perfil/familia", {
+      ...signedIn({
+        relatives: [{ ...confirmed, change: { kind: "PARENT", sent: mine } }],
+      }),
+      [`POST ${own}/relatives/r1/correction/answer`]: [204, null],
+    })
+    await userEvent.click(await screen.findByRole("button", { name: button }))
+    await waitFor(() =>
+      expect(sent(fetchMock, `${own}/relatives/r1/correction/answer`)).toEqual({
+        accepted,
+      })
+    )
+  })
+
+  it("shows what ended and deletes it after asking", async () => {
+    const past = {
+      id: "p1",
+      name: "Casa Vieja",
+      kind: null,
+      since: "2026-01-05T15:00:00Z",
+      until: "2026-10-01T15:00:00Z",
+    }
+    const fetchMock = open("/perfil/familia", {
+      ...signedIn({ past: [past] }),
+      [`DELETE ${own}/history/p1`]: [204, null],
+    })
+    expect(
+      await screen.findByText("Del 5 de enero de 2026 al 1 de octubre de 2026")
+    ).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Borrar" }))
+    await userEvent.click(screen.getByRole("button", { name: "Sí, borrar" }))
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        `${own}/history/p1`,
+        expect.objectContaining({ method: "DELETE" })
+      )
+    )
+  })
+
+  it.each([
+    { relatives: [relative] },
+    { relatives: [{ ...confirmed, change: { kind: "PARENT", sent: false } }] },
+  ])("tells at home that someone waits", async (waiting) => {
+    open("/inicio", signedIn(waiting))
     expect(
       await screen.findByText("Tienes una solicitud de familia u hogar")
     ).toBeVisible()

@@ -9,18 +9,20 @@ import {
   inviteHome,
   leaveHome,
   openHome,
+  renameHome,
 } from "@/features/family/api/family"
 import type { Family, OwnMinor, Resident } from "@/features/family/api/family"
 import { YesOrNo } from "@/features/family/components/YesOrNo"
 import { useFamilyChange } from "@/features/family/hooks/useFamily"
 import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
+import { dayOf, formatDate } from "@/lib/dates"
 
 export function Household({
   family: { home, invitations, minors, needs },
 }: {
   family: Family
 }) {
-  const [writing, setWriting] = useState(false)
+  const [writing, setWriting] = useState<"add" | "rename" | null>(null)
   const ready = needs === null
   return (
     <section className="max-w-3xl space-y-4">
@@ -31,6 +33,11 @@ export function Household({
         <p className="max-w-prose">
           Quiénes viven juntos, sean familia o no. No guardamos la dirección.
         </p>
+        {home && (
+          <p className="text-muted-foreground">
+            Estás aquí desde el {formatDate(dayOf(home.since))}
+          </p>
+        )}
       </div>
       {invitations.length > 0 && (
         <ul className="divide-y panel px-5">
@@ -71,12 +78,23 @@ export function Household({
         />
       )}
       {writing ? (
-        <HomeForm inviting={home !== null} onClose={() => setWriting(false)} />
+        <HomeForm
+          purpose={writing === "rename" ? "rename" : home ? "invite" : "open"}
+          initial={writing === "rename" ? (home?.name ?? "") : ""}
+          onClose={() => setWriting(null)}
+        />
       ) : (
         ready && (
-          <Button variant="outline" onClick={() => setWriting(true)}>
-            {home ? "Invitar a un adulto" : "Crear un hogar"}
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="outline" onClick={() => setWriting("add")}>
+              {home ? "Invitar a un adulto" : "Crear un hogar"}
+            </Button>
+            {home && (
+              <Button variant="outline" onClick={() => setWriting("rename")}>
+                Cambiar el nombre
+              </Button>
+            )}
+          </div>
         )
       )}
     </section>
@@ -148,16 +166,25 @@ function BringMinors({ minors }: { minors: OwnMinor[] }) {
   )
 }
 
-/** Names a new home, or invites someone to the one there is. */
+const purposes = {
+  open: { change: openHome, action: "Crear" },
+  rename: { change: renameHome, action: "Guardar" },
+  invite: { change: inviteHome, action: "Invitar" },
+}
+
+/** Names a home, or invites someone to the one there is. */
 function HomeForm({
-  inviting,
+  purpose,
+  initial,
   onClose,
 }: {
-  inviting: boolean
+  purpose: keyof typeof purposes
+  initial: string
   onClose: () => void
 }) {
-  const [text, setText] = useState("")
-  const send = useFamilyChange(inviting ? inviteHome : openHome)
+  const [text, setText] = useState(initial)
+  const inviting = purpose === "invite"
+  const send = useFamilyChange(purposes[purpose].change)
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!send.isPending) send.mutate(text.trim(), { onSuccess: onClose })
@@ -184,8 +211,11 @@ function HomeForm({
       />
       <FormResult error={send.error} />
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={send.isPending || !text.trim()}>
-          {send.isPending ? "Guardando…" : inviting ? "Invitar" : "Crear"}
+        <Button
+          type="submit"
+          disabled={send.isPending || !text.trim() || text.trim() === initial}
+        >
+          {send.isPending ? "Guardando…" : purposes[purpose].action}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
           Volver
