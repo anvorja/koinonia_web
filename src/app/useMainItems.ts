@@ -8,6 +8,7 @@ import {
   HeartHandshake,
   House,
   MapPinned,
+  Siren,
   UserRound,
   UsersRound,
 } from "lucide-react"
@@ -42,7 +43,8 @@ export function useSideItems() {
       { to: "/voluntariado", label: "Voluntariado", Icon: HeartHandshake },
       { to: "/transporte", label: "Transporte", Icon: CarFront },
       { to: "/donaciones", label: "Donaciones y préstamos", Icon: Gift },
-      { to: "/comunidad/cerca", label: "Cerca de Ti", Icon: MapPinned }
+      { to: "/comunidad/cerca", label: "Cerca de Ti", Icon: MapPinned },
+      { to: "/emergencias", label: "Emergencias", Icon: Siren }
     )
   }
   return items
