@@ -39,6 +39,8 @@ const visitor = {
   attendsReports: false,
   reviewsPrayers: false,
   approvesGroups: false,
+  organizesService: false,
+  clearsVolunteers: false,
   editsAgenda: false,
   writesWelcome: false,
   approvesWelcome: false,
@@ -55,6 +57,8 @@ const pastor = {
   attendsReports: true,
   reviewsPrayers: true,
   approvesGroups: true,
+  organizesService: true,
+  clearsVolunteers: true,
   editsAgenda: true,
   writesWelcome: true,
   approvesWelcome: true,
@@ -3435,6 +3439,7 @@ describe("groups", () => {
     hosting: false,
     proposed: false,
     waiting: 0,
+    chat: null,
     version: 3,
   }
   const board = "/api/v1/community/groups"
@@ -3797,6 +3802,42 @@ describe("groups", () => {
     )
   })
 
+  it("shows the WhatsApp group to who is in, and lets the leader set it", async () => {
+    const link = "https://chat.whatsapp.com/ABCDEF123456"
+    const fetchMock = open(
+      "/grupos/mios",
+      signedIn(member, {
+        [`GET ${mine}`]: [
+          200,
+          [
+            { ...own, status: "IN", chat: link },
+            { ...own, id: "g2", name: "Sur", leading: true },
+          ],
+        ],
+        "PUT /api/v1/groups/g2/chat": [204, null],
+      })
+    )
+    const open1 = await screen.findByRole("link", {
+      name: "Abrir el grupo de WhatsApp de Grupo Prueba",
+    })
+    expect(open1).toHaveAttribute("href", link)
+    expect(open1).toHaveAttribute("rel", "noopener noreferrer")
+    expect(screen.getByText(/verán tu número/)).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Grupo de WhatsApp" })
+    )
+    await userEvent.type(
+      screen.getByLabelText("Enlace del grupo de WhatsApp"),
+      link
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "PUT", "/api/v1/groups/g2/chat")).toEqual([
+        { link },
+      ])
+    )
+  })
+
   it("lets a pastor approve only with a home, and never their own", async () => {
     const queue = "/api/v1/admin/groups"
     const waiting = {
@@ -3833,6 +3874,301 @@ describe("groups", () => {
       expect(calls(fetchMock, "POST", `${queue}/g1/approval`)).toEqual([
         { version: 1 },
       ])
+    )
+  })
+})
+
+describe("volunteering", () => {
+  const member = {
+    ...visitor,
+    displayName: "Marcela",
+    verification: "VERIFIED",
+    communityAccess: true,
+  }
+  const signedIn = (account: object, replies: Record<string, Reply>) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    ...replies,
+  })
+  const calls = (mock: ReturnType<typeof open>, method: string, url: string) =>
+    mock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => (init?.body ? JSON.parse(init.body as string) : null))
+  const board = "/api/v1/community/services"
+  const desk = "/api/v1/admin/services"
+  const clearances = "/api/v1/admin/clearances"
+  const link = "https://chat.whatsapp.com/ABCDEF123456"
+  const described = {
+    ministry: "Alabanza",
+    title: "Coro",
+    tasks: "Acompañar los ensayos",
+    needs: null,
+    schedule: "Sábados",
+    place: "Sede",
+    capacity: 3,
+    until: "2027-02-01",
+    chat: null,
+    risk: "NONE",
+    endedWhy: null,
+  }
+  const service = {
+    ...described,
+    id: "s1",
+    leaders: ["Lucía"],
+    spots: 2,
+    receives: true,
+    ended: null,
+    status: null,
+    leading: false,
+    cleared: true,
+  }
+  const organized = {
+    ...described,
+    id: "s1",
+    ministryId: "m1",
+    status: "OPEN",
+    assigned: 1,
+    waiting: 1,
+    version: 4,
+  }
+
+  it("lets someone offer themselves and shows WhatsApp only to who serves", async () => {
+    const fetchMock = open(
+      "/voluntariado",
+      signedIn(member, {
+        [`GET ${board}`]: [
+          200,
+          {
+            services: [
+              { ...service, risk: "MINORS", cleared: false },
+              { ...service, id: "s2", title: "Lleno", spots: 0 },
+              {
+                ...service,
+                id: "s3",
+                title: "Café",
+                status: "ASSIGNED",
+                chat: link,
+              },
+            ],
+            cleared: [
+              { risk: "MONEY", until: "2027-06-01", basis: "Entrevista hecha" },
+            ],
+            need: null,
+          },
+        ],
+        [`POST ${board}/s1/candidacy`]: [204, null],
+        [`DELETE ${board}/s3/candidacy`]: [204, null],
+      })
+    )
+    expect(await screen.findByText("Estás sirviendo aquí")).toBeVisible()
+    expect(screen.getAllByRole("link", { name: /WhatsApp/ })).toHaveLength(1)
+    expect(screen.getByText("Entrevista hecha")).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Ofrecerme para Lleno" })
+    ).toBeNull()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ofrecerme para Coro" })
+    )
+    expect(screen.getByText(/un pastor hablará primero contigo/)).toBeVisible()
+    await userEvent.type(
+      screen.getByLabelText("Mensaje para quien lidera (opcional)"),
+      "Canto"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Enviar" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", `${board}/s1/candidacy`)).toEqual([
+        { message: "Canto" },
+      ])
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Dejar de servir aquí" })
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Sí, dejar de servir" })
+    )
+    await waitFor(() =>
+      expect(calls(fetchMock, "DELETE", `${board}/s3/candidacy`)).toHaveLength(
+        1
+      )
+    )
+  })
+
+  it("says what is missing before offering oneself", async () => {
+    open(
+      "/voluntariado",
+      signedIn(member, {
+        [`GET ${board}`]: [
+          200,
+          { services: [service], cleared: [], need: "ADULT" },
+        ],
+      })
+    )
+    expect(
+      await screen.findByRole("link", { name: "Ir a Tus datos" })
+    ).toBeVisible()
+    expect(screen.queryByRole("button", { name: /Ofrecerme/ })).toBeNull()
+  })
+
+  it("lets a ministry leader ask for people, change and cancel", async () => {
+    const leader = {
+      ...member,
+      roles: ["MINISTRY_LEADER"],
+      organizesService: true,
+    }
+    const fetchMock = open(
+      "/administracion/voluntariado",
+      signedIn(leader, {
+        [`GET ${desk}`]: [
+          200,
+          {
+            ministries: [{ id: "m1", name: "Alabanza" }],
+            services: [organized],
+          },
+        ],
+        [`POST ${desk}`]: [201, { id: "s9" }],
+        [`POST ${desk}/s1/cancellation`]: [204, null],
+      })
+    )
+    expect(
+      await screen.findByText("1 persona espera tu respuesta")
+    ).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Pedir voluntarios" })
+    )
+    await userEvent.selectOptions(
+      screen.getByLabelText("¿Es una tarea delicada?"),
+      "MONEY"
+    )
+    await userEvent.type(screen.getByLabelText("Título"), "Ofrendas")
+    await userEvent.type(screen.getByLabelText("Cupos"), "2")
+    await userEvent.click(screen.getByRole("button", { name: "Publicar" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", desk)).toMatchObject([
+        { ministryId: "m1", risk: "MONEY", title: "Ofrendas", capacity: 2 },
+      ])
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Cancelar el servicio" })
+    )
+    await userEvent.type(
+      screen.getByLabelText("¿Por qué se cancela?"),
+      "Se aplazó"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Sí, cancelar" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", `${desk}/s1/cancellation`)).toEqual([
+        { version: 4, reason: "Se aplazó" },
+      ])
+    )
+  })
+
+  it("does not accept anyone for a delicate task without a clearance", async () => {
+    const person = {
+      accountId: "a1",
+      name: "Beto",
+      code: "0000BETO",
+      status: "ASKED",
+      message: "Puedo ir",
+      cleared: false,
+      since: "2026-12-28T15:00:00Z",
+    }
+    const fetchMock = open(
+      "/administracion/voluntariado/s1",
+      signedIn(pastor, {
+        [`GET ${desk}`]: [
+          200,
+          { ministries: [], services: [{ ...organized, risk: "MINORS" }] },
+        ],
+        [`GET ${desk}/s1/people`]: [
+          200,
+          [person, { ...person, accountId: "a2", name: "Ana", cleared: true }],
+        ],
+        [`POST ${desk}/s1/people/a2/answer`]: [204, null],
+      })
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Aceptar a Ana" })
+    )
+    expect(screen.queryByRole("button", { name: "Aceptar a Beto" })).toBeNull()
+    expect(screen.getByText(/Falta que un pastor autorice/)).toBeVisible()
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", `${desk}/s1/people/a2/answer`)).toEqual([
+        { accepted: true },
+      ])
+    )
+  })
+
+  it("lets a pastor clear someone, never themselves", async () => {
+    const waiting = {
+      name: "Beto",
+      code: "0000BETO",
+      risk: "MINORS",
+      service: "Niños",
+      ministry: "Alabanza",
+      own: false,
+    }
+    const fetchMock = open(
+      "/administracion/autorizaciones",
+      signedIn(pastor, {
+        [`GET ${clearances}`]: [
+          200,
+          {
+            waiting: [
+              waiting,
+              { ...waiting, name: "Esteban", code: "0000ESTE", own: true },
+            ],
+            cleared: [
+              {
+                accountId: "a3",
+                name: "Gloria",
+                code: "0000GLOR",
+                risk: "MONEY",
+                basis: "Entrevista",
+                until: "2026-01-01",
+                by: "Esteban",
+                current: false,
+              },
+            ],
+          },
+        ],
+        [`POST ${clearances}`]: [204, null],
+        [`DELETE ${clearances}/a3/MONEY`]: [204, null],
+      })
+    )
+    expect(
+      await screen.findByText("A ti te debe autorizar otro pastor.")
+    ).toBeVisible()
+    expect(screen.getByText(/Venció el/)).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Autorizar a Beto" })
+    )
+    await userEvent.type(
+      screen.getByLabelText("Qué revisaste"),
+      "Entrevista y referencias"
+    )
+    await userEvent.type(
+      screen.getByLabelText("Último día de la autorización"),
+      "2027-12-01"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Autorizar" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "POST", clearances)).toEqual([
+        {
+          code: "0000BETO",
+          risk: "MINORS",
+          basis: "Entrevista y referencias",
+          until: "2027-12-01",
+        },
+      ])
+    )
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Quitar la autorización" })
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Sí, quitarla" }))
+    await waitFor(() =>
+      expect(calls(fetchMock, "DELETE", `${clearances}/a3/MONEY`)).toHaveLength(
+        1
+      )
     )
   })
 })

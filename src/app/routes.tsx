@@ -59,6 +59,10 @@ import { ReviewPage } from "@/features/verification/pages/ReviewPage"
 import { WaitingPage } from "@/features/verification/pages/WaitingPage"
 import { ManageVisitsPage } from "@/features/visits/pages/ManageVisitsPage"
 import { VisitsPage } from "@/features/visits/pages/VisitsPage"
+import { ClearancesPage } from "@/features/volunteers/pages/ClearancesPage"
+import { OrganizeServicePage } from "@/features/volunteers/pages/OrganizeServicePage"
+import { VolunteerListPage } from "@/features/volunteers/pages/VolunteerListPage"
+import { VolunteersPage } from "@/features/volunteers/pages/VolunteersPage"
 import { WelcomePage } from "@/features/welcome/pages/WelcomePage"
 
 export const routes: RouteObject[] = [
@@ -95,6 +99,19 @@ export const routes: RouteObject[] = [
           {
             path: "/administracion/propuestas",
             element: <ReviewGroupsPage />,
+          },
+          { path: "/voluntariado", element: <VolunteersPage /> },
+          {
+            path: "/administracion/voluntariado",
+            element: <OrganizeServicePage />,
+          },
+          {
+            path: "/administracion/voluntariado/:id",
+            element: <VolunteerListPage />,
+          },
+          {
+            path: "/administracion/autorizaciones",
+            element: <ClearancesPage />,
           },
           { path: "/comunidad/cerca", element: <NearbyPage /> },
           { path: "/comunidad/talentos", element: <TalentsPage /> },

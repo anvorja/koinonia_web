@@ -54,6 +54,8 @@ export type OwnGroup = Described & {
   hosting: boolean
   proposed: boolean
   waiting: number
+  /** WhatsApp group; only for those who are in. */
+  chat: string | null
   version: number
 }
 
@@ -152,6 +154,10 @@ export const editGroup = ({ id, ...body }: GroupDetails & Versioned) =>
 
 export const moveGroup = ({ id, ...body }: GroupHome & Versioned) =>
   request<null>(`${base}/${id}/home`, { method: "PUT", body })
+
+/** Without a link there is no WhatsApp group. */
+export const linkGroupChat = ({ id, link }: { id: string; link: string }) =>
+  request<null>(`${base}/${id}/chat`, { method: "PUT", body: { link } })
 
 export const withdrawGroup = (id: string) =>
   request<null>(`${base}/${id}`, { method: "DELETE" })

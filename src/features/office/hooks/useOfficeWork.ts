@@ -8,6 +8,10 @@ import { useReports } from "@/features/safety/hooks/useReports"
 import { useTalentReviews } from "@/features/talents/hooks/useTalents"
 import { useWaiting } from "@/features/verification/hooks/useDeclarations"
 import { useOpenVisits } from "@/features/visits/hooks/useVisits"
+import {
+  useClearances,
+  useServiceDesk,
+} from "@/features/volunteers/hooks/useVolunteers"
 import { useAuth } from "@/hooks/useAuth"
 import { queryKeys } from "@/lib/queries"
 
@@ -31,7 +35,15 @@ export function useOfficeWork(): Record<string, number> {
   const visits = useOpenVisits(enabled)
   const prayers = useWaitingPrayers(account?.reviewsPrayers === true)
   const groups = useWaitingGroups(account?.approvesGroups === true)
+  const services = useServiceDesk(account?.organizesService === true)
+  const clearances = useClearances(account?.clearsVolunteers === true)
   return {
+    "/administracion/voluntariado":
+      services.data?.services
+        .filter(({ status }) => status === "OPEN")
+        .reduce((sum, { waiting }) => sum + waiting, 0) ?? 0,
+    "/administracion/autorizaciones":
+      clearances.data?.waiting.filter(({ own }) => !own).length ?? 0,
     "/administracion/propuestas":
       groups.data?.filter(({ own }) => !own).length ?? 0,
     "/administracion/oracion":

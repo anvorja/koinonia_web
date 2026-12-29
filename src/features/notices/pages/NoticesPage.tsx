@@ -6,6 +6,7 @@ import {
   House,
   MapPinned,
   ShieldAlert,
+  ShieldCheck,
   UserCheck,
   UsersRound,
 } from "lucide-react"
@@ -36,6 +37,13 @@ const places: Record<string, { to: string; Icon: LucideIcon }> = {
   GROUP_HOST_ASKED: { to: "/grupos/mios", Icon: UsersRound },
   GROUP_JOIN_ASKED: { to: "/grupos/mios", Icon: UsersRound },
   GROUP_CHANGED: { to: "/grupos/mios", Icon: UsersRound },
+  SERVICE_OFFERED: { to: "/administracion/voluntariado", Icon: HandHelping },
+  SERVICE_LEFT: { to: "/administracion/voluntariado", Icon: HandHelping },
+  SERVICE_CHANGED: { to: "/voluntariado", Icon: HandHelping },
+  CLEARANCE_WAITING: {
+    to: "/administracion/autorizaciones",
+    Icon: ShieldCheck,
+  },
   EVENT_CHANGED: { to: "/agenda", Icon: CalendarClock },
   VISIT_ASSIGNED: { to: "/perfil/visitas", Icon: MapPinned },
 }

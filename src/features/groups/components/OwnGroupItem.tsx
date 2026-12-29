@@ -2,12 +2,14 @@ import { useState } from "react"
 import { cn } from "cn"
 import { Link } from "react-router"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { WhatsAppGroup } from "@/components/WhatsAppGroup"
 import {
   leaveGroup,
   stopHosting,
   withdrawGroup,
 } from "@/features/groups/api/groups"
 import type { OwnGroup } from "@/features/groups/api/groups"
+import { ChatForm } from "@/features/groups/components/ChatForm"
 import { GroupForm } from "@/features/groups/components/GroupForm"
 import { HostAnswer } from "@/features/groups/components/HostAnswer"
 import { MoveForm } from "@/features/groups/components/MoveForm"
@@ -21,7 +23,7 @@ import {
 import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
 
 export function OwnGroupItem({ group }: { group: OwnGroup }) {
-  const [open, setOpen] = useState<"details" | "home" | null>(null)
+  const [open, setOpen] = useState<"details" | "home" | "chat" | null>(null)
   const { id, state, hosting, hostAgreed } = group
   const note = group.pausedWhy ?? group.note
   const close = () => setOpen(null)
@@ -72,8 +74,13 @@ export function OwnGroupItem({ group }: { group: OwnGroup }) {
         )}
       </div>
       {hosting && !hostAgreed && state !== "REJECTED" && <HostAnswer id={id} />}
+      {group.chat && open !== "chat" && (
+        <WhatsAppGroup link={group.chat} name={group.name} />
+      )}
       {open === "home" ? (
         <MoveForm group={group} onClose={close} />
+      ) : open === "chat" ? (
+        <ChatForm group={group} onClose={close} />
       ) : (
         <Actions group={group} onOpen={setOpen} />
       )}
@@ -86,7 +93,7 @@ function Actions({
   onOpen,
 }: {
   group: OwnGroup
-  onOpen: (form: "details" | "home") => void
+  onOpen: (form: "details" | "home" | "chat") => void
 }) {
   const { id, state, status, waiting } = group
   const leave = useGroupChange(leaveGroup)
@@ -126,6 +133,11 @@ function Actions({
           <Button variant="outline" onClick={() => onOpen("home")}>
             Cambiar la casa
           </Button>
+          {official && (
+            <Button variant="outline" onClick={() => onOpen("chat")}>
+              Grupo de WhatsApp
+            </Button>
+          )}
         </>
       )}
       {group.hosting && group.hostAgreed && state !== "REJECTED" && (
