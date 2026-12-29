@@ -122,7 +122,7 @@ export function TripForm({
         {...field("note")}
       />
       <fieldset className="space-y-5 border-t pt-5">
-        <legend className="float-left w-full pb-5 font-semibold">
+        <legend className="float-left w-full font-semibold">
           Solo para quienes confirmes
         </legend>
         <div className="clear-both grid items-start gap-5 sm:grid-cols-2">
