@@ -9,6 +9,7 @@ export function ReasonForm({
   label,
   help,
   action,
+  maxLength = 500,
   change,
   onSend,
   onClose,
@@ -16,6 +17,7 @@ export function ReasonForm({
   label: string
   help: string
   action: string
+  maxLength?: number
   change: { isPending: boolean; error: Error | null; reset: () => void }
   onSend: (text: string) => void
   onClose: () => void
@@ -31,7 +33,7 @@ export function ReasonForm({
         label={label}
         help={help}
         rows={3}
-        maxLength={500}
+        maxLength={maxLength}
         value={text}
         onChange={(event) => {
           setText(event.target.value)

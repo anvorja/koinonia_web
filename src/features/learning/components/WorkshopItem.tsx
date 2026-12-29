@@ -151,6 +151,7 @@ function OwnWorkshop({
   if (doing === "cancel") {
     return (
       <ReasonForm
+        maxLength={300}
         label="Por qué lo cancelas"
         help="Lo leen quienes se inscribieron."
         action="Cancelar el taller"
