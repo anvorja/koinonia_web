@@ -7,6 +7,8 @@ import { SecondFactorPage } from "@/features/auth/pages/SecondFactorPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
 import { ExportPage } from "@/features/exports/pages/ExportPage"
 import { GroupMembersPage } from "@/features/groups/pages/GroupMembersPage"
+import { EmergenciesPage } from "@/features/emergency/pages/EmergenciesPage"
+import { EmergencyBoardPage } from "@/features/emergency/pages/EmergencyBoardPage"
 import { GroupsPage } from "@/features/groups/pages/GroupsPage"
 import { MeetingsPage } from "@/features/groups/pages/MeetingsPage"
 import { OwnGroupsPage } from "@/features/groups/pages/OwnGroupsPage"
@@ -134,6 +136,8 @@ export const routes: RouteObject[] = [
           { path: "/donaciones/inventario", element: <StorePage /> },
           { path: "/administracion/inventario", element: <StorePage /> },
           { path: "/donaciones/inventario/:id", element: <DeliveryPage /> },
+          { path: "/emergencias", element: <EmergenciesPage /> },
+          { path: "/emergencias/:id", element: <EmergencyBoardPage /> },
           { path: "/transporte", element: <TripsPage /> },
           { path: "/transporte/:id", element: <PassengersPage /> },
           {

@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { EventList } from "@/features/agenda/components/EventList"
 import { useEvents } from "@/features/agenda/hooks/useEvents"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
+import { EmergencyNotice } from "@/features/emergency/components/EmergencyNotice"
 import { FamilyNotice } from "@/features/family/components/FamilyNotice"
 import { pendingCode } from "@/features/invitations/pendingCode"
 import { OfficeSummary } from "@/features/office/components/OfficeSummary"
@@ -31,6 +32,7 @@ export function HomePage() {
             : "Te damos la bienvenida a Koinonía."
         }
       />
+      <EmergencyNotice />
       <SecondFactorNotice />
       <ReviewRecordNotice />
       <ContactsNotice />
@@ -185,6 +187,21 @@ export function HomePage() {
                 className={buttonVariants({ variant: "secondary" })}
               >
                 Ver quién vive cerca
+              </Link>
+            </section>
+          )}
+          {account?.communityAccess && (
+            <section className="max-w-prose space-y-4">
+              <h2 className="text-2xl font-bold">Emergencias</h2>
+              <p>
+                Si pasa algo grave, aquí dices si estás bien, pides ayuda o la
+                ofreces.
+              </p>
+              <Link
+                to="/emergencias"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Ir a Emergencias
               </Link>
             </section>
           )}

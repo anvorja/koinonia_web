@@ -6328,3 +6328,285 @@ describe("giving and lending", () => {
     expect(fetchMock.mock.calls.some(([url]) => url === admin)).toBe(false)
   })
 })
+
+describe("emergencies", () => {
+  const current = "/api/v1/community/emergencies"
+  const tasks = "/api/v1/me/emergency-tasks"
+  const lead = "/api/v1/emergencies"
+  const answer = "/api/v1/me/emergencies/e1/answer"
+  const member = { ...visitor, displayName: "Rosa", communityAccess: true }
+  const emergency = {
+    id: "e1",
+    title: "Creciente del río",
+    zone: "Alfonso López",
+    closedZones: "El jarillón",
+    openedAt: "2026-12-29T15:00:00Z",
+    bulletins: [
+      {
+        id: "b1",
+        text: "Suban al segundo piso",
+        source: null,
+        link: null,
+        at: "2026-12-29T15:00:00Z",
+      },
+      {
+        id: "b2",
+        text: "Eviten el puente",
+        source: "Bomberos",
+        link: "https://ejemplo.test/a",
+        at: "2026-12-29T15:10:00Z",
+      },
+    ],
+    answer: null,
+    offer: null,
+    coming: false,
+  }
+  const task = {
+    id: "t1",
+    emergency: "Creciente del río",
+    zone: "Alfonso López",
+    closedZones: null,
+    accepted: false,
+    going: false,
+    helpers: ["Leo", "Luz"],
+    name: null,
+    needs: [],
+    people: null,
+  }
+  const led = {
+    id: "e1",
+    title: "Creciente del río",
+    zone: "Alfonso López",
+    closedZones: null,
+    openedAt: "2026-12-29T15:00:00Z",
+    closedAt: null,
+    summary: null,
+    version: 4,
+  }
+  const board = {
+    emergency: led,
+    bulletins: [],
+    well: 2,
+    people: 7,
+    requests: [
+      {
+        accountId: "a1",
+        name: "Rosa",
+        needs: ["FOOD"],
+        people: 3,
+        place: "Calle inventada 7",
+        note: null,
+        helped: false,
+        at: "2026-12-29T15:00:00Z",
+        sent: null,
+      },
+    ],
+    offers: [],
+    helpers: [
+      { id: "h1", name: "Leo", code: "1" },
+      { id: "h2", name: "Luz", code: "2" },
+    ],
+    team: [],
+    trusted: [{ id: "h3", name: "Tere", code: "3" }],
+    pastor: true,
+  }
+  const as = (account: object, more: Record<string, Reply>) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    [`GET ${current}`]: [
+      200,
+      { open: [emergency], need: null, mayOpen: false },
+    ] as Reply,
+    [`GET ${tasks}`]: [200, []] as Reply,
+    ...more,
+  })
+  const sent = (
+    fetchMock: ReturnType<typeof open>,
+    method: string,
+    url: string
+  ) =>
+    fetchMock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => init?.body && JSON.parse(init.body as string))
+  const press = async (name: string) =>
+    userEvent.click(await screen.findByRole("button", { name }))
+
+  it("keeps the authorities apart and lets the person ask for help", async () => {
+    const fetchMock = open(
+      "/emergencias",
+      as(member, { [`PUT ${answer}`]: [204, null] })
+    )
+    expect(
+      await screen.findByRole("link", { name: "Llamar al 123" })
+    ).toHaveAttribute("href", "tel:123")
+    const official = await screen.findByRole("heading", {
+      name: "Lo que dicen las autoridades",
+    })
+    const part = within(official.closest("section")!)
+    expect(part.getByText("Eviten el puente")).toBeVisible()
+    expect(part.queryByText("Suban al segundo piso")).toBeNull()
+    expect(screen.queryByText("Activar una emergencia")).toBeNull()
+    await press("Necesito ayuda")
+    const button = screen.getByRole("button", { name: "Enviar" })
+    expect(button).toBeDisabled()
+    await userEvent.click(screen.getByLabelText("Comida o agua"))
+    await userEvent.type(screen.getByLabelText("¿Dónde estás?"), "Calle 7")
+    await userEvent.click(button)
+    await waitFor(() =>
+      expect(sent(fetchMock, "PUT", answer)).toEqual([
+        {
+          well: false,
+          needs: ["FOOD"],
+          people: 1,
+          place: "Calle 7",
+          note: "",
+        },
+      ])
+    )
+  })
+
+  it("asks for permission before keeping the answer", async () => {
+    open(
+      "/emergencias",
+      as(member, {
+        [`GET ${current}`]: [
+          200,
+          { open: [emergency], need: "CONSENT", mayOpen: false },
+        ],
+        "GET /api/v1/me/privacy": [
+          200,
+          {
+            policyVersion: 1,
+            choices: [{ purpose: "PERSONAL_DATA", status: "NOT_GIVEN" }],
+          },
+        ],
+      })
+    )
+    expect(
+      await screen.findByText(
+        "Para guardar tu respuesta, primero danos permiso."
+      )
+    ).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Estoy bien" })).toBeNull()
+    expect(screen.getByText("Suban al segundo piso")).toBeVisible()
+  })
+
+  it("shows the place only to who goes, when everyone accepted", async () => {
+    const fetchMock = open(
+      "/emergencias",
+      as(member, {
+        [`GET ${tasks}`]: [200, [task]],
+        [`POST ${tasks}/t1/answer`]: [204, null],
+      })
+    )
+    expect(await screen.findByText("Alguien necesita ayuda")).toBeVisible()
+    expect(screen.queryByText("Ver el lugar")).toBeNull()
+    await press("Puedo ir")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${tasks}/t1/answer`)).toEqual([
+        { going: true },
+      ])
+    )
+    cleanup()
+    open(
+      "/emergencias",
+      as(member, {
+        [`GET ${tasks}`]: [
+          200,
+          [
+            {
+              ...task,
+              accepted: true,
+              going: true,
+              name: "Rosa",
+              needs: ["FOOD"],
+              people: 3,
+            },
+          ],
+        ],
+        [`GET ${tasks}/t1/place`]: [
+          200,
+          { place: "Calle inventada 7", note: null },
+        ],
+      })
+    )
+    await press("Ver el lugar")
+    expect(await screen.findByText("Calle inventada 7")).toBeVisible()
+    expect(screen.getByRole("button", { name: "Ya ayudamos" })).toBeVisible()
+  })
+
+  it("alerts everyone only after confirming", async () => {
+    const fetchMock = open(
+      "/emergencias",
+      as(
+        { ...pastor, communityAccess: true },
+        {
+          [`GET ${current}`]: [200, { open: [], need: null, mayOpen: true }],
+          [`GET ${lead}`]: [200, []],
+          [`POST ${lead}`]: [201, { id: "e1" }],
+          [`GET ${lead}/e1`]: [200, board],
+        }
+      )
+    )
+    await press("Activar una emergencia")
+    await userEvent.type(screen.getByLabelText("Qué pasa"), "Creciente del río")
+    await userEvent.type(screen.getByLabelText("Dónde"), "Alfonso López")
+    await userEvent.type(
+      screen.getByLabelText("Qué debe hacer la comunidad"),
+      "Suban al segundo piso"
+    )
+    await press("Activar y avisar a todos")
+    expect(sent(fetchMock, "POST", lead)).toEqual([])
+    await press("Sí, activar")
+    expect(
+      await screen.findByRole("heading", { name: "Necesitan ayuda" })
+    ).toBeVisible()
+    expect(sent(fetchMock, "POST", lead)).toHaveLength(1)
+  })
+
+  it("never sends one person alone nor without checking the place", async () => {
+    const fetchMock = open(
+      "/emergencias/e1",
+      as(
+        { ...pastor, communityAccess: true },
+        {
+          [`GET ${lead}/e1`]: [200, board],
+          [`POST ${lead}/e1/tasks`]: [204, null],
+          [`PUT ${lead}/e1/team/h3`]: [204, null],
+        }
+      )
+    )
+    await press("Enviar personas a Rosa")
+    const button = screen.getByRole("button", { name: "Pedirles que vayan" })
+    await userEvent.click(screen.getByLabelText("Leo"))
+    await userEvent.click(
+      screen.getByLabelText("El lugar no está en una zona cerrada")
+    )
+    expect(button).toBeDisabled()
+    await userEvent.click(screen.getByLabelText("Luz"))
+    await userEvent.click(button)
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${lead}/e1/tasks`)).toEqual([
+        { accountId: "a1", helpers: ["h1", "h2"], safe: true },
+      ])
+    )
+    await userEvent.selectOptions(
+      screen.getByLabelText("Agregar a alguien"),
+      "Tere"
+    )
+    await press("Agregar")
+    await waitFor(() =>
+      expect(sent(fetchMock, "PUT", `${lead}/e1/team/h3`)).toHaveLength(1)
+    )
+  })
+
+  it("is announced on the home page while it lasts", async () => {
+    open("/inicio", as(member, { "GET /api/v1/events": [200, []] }))
+    expect(
+      await screen.findByText("Emergencia: Creciente del río")
+    ).toBeVisible()
+    expect(
+      screen.getByRole("link", { name: "Abrir Emergencias" })
+    ).toHaveAttribute("href", "/emergencias")
+  })
+})
