@@ -10,6 +10,7 @@ export const riskLabels: Record<Risk, string> = {
   VULNERABLE: "Con personas vulnerables",
   MONEY: "Con dinero",
   DRIVING: "Llevar personas en carro",
+  MEDICINES: "Revisar medicinas",
 }
 
 export const delicateRisks: Risk[] = [
@@ -17,6 +18,7 @@ export const delicateRisks: Risk[] = [
   "VULNERABLE",
   "MONEY",
   "DRIVING",
+  "MEDICINES",
 ]
 
 /** Where the reader stands, or null when they have not offered themselves. */

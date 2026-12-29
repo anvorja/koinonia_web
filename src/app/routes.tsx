@@ -60,6 +60,8 @@ import { OwnTalentsPage } from "@/features/talents/pages/OwnTalentsPage"
 import { TalentReviewsPage } from "@/features/talents/pages/TalentReviewsPage"
 import { TalentsPage } from "@/features/talents/pages/TalentsPage"
 import { CoveragePage } from "@/features/territory/pages/CoveragePage"
+import { SharingDeskPage } from "@/features/sharing/pages/SharingDeskPage"
+import { SharingPage } from "@/features/sharing/pages/SharingPage"
 import { SectorsPage } from "@/features/territory/pages/SectorsPage"
 import { DeclarePage } from "@/features/verification/pages/DeclarePage"
 import { ReviewPage } from "@/features/verification/pages/ReviewPage"
@@ -123,6 +125,8 @@ export const routes: RouteObject[] = [
             element: <NewcomersPage />,
           },
           { path: "/voluntariado", element: <VolunteersPage /> },
+          { path: "/donaciones", element: <SharingPage /> },
+          { path: "/administracion/donaciones", element: <SharingDeskPage /> },
           { path: "/transporte", element: <TripsPage /> },
           { path: "/transporte/:id", element: <PassengersPage /> },
           {

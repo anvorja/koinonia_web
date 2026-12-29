@@ -20,6 +20,7 @@ const parents: [path: string, parent: string][] = [
   ["/grupos", "/inicio"],
   ["/voluntariado", "/inicio"],
   ["/transporte", "/inicio"],
+  ["/donaciones", "/inicio"],
   ["/transporte/:id", "/transporte"],
   ["/acompanamiento", "/inicio"],
   ["/comunidad/personas/:id", "/comunidad/talentos"],
@@ -53,7 +54,7 @@ export function useWayBack() {
     to: parent === "/perfil" && status !== "authenticated" ? "/" : parent,
     /** On large screens the side bar lists these pages. */
     inSideBar:
-      /^\/(administracion(\/[^/]+)?|comunidad\/cerca|oracion|grupos|voluntariado|transporte)$/.test(
+      /^\/(administracion(\/[^/]+)?|comunidad\/cerca|oracion|grupos|voluntariado|transporte|donaciones)$/.test(
         pathname
       ),
     onClick: (event: MouseEvent) => {
