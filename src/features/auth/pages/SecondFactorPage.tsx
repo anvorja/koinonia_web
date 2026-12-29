@@ -42,6 +42,10 @@ function SetUp() {
           acabas de usar un código, espera a que cambie.
         </p>
         <Button onClick={goToSecondFactor}>Ingresar con el código</Button>
+        <p className="text-sm">
+          El código se confirma en cada dispositivo. Si usas Koinonía en tu
+          celular, ábrela allá y pulsa también «Confirmar con un código».
+        </p>
       </section>
     )
   if (!begin.data)
