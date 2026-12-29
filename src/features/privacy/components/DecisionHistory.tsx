@@ -18,8 +18,7 @@ export function DecisionHistory({ history }: { history: Decision[] }) {
             </p>
             <p className="text-muted-foreground">
               {formatDate(dayOf(event.at))}, {formatTime(event.at)}, desde{" "}
-              {event.origin === "WEB" ? "la web" : "la aplicación"}. Política,
-              versión {event.policyVersion}.
+              {event.origin === "WEB" ? "la web" : "la aplicación"}.
             </p>
           </li>
         ))}

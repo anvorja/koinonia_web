@@ -12,7 +12,7 @@ export function PolicyPage() {
     <article className="space-y-6">
       <PageHeader
         title={policy.title}
-        description={`Versión ${policy.version}, publicada el ${formatDate(dayOf(policy.publishedAt))}.`}
+        description={`Publicada el ${formatDate(dayOf(policy.publishedAt))}.`}
       />
       {/* Each section is a title in its first line and the text below. It is
           long and legal, so it is smaller than the rest. */}
