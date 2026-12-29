@@ -98,7 +98,7 @@ function RelativeItem({
           onClose={() => setCorrecting(false)}
         />
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-start gap-3">
           {change && !change.sent && (
             <YesOrNo
               id={id}
