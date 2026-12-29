@@ -161,6 +161,21 @@ export function HomePage() {
           )}
           {account?.communityAccess && (
             <section className="max-w-prose space-y-4">
+              <h2 className="text-2xl font-bold">Emprendimientos y empleos</h2>
+              <p>
+                Conoce lo que hace la comunidad, o publica tu emprendimiento o
+                un empleo.
+              </p>
+              <Link
+                to="/emprendimientos"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Ver anuncios
+              </Link>
+            </section>
+          )}
+          {account?.communityAccess && (
+            <section className="max-w-prose space-y-4">
               <h2 className="text-2xl font-bold">Transporte</h2>
               <p>
                 Pide un cupo en el carro de alguien de la comunidad para ir a un

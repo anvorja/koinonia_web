@@ -10,6 +10,7 @@ import {
   Files,
   Gift,
   GraduationCap,
+  Store,
   HandHeart,
   HandHelping,
   HeartHandshake,
@@ -186,6 +187,15 @@ export const officeSections: OfficeSection[] = [
     Icon: HousePlus,
     roles: ["PASTOR", "CARE_TEAM"],
     opens: ({ caresAtHome }) => caresAtHome,
+  },
+  {
+    to: "/administracion/emprendimientos",
+    label: "Emprendimientos y empleos",
+    group: "care",
+    hint: "Revisar los anuncios de la comunidad",
+    Icon: Store,
+    roles: ["PASTOR", "SECRETARY"],
+    opens: ({ attendsNeeds }) => attendsNeeds,
   },
   {
     to: "/administracion/talleres",

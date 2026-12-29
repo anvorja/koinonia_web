@@ -6875,3 +6875,262 @@ describe("workshops and mentoring", () => {
     )
   })
 })
+
+describe("businesses and jobs", () => {
+  const all = "/api/v1/community/market"
+  const desk = "/api/v1/admin/market"
+  const member = { ...visitor, displayName: "Rosa", communityAccess: true }
+  const none = {
+    paid: null,
+    contact: null,
+    employer: null,
+    schedule: null,
+    contract: null,
+    pay: null,
+  }
+  const job = {
+    ...none,
+    id: "j1",
+    kind: "JOB",
+    title: "Auxiliar de bodega",
+    about: "Recibir y ordenar",
+    neighborhood: "Centro",
+    employer: "Ferretería Luz",
+    schedule: "Lunes a viernes",
+    contract: "FIXED_TERM",
+    pay: "Salario mínimo",
+    owner: "Leo",
+    ownerId: "h1",
+    lastDay: "2099-01-28",
+  }
+  const business = {
+    ...none,
+    id: "b1",
+    kind: "BUSINESS",
+    title: "Tortas de Ana",
+    about: "Tortas por encargo",
+    neighborhood: "San Fernando",
+    paid: true,
+    owner: "Ana",
+    ownerId: "a1",
+    lastDay: "2099-06-28",
+  }
+  const own = {
+    status: "PUBLISHED",
+    answer: null,
+    lapsed: false,
+    mayConfirm: false,
+    applications: 0,
+    version: 2,
+  }
+  const market = {
+    need: null,
+    office: false,
+    ads: [business, job],
+    own: [],
+    applications: [],
+  }
+  const as = (
+    change: object,
+    more: Record<string, Reply> = {},
+    account: object = member
+  ) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    [`GET ${all}`]: [200, { ...market, ...change }] as Reply,
+    ...more,
+  })
+  const sent = (
+    fetchMock: ReturnType<typeof open>,
+    url: string,
+    method = "POST"
+  ) =>
+    fetchMock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => init?.body && JSON.parse(init.body as string))
+  const press = async (name: string) =>
+    userEvent.click(await screen.findByRole("button", { name }))
+
+  it("applies to a job without the phone unless the person wants", async () => {
+    const url = "/api/v1/community/jobs/j1/applications"
+    const fetchMock = open(
+      "/emprendimientos",
+      as({}, { [`POST ${url}`]: [204, null] })
+    )
+    expect(await screen.findByText("Término fijo")).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Postularme a Tortas de Ana" })
+    ).toBeNull()
+    await press("Postularme a Auxiliar de bodega")
+    await userEvent.type(screen.getByLabelText("Tu experiencia"), "Dos años")
+    await press("Enviar")
+    await waitFor(() =>
+      expect(sent(fetchMock, url)).toEqual([
+        { message: "Dos años", sharesPhone: false },
+      ])
+    )
+  })
+
+  it("sends a job and a business with only what each one needs", async () => {
+    const fetchMock = open(
+      "/emprendimientos",
+      as({}, { "POST /api/v1/me/ads": [204, null] })
+    )
+    await press("Publicar un anuncio")
+    await userEvent.type(
+      screen.getByLabelText("Nombre del emprendimiento"),
+      "Costura"
+    )
+    await userEvent.type(screen.getByLabelText("Qué ofreces"), "Arreglo ropa")
+    await userEvent.type(screen.getByLabelText("Barrio"), "Centro")
+    await press("Enviar a la oficina")
+    await waitFor(() =>
+      expect(sent(fetchMock, "/api/v1/me/ads")).toEqual([
+        {
+          ...none,
+          kind: "BUSINESS",
+          title: "Costura",
+          about: "Arreglo ropa",
+          neighborhood: "Centro",
+          paid: true,
+        },
+      ])
+    )
+    await press("Publicar un anuncio")
+    await userEvent.selectOptions(
+      screen.getByLabelText("Qué quieres publicar"),
+      "Un empleo"
+    )
+    expect(
+      screen.getByRole("button", { name: "Enviar a la oficina" })
+    ).toBeDisabled()
+    expect(screen.queryByLabelText(/Cómo contactarte/)).toBeNull()
+  })
+
+  it("shows the applications only to who published the job", async () => {
+    const answer = "/api/v1/me/received-applications/p1/answer"
+    const fetchMock = open(
+      "/emprendimientos",
+      as(
+        { ads: [], own: [{ ...job, ...own, applications: 1 }] },
+        {
+          "GET /api/v1/me/ads/j1/applications": [
+            200,
+            [
+              {
+                id: "p1",
+                name: "Beto",
+                accountId: "c1",
+                message: "Tengo experiencia",
+                phone: "+573000000001",
+                status: "SENT",
+                reply: null,
+                createdAt: "2026-12-29T15:00:00Z",
+              },
+            ],
+          ],
+          [`POST ${answer}`]: [204, null],
+        }
+      )
+    )
+    expect(await screen.findByText("1 persona se postuló.")).toBeVisible()
+    // People applied to what it said.
+    expect(screen.queryByRole("button", { name: "Corregir" })).toBeNull()
+    await press("Ver postulaciones")
+    expect(
+      await screen.findByRole("link", { name: "+573000000001" })
+    ).toHaveAttribute("href", "tel:+573000000001")
+    await press("No seguir con Beto")
+    await press("No seguir")
+    await waitFor(() =>
+      expect(sent(fetchMock, answer)).toEqual([{ chosen: false, reply: null }])
+    )
+  })
+
+  it("confirms a business that is still true", async () => {
+    const url = "/api/v1/me/ads/b1/confirm"
+    const fetchMock = open(
+      "/emprendimientos",
+      as(
+        { own: [{ ...business, ...own, lapsed: true, mayConfirm: true }] },
+        { [`POST ${url}`]: [204, null] }
+      )
+    )
+    expect(await screen.findByText(/pasó su plazo/)).toBeVisible()
+    await press("Sigue vigente: Tortas de Ana")
+    await waitFor(() => expect(sent(fetchMock, url)).toEqual([{ version: 2 }]))
+  })
+
+  it("withdraws an application after asking", async () => {
+    const url = "/api/v1/me/applications/p1"
+    const fetchMock = open(
+      "/emprendimientos",
+      as(
+        {
+          applications: [
+            {
+              id: "p1",
+              jobId: "j1",
+              title: "Auxiliar de bodega",
+              employer: "Ferretería Luz",
+              message: "Tengo experiencia",
+              sharesPhone: true,
+              status: "CHOSEN",
+              reply: "Te llamo",
+              closed: false,
+              createdAt: "2026-12-29T15:00:00Z",
+            },
+          ],
+        },
+        { [`DELETE ${url}`]: [204, null] }
+      )
+    )
+    expect(await screen.findByText("Ya te postulaste.")).toBeVisible()
+    expect(screen.getByText("Te escribió: Te llamo")).toBeVisible()
+    await press("Retirar")
+    await press("Sí, retirarla")
+    await waitFor(() => expect(sent(fetchMock, url, "DELETE")).toHaveLength(1))
+  })
+
+  it("lets those who are not adults look, and nothing else", async () => {
+    open("/emprendimientos", as({ need: "ADULT" }))
+    expect(await screen.findByText(/es para mayores de edad/)).toBeVisible()
+    expect(screen.getByText("Tortas de Ana")).toBeVisible()
+    expect(screen.queryByRole("button", { name: /Postularme/ })).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: "Publicar un anuncio" })
+    ).toBeNull()
+  })
+
+  it("lets the office publish or refuse, but not what is theirs", async () => {
+    const decision = `${desk}/ads/j1/decision`
+    const row = { status: "WAITING", applications: 0, own: false, version: 1 }
+    const fetchMock = open("/administracion/emprendimientos", {
+      ...as({}, {}, { ...pastor, attendsNeeds: true }),
+      [`GET ${desk}`]: [
+        200,
+        [
+          { ...row, ad: job },
+          { ...row, ad: business, own: true },
+        ],
+      ],
+      [`POST ${decision}`]: [204, null],
+    })
+    await press("Publicar: Auxiliar de bodega")
+    expect(
+      screen.queryByRole("button", { name: "Publicar: Tortas de Ana" })
+    ).toBeNull()
+    await press("No publicar: Auxiliar de bodega")
+    await userEvent.type(
+      screen.getByLabelText("Por qué no se publica"),
+      "Piden dinero"
+    )
+    await press("No publicar")
+    await waitFor(() =>
+      expect(sent(fetchMock, decision)).toEqual([
+        { version: 1, publish: true, reason: null },
+        { version: 1, publish: false, reason: "Piden dinero" },
+      ])
+    )
+  })
+})
