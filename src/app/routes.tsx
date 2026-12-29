@@ -20,6 +20,7 @@ import { ManualPage } from "@/features/manual/pages/ManualPage"
 import { NearbyPage } from "@/features/nearby/pages/NearbyPage"
 import { CompanyPage } from "@/features/newcomers/pages/CompanyPage"
 import { NewcomersPage } from "@/features/newcomers/pages/NewcomersPage"
+import { NoticeChoicesPage } from "@/features/notices/pages/NoticeChoicesPage"
 import { NoticesPage } from "@/features/notices/pages/NoticesPage"
 import { OfficePage } from "@/features/office/pages/OfficePage"
 import { DataRequestsPage } from "@/features/people/pages/DataRequestsPage"
@@ -87,6 +88,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: "/inicio", element: <HomePage /> },
           { path: "/avisos", element: <NoticesPage /> },
+          { path: "/avisos/preferencias", element: <NoticeChoicesPage /> },
           { path: "/responsabilidades/:id", element: <ResponsibilityPage /> },
           { path: "/perfil/datos", element: <OwnDataPage /> },
           { path: "/perfil/talentos", element: <OwnTalentsPage /> },

@@ -37,6 +37,7 @@ export const queryKeys = {
   nearby: ["nearby"],
   visits: ["visits"],
   notices: ["notices"],
+  noticeChoices: ["notice-choices"],
   prayers: ["prayers"],
   groups: ["groups"],
   volunteers: ["volunteers"],

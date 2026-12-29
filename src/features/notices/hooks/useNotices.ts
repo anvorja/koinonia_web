@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect } from "react"
-import { fetchInbox, markNoticesRead } from "@/features/notices/api/notices"
-import type { Inbox } from "@/features/notices/api/notices"
+import {
+  chooseNotices,
+  fetchInbox,
+  fetchNoticeChoices,
+  markNoticesRead,
+} from "@/features/notices/api/notices"
+import type { Inbox, NoticeChoice } from "@/features/notices/api/notices"
 import { useAuth } from "@/hooks/useAuth"
 import { queryKeys } from "@/lib/queries"
 
@@ -41,4 +46,21 @@ export function useReadInbox() {
     if (newest) mutate(newest)
   }, [newest, mutate])
   return inbox
+}
+
+export const useNoticeChoices = () =>
+  useQuery({ queryKey: queryKeys.noticeChoices, queryFn: fetchNoticeChoices })
+
+export function useChooseNotices() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: chooseNotices,
+    onSuccess: async (_, { topic, on }) => {
+      // An answer from before the change would bring the old choice back.
+      await client.cancelQueries({ queryKey: queryKeys.noticeChoices })
+      client.setQueryData<NoticeChoice[]>(queryKeys.noticeChoices, (now) =>
+        now?.map((each) => (each.topic === topic ? { ...each, on } : each))
+      )
+    },
+  })
 }

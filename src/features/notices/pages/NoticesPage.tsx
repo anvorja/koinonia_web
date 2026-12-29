@@ -16,9 +16,11 @@ import type { LucideIcon } from "lucide-react"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
+import { buttonVariants } from "@/components/ui/button"
 import type { Notice } from "@/features/notices/api/notices"
 import { useReadInbox } from "@/features/notices/hooks/useNotices"
 import { formatDay, formatTime } from "@/lib/dates"
+import { cn } from "@/lib/utils"
 
 const places: Record<string, { to: string; Icon: LucideIcon }> = {
   ACCOUNT_VERIFIED: { to: "/inicio", Icon: UserCheck },
@@ -61,7 +63,17 @@ export function NoticesPage() {
   const { data, error, refetch } = useReadInbox()
   return (
     <div className="space-y-8">
-      <PageHeader title="Avisos" />
+      <PageHeader
+        title="Avisos"
+        actions={
+          <Link
+            to="/avisos/preferencias"
+            className={cn(buttonVariants({ variant: "outline" }))}
+          >
+            Elegir qué avisos llegan al celular
+          </Link>
+        }
+      />
       <QueryState
         query={{ data: data?.notices, error, refetch }}
         empty="No tienes avisos. Aquí verás lo que espera tu respuesta."
