@@ -147,6 +147,20 @@ export function HomePage() {
           )}
           {account?.communityAccess && (
             <section className="max-w-prose space-y-4">
+              <h2 className="text-2xl font-bold">Talleres y mentorías</h2>
+              <p>
+                Aprende de otras personas o enseña lo que sabes. Todo es gratis.
+              </p>
+              <Link
+                to="/talleres"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Ver talleres y mentores
+              </Link>
+            </section>
+          )}
+          {account?.communityAccess && (
+            <section className="max-w-prose space-y-4">
               <h2 className="text-2xl font-bold">Transporte</h2>
               <p>
                 Pide un cupo en el carro de alguien de la comunidad para ir a un

@@ -45,6 +45,7 @@ export const queryKeys = {
   trips: ["trips"],
   care: ["care"],
   emergency: ["emergency"],
+  learning: ["learning"],
   sharing: ["sharing"],
   territory: ["territory"],
 } as const

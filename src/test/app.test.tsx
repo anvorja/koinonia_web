@@ -6610,3 +6610,268 @@ describe("emergencies", () => {
     ).toHaveAttribute("href", "/emergencias")
   })
 })
+
+describe("workshops and mentoring", () => {
+  const all = "/api/v1/community/learning"
+  const desk = "/api/v1/admin/learning"
+  const seats = "/api/v1/me/workshops/w1/seats"
+  const member = { ...visitor, displayName: "Rosa", communityAccess: true }
+  const workshop = {
+    id: "w1",
+    title: "Pan casero",
+    about: "Una mañana para aprender",
+    place: "Salón 2",
+    startsAt: "2099-01-10T09:00",
+    endsAt: "2099-01-10T12:00",
+    capacity: 10,
+    host: "Leo",
+    hostId: "h1",
+    mine: false,
+    open: true,
+    free: 2,
+    waiting: 0,
+    minors: true,
+    minorsNow: true,
+    status: "PUBLISHED",
+    answer: null,
+    version: 2,
+    seats: [],
+  }
+  const mentor = {
+    id: "h1",
+    name: "Leo",
+    areas: ["STUDY", "WORK"],
+    about: "Ayudo con Excel",
+    free: 1,
+    minors: false,
+  }
+  const mentoring = {
+    id: "m1",
+    guiding: true,
+    other: "Ana",
+    otherId: "a1",
+    minor: true,
+    minorName: "Sofía",
+    topic: "Aprender Excel",
+    weeks: 4,
+    status: "ASKED",
+    endsOn: null,
+    createdAt: "2026-12-29T15:00:00Z",
+    paused: false,
+    phone: null,
+    version: 1,
+  }
+  const learning = {
+    need: null,
+    office: false,
+    mayTeachMinors: false,
+    minors: [{ id: "s1", name: "Sofía" }],
+    workshops: [workshop],
+    mentors: [mentor],
+    offer: null,
+    mentorings: [],
+  }
+  const as = (
+    change: object,
+    more: Record<string, Reply> = {},
+    account: object = member
+  ) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    [`GET ${all}`]: [200, { ...learning, ...change }] as Reply,
+    ...more,
+  })
+  const sent = (fetchMock: ReturnType<typeof open>, url: string) =>
+    fetchMock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === "POST")
+      .map(([, init]) => init?.body && JSON.parse(init.body as string))
+  const press = async (name: string) =>
+    userEvent.click(await screen.findByRole("button", { name }))
+
+  it("signs up the reader and the minors they represent", async () => {
+    const fetchMock = open(
+      "/talleres",
+      as({}, { [`POST ${seats}`]: [204, null] })
+    )
+    expect(await screen.findByText("Quedan 2 cupos")).toBeVisible()
+    await press("Inscribirme en Pan casero")
+    await press("Inscribir a Sofía en Pan casero")
+    await waitFor(() =>
+      expect(sent(fetchMock, seats)).toEqual([
+        { minorId: null },
+        { minorId: "s1" },
+      ])
+    )
+    expect(
+      screen.getAllByRole("link", { name: "Denunciar a Leo" })[0]
+    ).toHaveAttribute("href", "/perfil/seguridad/denunciar?persona=h1")
+  })
+
+  it("says the place in the waiting list and what was cancelled", async () => {
+    open(
+      "/talleres",
+      as({
+        workshops: [
+          {
+            ...workshop,
+            free: 0,
+            waiting: 2,
+            minorsNow: false,
+            seats: [{ id: "p1", minorId: null, minorName: null, waiting: 2 }],
+          },
+          {
+            ...workshop,
+            id: "w2",
+            title: "Costura",
+            open: false,
+            status: "CANCELLED",
+            answer: "Estoy de viaje",
+          },
+        ],
+      })
+    )
+    expect(
+      await screen.findByText("Estás en la lista de espera, en el puesto 2.")
+    ).toBeVisible()
+    expect(screen.getByRole("button", { name: "Ya no voy" })).toBeVisible()
+    expect(screen.getByText(/Motivo: Estoy de viaje/)).toBeVisible()
+    expect(screen.queryByRole("button", { name: /Inscribir/ })).toBeNull()
+  })
+
+  it("sends a workshop to the office with the hours of the church", async () => {
+    const fetchMock = open(
+      "/talleres",
+      as({}, { "POST /api/v1/me/workshops": [204, null] })
+    )
+    await press("Proponer un taller")
+    await userEvent.type(screen.getByLabelText("Qué enseñas"), "Costura")
+    await userEvent.type(
+      screen.getByLabelText("De qué se trata"),
+      "Coser un botón"
+    )
+    await userEvent.type(screen.getByLabelText("Lugar"), "Salón 1")
+    await userEvent.type(screen.getByLabelText("Día"), "2099-02-01")
+    await userEvent.type(screen.getByLabelText("Hora en que empieza"), "09:00")
+    await userEvent.type(screen.getByLabelText("Hora en que termina"), "11:00")
+    expect(screen.queryByLabelText(/También pueden ir menores/)).toBeNull()
+    await press("Enviar a la oficina")
+    await waitFor(() =>
+      expect(sent(fetchMock, "/api/v1/me/workshops")).toEqual([
+        {
+          title: "Costura",
+          about: "Coser un botón",
+          place: "Salón 1",
+          startsAt: "2099-02-01T09:00",
+          endsAt: "2099-02-01T11:00",
+          capacity: 15,
+          minors: false,
+        },
+      ])
+    )
+  })
+
+  it("asks a mentor without the phone unless the person wants", async () => {
+    const ask = "/api/v1/community/mentors/h1/requests"
+    const fetchMock = open(
+      "/talleres",
+      as({}, { [`POST ${ask}`]: [204, null] })
+    )
+    await press("Pedir mentoría a Leo")
+    expect(screen.queryByLabelText("Para quién")).toBeNull()
+    await userEvent.type(screen.getByLabelText("Tema"), "Aprender Excel")
+    await press("Enviar")
+    await waitFor(() =>
+      expect(sent(fetchMock, ask)).toEqual([
+        {
+          minorId: null,
+          topic: "Aprender Excel",
+          weeks: 4,
+          sharesPhone: false,
+        },
+      ])
+    )
+  })
+
+  it("accepts the same terms and speaks only with the adult", async () => {
+    const answer = "/api/v1/me/mentorings/m1/answer"
+    const fetchMock = open(
+      "/talleres",
+      as({ mentorings: [mentoring] }, { [`POST ${answer}`]: [204, null] })
+    )
+    expect(
+      await screen.findByText(/Habla solo con Ana, nunca con el menor/)
+    ).toBeVisible()
+    await userEvent.click(screen.getByLabelText("Compartir mi teléfono"))
+    await press("Aceptar")
+    await waitFor(() =>
+      expect(sent(fetchMock, answer)).toEqual([
+        { topic: "Aprender Excel", weeks: 4, sharesPhone: true, version: 1 },
+      ])
+    )
+  })
+
+  it("asks for permission before anything else", async () => {
+    open("/talleres", as({ need: "ADULT", workshops: [], mentors: [] }))
+    expect(await screen.findByText(/son para mayores de edad/)).toBeVisible()
+    expect(screen.queryByText("Proponer un taller")).toBeNull()
+  })
+
+  it("lets the office publish, refuse with a reason and stop", async () => {
+    const decision = `${desk}/workshops/w1/decision`
+    const fetchMock = open("/administracion/talleres", {
+      ...as({}, {}, { ...pastor, attendsNeeds: true }),
+      [`GET ${desk}`]: [
+        200,
+        {
+          workshops: [
+            { ...workshop, status: "WAITING", signedUp: 0, own: false },
+          ],
+          mentors: [
+            {
+              ...mentor,
+              places: 1,
+              status: "WAITING",
+              own: true,
+              version: 1,
+            },
+          ],
+          mentorings: [
+            {
+              id: "m1",
+              mentor: "Leo",
+              person: "Ana",
+              minor: true,
+              topic: "Aprender Excel",
+              status: "ACTIVE",
+              endsOn: "2099-02-01",
+              paused: true,
+              own: false,
+            },
+          ],
+        },
+      ],
+      [`POST ${decision}`]: [204, null],
+      [`POST ${desk}/mentorings/m1/stop`]: [204, null],
+    })
+    await press("Publicar: Pan casero")
+    expect(screen.queryByRole("button", { name: "Publicar: Leo" })).toBeNull()
+    await press("No publicar: Pan casero")
+    await userEvent.type(
+      screen.getByLabelText("Por qué no se publica"),
+      "Falta el lugar"
+    )
+    await press("No publicar")
+    await waitFor(() =>
+      expect(sent(fetchMock, decision)).toEqual([
+        { publish: true, reason: null, version: 2 },
+        { publish: false, reason: "Falta el lugar", version: 2 },
+      ])
+    )
+    expect(screen.getByText(/no tiene autorización vigente/)).toBeVisible()
+    await press("Detener")
+    await press("Sí, detenerla")
+    await waitFor(() =>
+      expect(sent(fetchMock, `${desk}/mentorings/m1/stop`)).toHaveLength(1)
+    )
+  })
+})
