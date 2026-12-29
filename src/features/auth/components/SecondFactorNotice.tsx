@@ -18,8 +18,7 @@ export function SecondFactorNotice() {
         <h2 className="text-xl font-semibold">Confirma que eres tú</h2>
         <p>
           Tu rol cuida información de otras personas. Confirma tu ingreso con el
-          código de tu app de autenticación. Se hace en cada dispositivo, aunque
-          ya lo hayas hecho en otro. Si es la primera vez, te ayudamos a
+          código de tu app de autenticación. Si es la primera vez, te ayudamos a
           configurarla.
         </p>
         {sections.length > 0 && (
@@ -28,6 +27,10 @@ export function SecondFactorNotice() {
             {sections.map(({ label }) => label).join("; ")}.
           </p>
         )}
+        <p className="text-sm">
+          El código se confirma en cada dispositivo. Si ya lo hiciste en tu
+          celular o en otro computador, falta hacerlo en este.
+        </p>
       </div>
       <Button className="mt-5 lg:mt-0" onClick={confirmIdentity}>
         Confirmar con un código
