@@ -13,6 +13,7 @@ import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { ContactsNotice } from "@/features/talents/components/ContactsNotice"
 import { RecognitionNotice } from "@/features/verification/components/RecognitionNotice"
 import { AssignedVisitsNotice } from "@/features/visits/components/AssignedVisitsNotice"
+import { WantedToday } from "@/features/sharing/components/WantedToday"
 import { useAuth } from "@/hooks/useAuth"
 
 export function HomePage() {
@@ -190,6 +191,7 @@ export function HomePage() {
           {account?.verifiesPeople && <OfficeSummary />}
         </div>
       </div>
+      <WantedToday />
     </div>
   )
 }

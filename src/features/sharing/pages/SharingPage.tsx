@@ -14,6 +14,7 @@ import { GiveForm } from "@/features/sharing/components/GiveForm"
 import { Medicines } from "@/features/sharing/components/Medicines"
 import { NeedForm } from "@/features/sharing/components/NeedForm"
 import { OwnItems } from "@/features/sharing/components/OwnItems"
+import { StoreLink, Supplies } from "@/features/sharing/components/Supplies"
 import { ThingForm } from "@/features/sharing/components/ThingForm"
 import {
   useCatalogue,
@@ -52,8 +53,10 @@ function Sharing() {
           purpose="donar, pedir o prestar"
         />
       )}
+      <StoreLink />
       <Medicines />
       <OwnItems own={own.data} />
+      <Supplies ready={ready} />
       <Gifts ready={ready} own={own.data} />
       <Things ready={ready} />
       <p className="max-w-prose text-muted-foreground">
@@ -71,7 +74,7 @@ function Gifts({ ready, own }: { ready: boolean; own: OwnSharing }) {
   return (
     <section className="space-y-5">
       <div className="max-w-prose space-y-2">
-        <h2 className="text-xl font-semibold">Donaciones</h2>
+        <h2 className="text-xl font-semibold">Cosas para alguien</h2>
         <p>
           Las cosas se dejan y se recogen en la iglesia. Quien da no sabe quién
           lo recibe, y nadie más ve lo que pides.

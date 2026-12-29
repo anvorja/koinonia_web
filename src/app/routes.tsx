@@ -60,8 +60,11 @@ import { OwnTalentsPage } from "@/features/talents/pages/OwnTalentsPage"
 import { TalentReviewsPage } from "@/features/talents/pages/TalentReviewsPage"
 import { TalentsPage } from "@/features/talents/pages/TalentsPage"
 import { CoveragePage } from "@/features/territory/pages/CoveragePage"
+import { DeliveryPage } from "@/features/sharing/pages/DeliveryPage"
 import { SharingDeskPage } from "@/features/sharing/pages/SharingDeskPage"
 import { SharingPage } from "@/features/sharing/pages/SharingPage"
+import { StorePage } from "@/features/sharing/pages/StorePage"
+import { WantedPage } from "@/features/sharing/pages/WantedPage"
 import { SectorsPage } from "@/features/territory/pages/SectorsPage"
 import { DeclarePage } from "@/features/verification/pages/DeclarePage"
 import { ReviewPage } from "@/features/verification/pages/ReviewPage"
@@ -84,6 +87,7 @@ export const routes: RouteObject[] = [
       { path: "/ingresar", element: <SignInPage /> },
       { path: "/primeros-pasos", element: <WelcomePage /> },
       { path: "/agenda", element: <AgendaPage /> },
+      { path: "/se-necesita", element: <WantedPage /> },
       { path: "/invitacion", element: <InvitationPage /> },
       { path: "/perfil", element: <ProfilePage /> },
       { path: "/privacidad", element: <PolicyPage /> },
@@ -127,6 +131,9 @@ export const routes: RouteObject[] = [
           { path: "/voluntariado", element: <VolunteersPage /> },
           { path: "/donaciones", element: <SharingPage /> },
           { path: "/administracion/donaciones", element: <SharingDeskPage /> },
+          { path: "/donaciones/inventario", element: <StorePage /> },
+          { path: "/administracion/inventario", element: <StorePage /> },
+          { path: "/donaciones/inventario/:id", element: <DeliveryPage /> },
           { path: "/transporte", element: <TripsPage /> },
           { path: "/transporte/:id", element: <PassengersPage /> },
           {

@@ -4,6 +4,7 @@ import { QueryState } from "@/components/QueryState"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { EventList } from "@/features/agenda/components/EventList"
 import { useEvents } from "@/features/agenda/hooks/useEvents"
+import { WantedToday } from "@/features/sharing/components/WantedToday"
 import { useAuth } from "@/hooks/useAuth"
 
 export function LandingPage() {
@@ -50,6 +51,7 @@ export function LandingPage() {
           Ver toda la agenda
         </Link>
       </section>
+      <WantedToday />
     </div>
   )
 }
