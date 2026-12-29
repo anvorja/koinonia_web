@@ -1510,8 +1510,29 @@ describe("records", () => {
           at: "2026-12-26T15:00:00Z",
         },
       ],
+      "GET /api/v1/admin/service-summary": [
+        200,
+        {
+          minimum: 5,
+          groups: { open: 6, free: 14, full: 2 },
+          services: { open: 3, free: 9, empty: 1, asked: null },
+          trips: { open: 0, free: 0, asked: 0 },
+          newcomers: {
+            days: 30,
+            arrived: 12,
+            waiting: 2,
+            silent: null,
+            talked: 8,
+            interests: { KNOW: 7, COMPANY: 5, LEARN: null, TAKE_PART: 0 },
+          },
+          at: "2026-12-26T15:00:00Z",
+        },
+      ],
     })
     expect(await screen.findByText("Todas las fichas")).toBeVisible()
+    expect(
+      await screen.findByRole("heading", { name: "Cómo servimos hoy" })
+    ).toBeVisible()
     const beside = (label: string) =>
       screen.getByText(label).closest("div")?.querySelector("dd")
     expect(beside("Miembro")).toHaveTextContent("31")
@@ -1522,6 +1543,14 @@ describe("records", () => {
     expect(beside("Secretaría")).toHaveTextContent("2")
     expect(screen.getByText(/menos de 5 personas/)).toBeVisible()
     expect(screen.getByText("Todavía no hay importaciones.")).toBeVisible()
+    expect(beside("Grupos que reciben personas")).toHaveTextContent("6")
+    expect(beside("Sin nadie todavía")).toHaveTextContent("1")
+    expect(beside("Se ofrecieron y esperan respuesta")).toHaveTextContent(
+      "Oculta"
+    )
+    expect(beside("Llegaron en los últimos 30 días")).toHaveTextContent("12")
+    expect(beside("Esperan a alguien")).toHaveTextContent("2")
+    expect(beside("Conocer la iglesia")).toHaveTextContent("7")
   })
 
   it("exports only what was chosen and shows why it was not possible", async () => {

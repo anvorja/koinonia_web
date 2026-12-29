@@ -4,6 +4,7 @@ import { ErrorNotice } from "@/components/QueryState"
 import type { Indicators, Missing } from "@/features/indicators/api/indicators"
 import { FigureList } from "@/features/indicators/components/FigureList"
 import type { FigureRow } from "@/features/indicators/components/FigureList"
+import { ServiceFigures } from "@/features/indicators/components/ServiceFigures"
 import { useIndicators } from "@/features/indicators/hooks/useIndicators"
 import type { Baptism, Membership } from "@/features/people/api/people"
 import { baptismLabels, membershipLabels } from "@/features/people/labels"
@@ -31,10 +32,13 @@ export function IndicatorsPage() {
     <div className="space-y-8">
       <PageHeader
         title="Cifras"
-        description="La comunidad en números, según las fichas y sin nombres."
+        description="La comunidad en números y sin nombres."
       />
       <OfficeOnly>
-        <Figures />
+        <div className="space-y-12">
+          <Figures />
+          <ServiceFigures />
+        </div>
       </OfficeOnly>
     </div>
   )
