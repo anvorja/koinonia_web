@@ -3,6 +3,7 @@ import {
   fetchDeliveries,
   fetchDelivery,
   fetchHandovers,
+  fetchKits,
   fetchMovements,
   fetchOwnOffers,
   fetchStore,
@@ -25,6 +26,9 @@ export const useStoreAccess = (enabled = true) =>
 
 export const useStore = () =>
   useQuery({ queryKey: key("desk"), queryFn: fetchStore })
+
+export const useKits = () =>
+  useQuery({ queryKey: key("kits"), queryFn: fetchKits })
 
 export const useMovements = (id: string) =>
   useQuery({ queryKey: key("lot", id), queryFn: () => fetchMovements(id) })
