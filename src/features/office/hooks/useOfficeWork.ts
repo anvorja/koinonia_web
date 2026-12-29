@@ -7,6 +7,7 @@ import { useWaitingPrayers } from "@/features/prayer/hooks/usePrayers"
 import { useManagedTexts } from "@/features/publishing/hooks/usePublishing"
 import { useReports } from "@/features/safety/hooks/useReports"
 import { useSharingWork } from "@/features/sharing/hooks/useSharing"
+import { useStoreAccess } from "@/features/sharing/hooks/useStore"
 import { useTalentReviews } from "@/features/talents/hooks/useTalents"
 import { useWaiting } from "@/features/verification/hooks/useDeclarations"
 import { useNewcomers } from "@/features/newcomers/hooks/useNewcomers"
@@ -44,7 +45,9 @@ export function useOfficeWork(): Record<string, number> {
   const care = useCareDesk(account?.caresAtHome === true)
   const incidents = useIncidents(account?.caresAtHome === true)
   const sharing = useSharingWork(account?.attendsNeeds === true)
+  const store = useStoreAccess(account?.attendsNeeds === true)
   return {
+    "/administracion/inventario": store.data?.waiting ?? 0,
     "/administracion/donaciones": sharing.data ?? 0,
     "/administracion/acompanamiento":
       (care.data?.cases.filter(

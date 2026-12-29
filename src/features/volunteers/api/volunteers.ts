@@ -1,7 +1,7 @@
 import { request } from "@/lib/api"
 
 export type Risk =
-  "NONE" | "MINORS" | "VULNERABLE" | "MONEY" | "DRIVING" | "MEDICINES"
+  "NONE" | "MINORS" | "VULNERABLE" | "MONEY" | "DRIVING" | "MEDICINES" | "STORE"
 
 export type ServiceStatus = "OPEN" | "CLOSED" | "CANCELLED"
 

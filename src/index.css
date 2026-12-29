@@ -176,3 +176,29 @@ div.maplibregl-map {
   color: var(--foreground);
   font-size: 0.875rem;
 }
+
+/* Only the record that is signed goes to the paper. */
+@media print {
+  html:has(.print-sheet),
+  html:has(.print-sheet) body {
+    background: #fff;
+  }
+  body:has(.print-sheet) * {
+    visibility: hidden;
+  }
+  body .print-sheet,
+  body .print-sheet * {
+    visibility: visible;
+    border-color: #777;
+    color: #111;
+  }
+  body .print-sheet {
+    position: absolute;
+    inset: 0 0 auto;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+}

@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { RouterProvider, createMemoryRouter } from "react-router"
@@ -5270,6 +5271,373 @@ describe("help at home", () => {
       await screen.findByText(/Solo los pastores y el equipo de protección/)
     ).toBeVisible()
     expect(fetchMock.mock.calls.some(([url]) => url === admin)).toBe(false)
+  })
+})
+
+describe("the inventory of donations", () => {
+  const member = {
+    ...visitor,
+    displayName: "Ana",
+    verification: "VERIFIED",
+    communityAccess: true,
+  }
+  const officer = { ...member, attendsNeeds: true }
+  const team = {
+    works: true,
+    officer: false,
+    keeper: false,
+    health: false,
+    waiting: 1,
+  }
+  const lot = {
+    id: "l1",
+    category: "FOOD",
+    name: "Atún",
+    size: null,
+    measure: "CAN",
+    quantity: 12,
+    expiresOn: "2099-01-04",
+    expired: false,
+    soon: false,
+    prescription: false,
+    needsCheck: false,
+    version: 3,
+  }
+  const syrup = {
+    ...lot,
+    id: "l2",
+    category: "MEDICINES",
+    name: "Jarabe",
+    measure: "BOTTLE",
+    quantity: 1,
+    needsCheck: true,
+  }
+  const wanted: Reply = [
+    200,
+    [
+      { category: "CLOTHES", level: "ENOUGH", note: "Ya hay mucha ropa" },
+      { category: "FOOD", level: "URGENT", note: "Enlatados" },
+    ],
+  ]
+  const as = (account: object, more: Record<string, Reply>) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    "GET /api/v1/supplies/wanted": wanted,
+    "GET /api/v1/store": [200, { offers: [], lots: [lot] }] as Reply,
+    "GET /api/v1/store/handovers": [200, []] as Reply,
+    "GET /api/v1/store/deliveries": [200, []] as Reply,
+    ...more,
+  })
+  const sent = (
+    fetchMock: ReturnType<typeof open>,
+    method: string,
+    url: string
+  ) =>
+    fetchMock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => init?.body && JSON.parse(init.body as string))
+  const press = async (name: string) =>
+    userEvent.click(await screen.findByRole("button", { name }))
+  const type = async (label: string, text: string) => {
+    const field = await screen.findByLabelText(label)
+    await userEvent.clear(field)
+    await userEvent.type(field, text)
+  }
+
+  it("tells anyone what is needed, the most urgent first", async () => {
+    open("/se-necesita", {
+      "GET /bff/session": session(false),
+      "GET /api/v1/supplies/wanted": wanted,
+    })
+    expect(await screen.findByText("Enlatados")).toBeVisible()
+    const titles = screen
+      .getAllByRole("heading", { level: 2 })
+      .map(({ textContent }) => textContent)
+    expect(titles.slice(0, 2)).toEqual(["Urgente", "Por ahora no, gracias"])
+    expect(screen.queryByText("Avisar qué voy a traer")).toBeNull()
+  })
+
+  it("suggests something better when there is plenty, and lets the person decide", async () => {
+    const fetchMock = open(
+      "/donaciones",
+      as(member, {
+        "GET /api/v1/community/sharing": [200, { gifts: [], things: [] }],
+        "GET /api/v1/me/sharing": [
+          200,
+          {
+            requirement: null,
+            gifts: [],
+            needs: [],
+            things: [],
+            lent: [],
+            borrowed: [],
+          },
+        ],
+        "GET /api/v1/me/medicines": [200, { cleared: false, waiting: [] }],
+        "GET /api/v1/me/store": [200, { ...team, works: false, waiting: 0 }],
+        "GET /api/v1/me/supplies": [
+          200,
+          [{ ...lot, id: "o1", status: "EXPECTED", reason: null }],
+        ],
+        "POST /api/v1/me/supplies": [204, null],
+        "DELETE /api/v1/me/supplies/o1": [204, null],
+      })
+    )
+    expect(await screen.findByText("Atún: 12 latas")).toBeVisible()
+    expect(screen.queryByText("Abrir el inventario")).toBeNull()
+    await press("Traer insumos")
+    await userEvent.selectOptions(screen.getByLabelText("Categoría"), "CLOTHES")
+    expect(
+      await screen.findByText("Por ahora hay suficiente de esto.")
+    ).toBeVisible()
+    expect(
+      screen.getByText("Alimentos no perecederos y enlatados (urgente)")
+    ).toBeVisible()
+    await type("Qué es", "Camisetas")
+    await type("Talla (opcional)", "M")
+    await type("Cantidad", "4")
+    await press("Voy a traerlo")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", "/api/v1/me/supplies")).toEqual([
+        {
+          category: "CLOTHES",
+          name: "Camisetas",
+          size: "M",
+          measure: "UNIT",
+          quantity: 4,
+          fit: false,
+        },
+      ])
+    )
+    await press("Ya no lo traigo")
+    await press("Sí, quitarlo")
+    await waitFor(() =>
+      expect(sent(fetchMock, "DELETE", "/api/v1/me/supplies/o1")).toHaveLength(
+        1
+      )
+    )
+  })
+
+  it("counts what arrives, corrects it and says why", async () => {
+    const offer = {
+      ...lot,
+      id: "o1",
+      giver: "Beto",
+      mine: false,
+      createdAt: "2026-12-29T15:00:00Z",
+    }
+    const fetchMock = open(
+      "/donaciones/inventario",
+      as(member, {
+        "GET /api/v1/me/store": [200, { ...team, keeper: true }],
+        "GET /api/v1/store": [200, { offers: [offer], lots: [lot] }],
+        "POST /api/v1/store/offers/o1/arrival": [204, null],
+        "POST /api/v1/store/lots/l1/discard": [204, null],
+        "GET /api/v1/store/lots/l1/movements": [
+          200,
+          [
+            {
+              kind: "DISCARDED",
+              change: -2,
+              reason: "Golpeadas",
+              who: "Paola",
+              when: "2026-12-29T15:00:00Z",
+            },
+          ],
+        ],
+      })
+    )
+    await press("Ya llegó: Atún")
+    await type("Cantidad", "10")
+    expect(
+      screen.getByRole("button", { name: "Sumar al inventario" })
+    ).toBeDisabled()
+    // Medicines are not for who keeps the inventory.
+    expect(screen.queryByRole("option", { name: "Medicinas" })).toBeNull()
+    await userEvent.type(
+      screen.getByLabelText("Fecha de vencimiento"),
+      "2099-01-04"
+    )
+    await press("Sumar al inventario")
+    await waitFor(() =>
+      expect(
+        sent(fetchMock, "POST", "/api/v1/store/offers/o1/arrival")
+      ).toMatchObject([
+        { category: "FOOD", quantity: 10, expiresOn: "2099-01-04" },
+      ])
+    )
+    await press("Ver movimientos: Atún")
+    expect(await screen.findByText(/Se descartó: Golpeadas/)).toBeVisible()
+    await press("Descartar: Atún")
+    await type("Cuánto se descarta", "2")
+    await type("Motivo", "Latas golpeadas")
+    await press("Descartar")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", "/api/v1/store/lots/l1/discard")).toEqual([
+        { quantity: 2, reason: "Latas golpeadas", version: 3 },
+      ])
+    )
+    expect(
+      screen.queryByRole("heading", { name: "Qué se necesita hoy" })
+    ).toBeNull()
+  })
+
+  it("registers what an institution takes and shows the record to sign", async () => {
+    const fetchMock = open(
+      "/administracion/inventario",
+      as(officer, {
+        "GET /api/v1/me/store": [200, { ...team, officer: true }],
+        "GET /api/v1/store": [200, { offers: [], lots: [lot, syrup] }],
+        "PUT /api/v1/admin/wanted": [204, null],
+        "POST /api/v1/store/deliveries/institution": [200, { id: "d1" }],
+        "GET /api/v1/store/deliveries/d1": [
+          200,
+          {
+            id: "d1",
+            number: 7,
+            kind: "INSTITUTION",
+            destination: "Alcaldía de Cali",
+            recipient: "Rosa Mena",
+            role: "Gestora",
+            who: "Ana",
+            createdAt: "2026-12-29T15:00:00Z",
+            lines: [{ ...lot, quantity: 5 }],
+          },
+        ],
+      })
+    )
+    const row = await screen.findByRole("form", { name: "Pañales" })
+    await userEvent.selectOptions(
+      within(row).getByLabelText("Cuánto se necesita"),
+      "NEEDED"
+    )
+    await userEvent.click(within(row).getByRole("button", { name: "Guardar" }))
+    await waitFor(() =>
+      expect(sent(fetchMock, "PUT", "/api/v1/admin/wanted")).toEqual([
+        { category: "DIAPERS", level: "NEEDED", note: "" },
+      ])
+    )
+    await press("Nueva entrega")
+    await type("Institución", "Alcaldía de Cali")
+    await type("Nombre de quien recibe", "Rosa Mena")
+    await type("Cargo de quien recibe", "Gestora")
+    // It has not been checked, so it cannot leave.
+    expect(screen.queryByLabelText("Jarabe")).toBeNull()
+    await type("Atún", "5")
+    await press("Registrar la entrega")
+    expect(
+      await screen.findByText("Acta de entrega de donaciones 7")
+    ).toBeVisible()
+    expect(screen.getByText("Firma de quien recibe")).toBeVisible()
+    expect(
+      sent(fetchMock, "POST", "/api/v1/store/deliveries/institution")
+    ).toEqual([
+      {
+        institution: "Alcaldía de Cali",
+        recipient: "Rosa Mena",
+        role: "Gestora",
+        lines: [{ lotId: "l1", quantity: 5 }],
+      },
+    ])
+  })
+
+  it("lets the health team check a medicine and hand it over with its prescription", async () => {
+    const fetchMock = open(
+      "/donaciones/inventario",
+      as(member, {
+        "GET /api/v1/me/store": [200, { ...team, health: true }],
+        "GET /api/v1/store": [200, { offers: [], lots: [syrup] }],
+        "GET /api/v1/store/handovers": [
+          200,
+          [
+            {
+              needId: "n1",
+              person: "Beto",
+              mine: false,
+              able: true,
+              prescription: true,
+              lines: [{ ...syrup, quantity: 1 }],
+              version: 2,
+            },
+          ],
+        ],
+        "POST /api/v1/store/lots/l2/check": [204, null],
+        "POST /api/v1/store/handovers/n1": [204, null],
+      })
+    )
+    await userEvent.click(await screen.findByLabelText("Exige fórmula médica"))
+    await press("Está bien: Jarabe")
+    await press("Ya se entregó a Beto")
+    const confirm = screen.getByRole("button", { name: "Sí, ya se entregó" })
+    expect(confirm).toBeDisabled()
+    await userEvent.click(screen.getByLabelText("Vi la fórmula médica vigente"))
+    await userEvent.click(confirm)
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", "/api/v1/store/handovers/n1")).toEqual([
+        { prescriptionSeen: true, version: 2 },
+      ])
+    )
+    expect(sent(fetchMock, "POST", "/api/v1/store/lots/l2/check")).toEqual([
+      { good: true, prescription: true },
+    ])
+    expect(screen.queryByText("Por llegar")).toBeNull()
+  })
+
+  it("sets something apart for a person who asked for help", async () => {
+    const fetchMock = open(
+      "/administracion/donaciones",
+      as(officer, {
+        "GET /api/v1/me/store": [200, { ...team, officer: true }],
+        "GET /api/v1/admin/sharing": [
+          200,
+          {
+            gifts: [],
+            things: [],
+            problems: [],
+            medicinesChecked: true,
+            needs: [
+              {
+                id: "n1",
+                person: "Beto",
+                mine: false,
+                what: "Un mercado",
+                medicine: false,
+                status: "WAITING",
+                giftId: null,
+                gift: null,
+                ready: false,
+                prepared: false,
+                prescription: false,
+                createdAt: "2026-12-29T15:00:00Z",
+                version: 1,
+              },
+            ],
+          },
+        ],
+        "POST /api/v1/admin/needs/n1/supplies": [204, null],
+      })
+    )
+    await press("Elegir del inventario para Beto")
+    await type("Atún", "2")
+    await press("Separar para entregar")
+    await waitFor(() =>
+      expect(
+        sent(fetchMock, "POST", "/api/v1/admin/needs/n1/supplies")
+      ).toEqual([{ version: 1, lines: [{ lotId: "l1", quantity: 2 }] }])
+    )
+  })
+
+  it("is closed for who has nothing to do in it", async () => {
+    const fetchMock = open(
+      "/donaciones/inventario",
+      as(member, {
+        "GET /api/v1/me/store": [200, { ...team, works: false }],
+      })
+    )
+    expect(await screen.findByText(/El inventario es para/)).toBeVisible()
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/v1/store")).toBe(
+      false
+    )
   })
 })
 

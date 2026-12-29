@@ -1,7 +1,9 @@
+import { cn } from "@/lib/utils"
 import { useState } from "react"
 import type { FormEvent } from "react"
+import { Link } from "react-router"
 import { FormResult } from "@/components/FormResult"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Check } from "@/components/ui/check"
 import { LabeledSelect } from "@/components/ui/labeled"
 import { FormActions } from "@/features/care/components/FormActions"
@@ -13,6 +15,7 @@ import {
   releaseGift,
 } from "@/features/sharing/api/sharing"
 import type { AskedNeed, OfferedGift } from "@/features/sharing/api/sharing"
+import { PrepareForm } from "@/features/sharing/components/PrepareForm"
 import { ReasonForm } from "@/features/sharing/components/ReasonForm"
 import { useSharingChange } from "@/features/sharing/hooks/useSharing"
 import { dayOf, formatDate } from "@/lib/dates"
@@ -20,7 +23,9 @@ import { dayOf, formatDate } from "@/lib/dates"
 type Props = { need: AskedNeed; gifts: OfferedGift[] }
 
 export function AskedNeedItem({ need, gifts }: Props) {
-  const [open, setOpen] = useState<"gift" | "hand" | "no" | null>(null)
+  const [open, setOpen] = useState<"gift" | "store" | "hand" | "no" | null>(
+    null
+  )
   const release = useSharingChange(releaseGift)
   const decline = useSharingChange(declineNeed)
   const person = need.person ?? "Sin nombre"
@@ -42,7 +47,7 @@ export function AskedNeedItem({ need, gifts }: Props) {
           {need.status === "HANDED"
             ? "Falta que la persona confirme que lo recibió."
             : need.status === "ASSIGNED"
-              ? need.ready
+              ? need.ready || need.prepared
                 ? "Ya le avisamos que puede recogerlo."
                 : gift && !gift.atChurch
                   ? "Falta que llegue a la iglesia."
@@ -56,6 +61,8 @@ export function AskedNeedItem({ need, gifts }: Props) {
         </p>
       ) : open === "gift" ? (
         <AssignForm need={need} gifts={gifts} onClose={close} />
+      ) : open === "store" ? (
+        <PrepareForm need={need} onClose={close} />
       ) : open === "hand" ? (
         <HandForm need={need} onClose={close} />
       ) : open === "no" ? (
@@ -79,12 +86,27 @@ export function AskedNeedItem({ need, gifts }: Props) {
               </Button>
               <Button
                 variant="outline"
+                aria-label={`Elegir del inventario para ${person}`}
+                onClick={() => setOpen("store")}
+              >
+                Elegir del inventario
+              </Button>
+              <Button
+                variant="outline"
                 aria-label={`No podemos ayudar a ${person}`}
                 onClick={() => setOpen("no")}
               >
                 No podemos ayudar
               </Button>
             </>
+          )}
+          {need.prepared && need.status === "ASSIGNED" && (
+            <Link
+              to="/administracion/inventario"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              Entregar en el inventario
+            </Link>
           )}
           {need.ready && (
             <Button variant="go" onClick={() => setOpen("hand")}>
@@ -94,7 +116,7 @@ export function AskedNeedItem({ need, gifts }: Props) {
           {need.status === "ASSIGNED" && (
             <ConfirmAction
               label="Liberar"
-              message={`${person} vuelve a la lista de espera y le avisamos. La donación queda disponible.`}
+              message={`${person} vuelve a la lista de espera y le avisamos. Lo que era para esta persona queda disponible.`}
               confirmLabel="Sí, liberar"
               pendingLabel="Guardando…"
               change={release}

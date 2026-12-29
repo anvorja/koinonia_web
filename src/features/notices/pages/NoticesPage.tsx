@@ -1,4 +1,5 @@
 import {
+  Boxes,
   Bell,
   CalendarClock,
   CarFront,
@@ -65,6 +66,7 @@ const places: Record<string, { to: string; Icon: LucideIcon }> = {
   SHARING_CHANGED: { to: "/donaciones", Icon: Gift },
   LOAN_ASKED: { to: "/donaciones", Icon: Gift },
   MEDICINE_WAITING: { to: "/donaciones", Icon: Gift },
+  STORE_WAITING: { to: "/donaciones/inventario", Icon: Boxes },
   EVENT_CHANGED: { to: "/agenda", Icon: CalendarClock },
   VISIT_ASSIGNED: { to: "/perfil/visitas", Icon: MapPinned },
 }

@@ -1,4 +1,5 @@
 import {
+  Boxes,
   Baby,
   BadgeCheck,
   CalendarPlus,
@@ -191,6 +192,15 @@ export const officeSections: OfficeSection[] = [
     group: "care",
     hint: "Leer lo que ofrecen y ayudar a quien pide",
     Icon: Gift,
+    roles: ["PASTOR", "SECRETARY"],
+    opens: ({ attendsNeeds }) => attendsNeeds,
+  },
+  {
+    to: "/administracion/inventario",
+    label: "Inventario de donaciones",
+    group: "care",
+    hint: "Lo que llega, lo que hay y lo que sale",
+    Icon: Boxes,
     roles: ["PASTOR", "SECRETARY"],
     opens: ({ attendsNeeds }) => attendsNeeds,
   },

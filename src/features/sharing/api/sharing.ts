@@ -130,6 +130,8 @@ export type AskedNeed = {
   giftId: string | null
   gift: string | null
   ready: boolean
+  /** It is set apart in the inventory, and it is handed over from there. */
+  prepared: boolean
   prescription: boolean
   createdAt: string
   version: number
