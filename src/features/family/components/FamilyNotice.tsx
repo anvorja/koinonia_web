@@ -1,6 +1,7 @@
 import { cn } from "cn"
 import { Link } from "react-router"
 import { buttonVariants } from "@/components/ui/button"
+import { waitingFamily } from "@/features/family/api/family"
 import { useFamily } from "@/features/family/hooks/useFamily"
 import { useAuth } from "@/hooks/useAuth"
 
@@ -9,10 +10,7 @@ export function FamilyNotice() {
   const { account } = useAuth()
   const { data } = useFamily(account?.communityAccess === true)
   if (!data) return null
-  const waiting =
-    data.invitations.length +
-    data.relatives.filter(({ sent, status }) => !sent && status === "PENDING")
-      .length
+  const waiting = waitingFamily(data)
   if (waiting === 0) return null
   return (
     <section className="flex flex-wrap items-center justify-between gap-4 rounded-panel bg-secondary p-6">
