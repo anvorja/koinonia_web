@@ -68,6 +68,12 @@ export function ProfilePage() {
                   Visitas
                 </Link>
                 <Link
+                  to="/perfil/acompanamiento"
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Acompañamiento en casa
+                </Link>
+                <Link
                   to="/perfil/privacidad"
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >

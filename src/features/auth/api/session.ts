@@ -38,6 +38,8 @@ export type Account = {
   clearsVolunteers: boolean
   /** Accompanies who is new in the church. */
   welcomesPeople: boolean
+  /** Arranges the visits to who needs help at home. */
+  caresAtHome: boolean
   /** Groups, ministries and sectors this person leads. */
   responsibilities: { role: Role; scopeId: string; scopeName: string }[]
   /** Some roles wait until this person signs in with a second factor. */

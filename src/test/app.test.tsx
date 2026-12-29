@@ -44,6 +44,7 @@ const visitor = {
   organizesService: false,
   clearsVolunteers: false,
   welcomesPeople: false,
+  caresAtHome: false,
   editsAgenda: false,
   writesWelcome: false,
   approvesWelcome: false,
@@ -65,6 +66,7 @@ const pastor = {
   organizesService: true,
   clearsVolunteers: true,
   welcomesPeople: true,
+  caresAtHome: true,
   editsAgenda: true,
   writesWelcome: true,
   approvesWelcome: true,
@@ -4936,5 +4938,335 @@ describe("coverage by area", () => {
       expect.objectContaining({ method: "PUT" })
     )
     expect(await screen.findByText(/No sabemos en qué barrio/)).toBeVisible()
+  })
+})
+
+describe("help at home", () => {
+  const own = "/api/v1/me/care"
+  const going = "/api/v1/me/care-visits"
+  const admin = "/api/v1/admin/care"
+  const incidents = "/api/v1/admin/care-incidents"
+  const as = (account: object, more: Record<string, Reply>) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    [`GET ${going}`]: [200, []] as Reply,
+    ...more,
+  })
+  const sent = (
+    fetchMock: ReturnType<typeof open>,
+    method: string,
+    url: string
+  ) =>
+    fetchMock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => init?.body && JSON.parse(init.body as string))
+  const visit = {
+    id: "v1",
+    day: "2099-01-04",
+    at: "15:00:00",
+    status: "PROPOSED",
+    companions: ["Leo", "Luz"],
+  }
+  const asked = {
+    id: "c1",
+    help: ["COMPANY"],
+    status: "ACTIVE",
+    responsible: "Gloria",
+    visit,
+    people: [{ id: "a4", name: "Leo" }],
+  }
+  const press = async (name: string) =>
+    userEvent.click(await screen.findByRole("button", { name }))
+
+  it("shows who comes before the person accepts", async () => {
+    const fetchMock = open(
+      "/perfil/acompanamiento",
+      as(visitor, {
+        [`GET ${own}`]: [200, { care: asked }],
+        [`POST ${own}/visits/v1/answer`]: [204, null],
+        "POST /api/v1/me/care-incidents": [204, null],
+      })
+    )
+    expect(await screen.findByText("Van: Leo y Luz")).toBeVisible()
+    expect(screen.getByText(/4 de enero de 2099, 3:00/)).toBeVisible()
+    await press("Aceptar la visita")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${own}/visits/v1/answer`)).toEqual([
+        { accepted: true },
+      ])
+    )
+    await press("Contar que algo salió mal")
+    await userEvent.selectOptions(
+      screen.getByLabelText("¿De quién se trata?"),
+      "Leo"
+    )
+    await userEvent.type(screen.getByLabelText("¿Qué pasó?"), "Pidió dinero")
+    await press("Enviar")
+    expect(await screen.findByText(/Gracias por contarlo/)).toBeVisible()
+    expect(sent(fetchMock, "POST", "/api/v1/me/care-incidents")).toEqual([
+      { caseId: "c1", aboutId: "a4", text: "Pidió dinero" },
+    ])
+  })
+
+  it("asks for an address before the person asks for help", async () => {
+    const data = { personal: { address: null }, official: null }
+    const replies = {
+      [`GET ${own}`]: [200, { care: null }] as Reply,
+      [`PUT ${own}`]: [204, null] as Reply,
+      "GET /api/v1/me/privacy": [
+        200,
+        {
+          policyVersion: 1,
+          choices: [{ purpose: "PERSONAL_DATA", status: "GIVEN" }],
+        },
+      ] as Reply,
+    }
+    open(
+      "/perfil/acompanamiento",
+      as(visitor, { ...replies, "GET /api/v1/me/data": [200, data] })
+    )
+    expect(
+      await screen.findByRole("link", { name: "Escribir mi dirección" })
+    ).toHaveAttribute("href", "/perfil/datos")
+    cleanup()
+    const fetchMock = open(
+      "/perfil/acompanamiento",
+      as(visitor, {
+        ...replies,
+        "GET /api/v1/me/data": [
+          200,
+          { ...data, personal: { address: "Calle inventada 1" } },
+        ],
+      })
+    )
+    await userEvent.click(
+      await screen.findByLabelText("Compañía y conversación")
+    )
+    await press("Pedir acompañamiento")
+    await waitFor(() =>
+      expect(sent(fetchMock, "PUT", own)).toEqual([{ help: ["COMPANY"] }])
+    )
+  })
+
+  it("opens the address only when who goes asks for it", async () => {
+    const fetchMock = open(
+      "/perfil/acompanamiento",
+      as(visitor, {
+        [`GET ${own}`]: [200, { care: null }],
+        [`GET ${going}`]: [
+          200,
+          [
+            {
+              caseId: "c1",
+              name: "Rosa",
+              help: ["ERRANDS"],
+              responsible: "Gloria",
+              visit: { ...visit, day: "2020-01-04", status: "ACCEPTED" },
+              showsAddress: true,
+              people: [],
+            },
+          ],
+        ],
+        [`GET ${going}/v1/address`]: [
+          200,
+          { address: "Calle inventada 1", phone: null },
+        ],
+        [`POST ${going}/v1/end`]: [204, null],
+      })
+    )
+    expect(await screen.findByText("Rosa")).toBeVisible()
+    expect(screen.queryByText("Calle inventada 1")).toBeNull()
+    await press("Ver la dirección")
+    expect(await screen.findByText("Calle inventada 1")).toBeVisible()
+    await press("Ya fuimos")
+    await press("Sí, ya fuimos")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${going}/v1/end`)).toHaveLength(1)
+    )
+  })
+
+  const managed = {
+    id: "c1",
+    name: "Rosa",
+    help: ["COMPANY"],
+    status: "ACTIVE",
+    responsible: "Gloria",
+    mine: true,
+    usesApp: false,
+    talkPending: false,
+    visitsDone: 0,
+    visit: null,
+    createdAt: "2026-12-29T15:00:00Z",
+    version: 2,
+  }
+  const desk = (cases: object[]): Reply => [
+    200,
+    {
+      cases,
+      team: [{ id: "a9", name: "Gloria" }],
+      companions: [
+        { id: "a4", name: "Leo" },
+        { id: "a5", name: "Luz" },
+      ],
+    },
+  ]
+  const carer = { ...visitor, displayName: "Gloria", caresAtHome: true }
+
+  it("needs two people for the first visit", async () => {
+    const fetchMock = open(
+      "/administracion/acompanamiento",
+      as(carer, {
+        [`GET ${admin}`]: desk([
+          managed,
+          {
+            ...managed,
+            id: "c2",
+            name: "Julio",
+            status: "WAITING",
+            responsible: null,
+            mine: false,
+            version: 1,
+          },
+        ]),
+        [`GET ${incidents}`]: [200, []],
+        [`PUT ${admin}/c2/responsible`]: [204, null],
+        [`POST ${admin}/c1/visits`]: [204, null],
+      })
+    )
+    await press("Yo me encargo de Julio")
+    await waitFor(() =>
+      expect(sent(fetchMock, "PUT", `${admin}/c2/responsible`)).toEqual([
+        { accountId: null, version: 1 },
+      ])
+    )
+    expect(screen.queryByText("Algo salió mal")).toBeNull()
+    await press("Proponer una visita")
+    fireEvent.change(screen.getByLabelText("Día"), {
+      target: { value: "2099-01-04" },
+    })
+    fireEvent.change(screen.getByLabelText("Hora"), {
+      target: { value: "15:00" },
+    })
+    await userEvent.click(screen.getByLabelText("Leo"))
+    expect(
+      screen.getByRole("button", { name: "Proponer la visita" })
+    ).toBeDisabled()
+    await userEvent.click(screen.getByLabelText("Luz"))
+    await press("Proponer la visita")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${admin}/c1/visits`)).toEqual([
+        {
+          day: "2099-01-04",
+          at: "15:00",
+          companions: ["a4", "a5"],
+          version: 2,
+        },
+      ])
+    )
+  })
+
+  it("asks the person how it went, and closes what went wrong", async () => {
+    const fetchMock = open(
+      "/administracion/acompanamiento",
+      as(carer, {
+        [`GET ${admin}`]: desk([
+          {
+            ...managed,
+            talkPending: true,
+            visitsDone: 1,
+            visit: { ...visit, status: "DONE" },
+          },
+          {
+            ...managed,
+            id: "c2",
+            name: "Julio",
+            visit,
+          },
+        ]),
+        [`GET ${incidents}`]: [
+          200,
+          [
+            {
+              id: "i1",
+              person: "Rosa",
+              reporter: "Rosa",
+              about: "Leo",
+              text: "Pidió dinero",
+              createdAt: "2026-12-29T15:00:00Z",
+              reviewer: null,
+              outcome: null,
+              reviewedAt: null,
+            },
+          ],
+        ],
+        [`POST ${admin}/c1/talk`]: [204, null],
+        [`POST ${admin}/c2/visits/v1/acceptance`]: [204, null],
+        [`POST ${incidents}/i1/review`]: [204, null],
+      })
+    )
+    await press("Ya hablé con la persona")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${admin}/c1/talk`)).toEqual([
+        { version: 2 },
+      ])
+    )
+    expect(
+      screen.queryByRole("button", { name: "Proponer una visita" })
+    ).toBeNull()
+    await press("La persona aceptó")
+    await press("Sí, aceptó")
+    await waitFor(() =>
+      expect(
+        sent(fetchMock, "POST", `${admin}/c2/visits/v1/acceptance`)
+      ).toHaveLength(1)
+    )
+    await userEvent.type(
+      screen.getByLabelText("Qué se hizo"),
+      "Hablamos con los dos"
+    )
+    await press("Guardar y cerrar")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", `${incidents}/i1/review`)).toEqual([
+        { outcome: "Hablamos con los dos" },
+      ])
+    )
+  })
+
+  it("lets the office write one down only with permission", async () => {
+    const fetchMock = open(
+      "/administracion/fichas/r1",
+      as(pastor, {
+        "GET /api/v1/admin/records/r1": [
+          200,
+          {
+            recordId: "r1",
+            displayName: null,
+            code: null,
+            self: false,
+            contact: null,
+            official: null,
+            history: [],
+          },
+        ],
+        [`POST ${admin}`]: [204, null],
+      })
+    )
+    await press("Pedir acompañamiento en casa")
+    await userEvent.click(screen.getByLabelText("Ayuda en la casa"))
+    expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled()
+    await userEvent.click(screen.getByLabelText("Me dio permiso para anotarlo"))
+    await press("Enviar")
+    expect(await screen.findByText(/Ya lo recibieron/)).toBeVisible()
+    expect(sent(fetchMock, "POST", admin)).toEqual([
+      { recordId: "r1", help: ["HOUSE"], allowed: true },
+    ])
+  })
+
+  it("is closed for who does not care for people", async () => {
+    const fetchMock = open("/administracion/acompanamiento", as(visitor, {}))
+    expect(
+      await screen.findByText(/Solo los pastores y el equipo de protección/)
+    ).toBeVisible()
+    expect(fetchMock.mock.calls.some(([url]) => url === admin)).toBe(false)
   })
 })

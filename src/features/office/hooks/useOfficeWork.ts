@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { useCareDesk, useIncidents } from "@/features/care/hooks/useCare"
 import { useMinorCases } from "@/features/family/hooks/useFamily"
 import { useWaitingGroups } from "@/features/groups/hooks/useGroups"
 import { fetchOpenRequests } from "@/features/people/api/people"
@@ -39,7 +40,15 @@ export function useOfficeWork(): Record<string, number> {
   const services = useServiceDesk(account?.organizesService === true)
   const clearances = useClearances(account?.clearsVolunteers === true)
   const newcomers = useNewcomers(account?.welcomesPeople === true)
+  const care = useCareDesk(account?.caresAtHome === true)
+  const incidents = useIncidents(account?.caresAtHome === true)
   return {
+    "/administracion/acompanamiento":
+      (care.data?.cases.filter(
+        ({ status, mine, talkPending }) =>
+          status === "WAITING" || (mine && talkPending)
+      ).length ?? 0) +
+      (incidents.data?.filter(({ reviewedAt }) => !reviewedAt).length ?? 0),
     "/administracion/nuevos":
       newcomers.data?.cases.filter(({ waiting }) => waiting).length ?? 0,
     "/administracion/voluntariado":
