@@ -177,6 +177,7 @@ function Decision({
   if (refusing) {
     return (
       <ReasonForm
+        maxLength={300}
         label={waiting ? "Por qué no se publica" : "Por qué se retira"}
         help={
           kind === "workshops" && !waiting
