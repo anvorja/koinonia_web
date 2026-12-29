@@ -7,6 +7,7 @@ import { useManagedTexts } from "@/features/publishing/hooks/usePublishing"
 import { useReports } from "@/features/safety/hooks/useReports"
 import { useTalentReviews } from "@/features/talents/hooks/useTalents"
 import { useWaiting } from "@/features/verification/hooks/useDeclarations"
+import { useNewcomers } from "@/features/newcomers/hooks/useNewcomers"
 import { useOpenVisits } from "@/features/visits/hooks/useVisits"
 import {
   useClearances,
@@ -37,7 +38,10 @@ export function useOfficeWork(): Record<string, number> {
   const groups = useWaitingGroups(account?.approvesGroups === true)
   const services = useServiceDesk(account?.organizesService === true)
   const clearances = useClearances(account?.clearsVolunteers === true)
+  const newcomers = useNewcomers(account?.welcomesPeople === true)
   return {
+    "/administracion/nuevos":
+      newcomers.data?.cases.filter(({ waiting }) => waiting).length ?? 0,
     "/administracion/voluntariado":
       services.data?.services
         .filter(({ status }) => status === "OPEN")

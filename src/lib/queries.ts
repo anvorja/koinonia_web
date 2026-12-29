@@ -39,6 +39,7 @@ export const queryKeys = {
   prayers: ["prayers"],
   groups: ["groups"],
   volunteers: ["volunteers"],
+  newcomers: ["newcomers"],
 } as const
 
 export const createQueryClient = () =>

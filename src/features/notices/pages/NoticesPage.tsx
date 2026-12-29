@@ -8,6 +8,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   UserCheck,
+  UserRoundPlus,
   UsersRound,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -44,6 +45,10 @@ const places: Record<string, { to: string; Icon: LucideIcon }> = {
     to: "/administracion/autorizaciones",
     Icon: ShieldCheck,
   },
+  WELCOME_WAITING: { to: "/administracion/nuevos", Icon: UserRoundPlus },
+  WELCOME_FOLLOW_UP: { to: "/administracion/nuevos", Icon: UserRoundPlus },
+  WELCOME_WITHDRAWN: { to: "/administracion/nuevos", Icon: UserRoundPlus },
+  WELCOME_CHANGED: { to: "/acompanamiento", Icon: UserRoundPlus },
   EVENT_CHANGED: { to: "/agenda", Icon: CalendarClock },
   VISIT_ASSIGNED: { to: "/perfil/visitas", Icon: MapPinned },
 }

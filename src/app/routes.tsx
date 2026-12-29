@@ -18,6 +18,8 @@ import { InvitationPage } from "@/features/invitations/pages/InvitationPage"
 import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
 import { ManualPage } from "@/features/manual/pages/ManualPage"
 import { NearbyPage } from "@/features/nearby/pages/NearbyPage"
+import { CompanyPage } from "@/features/newcomers/pages/CompanyPage"
+import { NewcomersPage } from "@/features/newcomers/pages/NewcomersPage"
 import { NoticesPage } from "@/features/notices/pages/NoticesPage"
 import { OfficePage } from "@/features/office/pages/OfficePage"
 import { DataRequestsPage } from "@/features/people/pages/DataRequestsPage"
@@ -99,6 +101,11 @@ export const routes: RouteObject[] = [
           {
             path: "/administracion/propuestas",
             element: <ReviewGroupsPage />,
+          },
+          { path: "/acompanamiento", element: <CompanyPage /> },
+          {
+            path: "/administracion/nuevos",
+            element: <NewcomersPage />,
           },
           { path: "/voluntariado", element: <VolunteersPage /> },
           {

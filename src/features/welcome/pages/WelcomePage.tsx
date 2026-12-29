@@ -1,6 +1,8 @@
 import { ChevronDown } from "lucide-react"
+import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
+import { buttonVariants } from "@/components/ui/button"
 import { useWelcomeContents } from "@/features/welcome/hooks/useWelcomeContents"
 
 export function WelcomePage() {
@@ -41,6 +43,20 @@ export function WelcomePage() {
           </div>
         )}
       </QueryState>
+      <section className="max-w-prose space-y-4">
+        <h2 className="text-xl font-semibold">Te acompañamos</h2>
+        <p>
+          Si vienes por primera vez, alguien puede recibirte y acompañarte. Para
+          pedirlo necesitas una cuenta; si prefieres no crearla, búscanos en la
+          entrada.
+        </p>
+        <Link
+          to="/acompanamiento"
+          className={buttonVariants({ variant: "secondary" })}
+        >
+          Quiero que me acompañen
+        </Link>
+      </section>
     </div>
   )
 }

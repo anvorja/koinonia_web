@@ -18,6 +18,7 @@ const parents: [path: string, parent: string][] = [
   ["/grupos/mios", "/grupos"],
   ["/grupos", "/inicio"],
   ["/voluntariado", "/inicio"],
+  ["/acompanamiento", "/inicio"],
   ["/comunidad/personas/:id", "/comunidad/talentos"],
   ["/responsabilidades/:id", "/inicio"],
   ["/segundo-factor", "/inicio"],
