@@ -9,6 +9,7 @@ import {
   HandHelping,
   HeartHandshake,
   House,
+  MessageCircleQuestionMark,
   MapPinned,
   Siren,
   UserRound,
@@ -62,5 +63,11 @@ export function useSideItems() {
       { to: "/emergencias", label: "Emergencias", Icon: Siren }
     )
   }
+  if (account)
+    items.push({
+      to: "/asistente",
+      label: "Asistente",
+      Icon: MessageCircleQuestionMark,
+    })
   return items
 }

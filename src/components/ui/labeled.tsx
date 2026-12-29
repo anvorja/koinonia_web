@@ -56,7 +56,7 @@ export function LabeledTextarea({
         id={id}
         rows={4}
         aria-describedby={help ? `${id}-help` : undefined}
-        className={cn(fieldClass, "h-auto py-3")}
+        className={cn(fieldClass, "h-auto py-3 desk:h-auto")}
         {...input}
       />
     </Labeled>

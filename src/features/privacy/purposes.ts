@@ -29,4 +29,8 @@ export const purposes: Record<Purpose, { title: string; text: string }> = {
     title: "Aparecer en Cerca de Ti",
     text: "Las personas verificadas que viven cerca ven tu nombre y un punto aproximado en el mapa, movido unos 40 metros, a veces más y a veces menos. Nunca tu casa ni tu dirección.",
   },
+  ASSISTANT: {
+    title: "Preguntar al asistente",
+    text: "Lo que escribes se envía a la empresa que responde: Anthropic, en Estados Unidos, o DeepSeek, en China. No enviamos tu nombre ni tus datos guardados.",
+  },
 }

@@ -1,0 +1,47 @@
+import { Block } from "@/components/Block"
+import { PageHeader } from "@/components/PageHeader"
+import { ErrorNotice } from "@/components/QueryState"
+import { SettingsForm } from "@/features/assistant/components/SettingsForm"
+import { Spend } from "@/features/assistant/components/Spend"
+import { useAssistantPanel } from "@/features/assistant/hooks/useAssistant"
+import { RoleOnly } from "@/features/office/components/RoleOnly"
+import { useAuth } from "@/hooks/useAuth"
+import { isTechnical } from "@/lib/people"
+
+export function AssistantPanelPage() {
+  const { account } = useAuth()
+  return (
+    <div className="space-y-8">
+      <PageHeader
+        title="Manejar el asistente"
+        description="Quién responde, cuánto puede costar y cuánto ha costado."
+      />
+      <RoleOnly
+        allowed={isTechnical(account)}
+        denied="Solo el superadministrador maneja el asistente."
+      >
+        <Panel />
+      </RoleOnly>
+    </div>
+  )
+}
+
+function Panel() {
+  const { data, error, refetch } = useAssistantPanel()
+  if (error && !data)
+    return <ErrorNotice error={error} onRetry={() => void refetch()} />
+  if (!data) return <p role="status">Cargando…</p>
+  return (
+    <div className="grid items-start gap-12 *:min-w-0 xl:grid-cols-2">
+      <Block
+        title="Quién responde"
+        more={{ to: "/asistente", label: "Probarlo" }}
+      >
+        <SettingsForm key={data.version} panel={data} />
+      </Block>
+      <Block title="Gasto de este mes">
+        <Spend panel={data} />
+      </Block>
+    </div>
+  )
+}

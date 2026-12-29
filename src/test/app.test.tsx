@@ -7272,3 +7272,236 @@ describe("businesses and jobs", () => {
     )
   })
 })
+
+describe("the assistant", () => {
+  const mine = "/api/v1/me/assistant"
+  const desk = "/api/v1/admin/assistant"
+  const ready = {
+    need: null,
+    title: "Claude Haiku 5.5",
+    company: "Anthropic",
+    requests: [],
+  }
+  const as = (
+    assistant: object,
+    more: Record<string, Reply> = {},
+    account: object = { ...visitor, displayName: "Rosa" }
+  ) => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    [`GET ${mine}`]: [200, { ...ready, ...assistant }] as Reply,
+    ...more,
+  })
+  const sent = (
+    fetchMock: ReturnType<typeof open>,
+    url: string,
+    method = "POST"
+  ) =>
+    fetchMock.mock.calls
+      .filter(([to, init]) => to === url && init?.method === method)
+      .map(([, init]) => init?.body && JSON.parse(init.body as string))
+  const press = async (name: string) =>
+    userEvent.click(await screen.findByRole("button", { name }))
+  const question = "¿Cuándo hay bautismos?"
+
+  it("asks a person only when who wrote it wants", async () => {
+    const fetchMock = open(
+      "/asistente",
+      as(
+        {},
+        {
+          [`POST ${mine}/questions`]: [
+            200,
+            { kind: "UNKNOWN", text: "No encontré esto.", source: null },
+          ],
+          [`POST ${mine}/requests`]: [204, null],
+        }
+      )
+    )
+    await userEvent.type(await screen.findByLabelText("Tu pregunta"), question)
+    await press("Preguntar")
+    expect(await screen.findByText("No encontré esto.")).toBeVisible()
+    expect(sent(fetchMock, `${mine}/questions`)).toEqual([{ text: question }])
+    expect(sent(fetchMock, `${mine}/requests`)).toEqual([])
+    await press("Enviar a una persona de la iglesia")
+    expect(await screen.findByText(/^Enviada/)).toBeVisible()
+    expect(sent(fetchMock, `${mine}/requests`)).toEqual([{ text: question }])
+  })
+
+  it("offers the emergency number to who is in danger", async () => {
+    open(
+      "/asistente",
+      as(
+        {},
+        {
+          [`POST ${mine}/questions`]: [
+            200,
+            { kind: "DANGER", text: "Llama ya al 123.", source: null },
+          ],
+        }
+      )
+    )
+    await userEvent.type(
+      await screen.findByLabelText("Tu pregunta"),
+      "ya no quiero vivir"
+    )
+    await press("Preguntar")
+    expect(
+      await screen.findByRole("link", { name: "Llamar al 123" })
+    ).toHaveAttribute("href", "tel:123")
+    expect(screen.queryByRole("button", { name: /^Enviar a/ })).toBeNull()
+  })
+
+  it("says which company reads the question before the first one", async () => {
+    const url = "/api/v1/me/privacy/ASSISTANT"
+    const privacy = { policyVersion: 3, choices: [], history: [] }
+    const fetchMock = open(
+      "/asistente",
+      as(
+        { need: "CONSENT" },
+        {
+          "GET /api/v1/me/privacy": [200, privacy],
+          [`PUT ${url}`]: [200, privacy],
+        }
+      )
+    )
+    expect(await screen.findByText(/un programa de Anthropic/)).toBeVisible()
+    expect(screen.queryByLabelText("Tu pregunta")).toBeNull()
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Activar el asistente" })
+      ).toBeEnabled()
+    )
+    await press("Activar el asistente")
+    await waitFor(() =>
+      expect(sent(fetchMock, url, "PUT")).toEqual([
+        { granted: true, policyVersion: 3 },
+      ])
+    )
+  })
+
+  it("shows the manual while it is closed, and what a person answered", async () => {
+    open(
+      "/asistente",
+      as({
+        need: "CLOSED",
+        requests: [
+          {
+            id: "q1",
+            text: question,
+            answer: "En marzo",
+            createdAt: "2026-12-29T15:00:00Z",
+          },
+        ],
+      })
+    )
+    expect(
+      await screen.findByRole("link", { name: "Abrir el manual" })
+    ).toBeVisible()
+    expect(screen.getByText("En marzo")).toBeVisible()
+  })
+
+  it("lets the office answer", async () => {
+    const url = `${desk}/requests/q1/answer`
+    const fetchMock = open(
+      "/administracion/preguntas",
+      as(
+        {},
+        {
+          [`GET ${desk}/requests`]: [
+            200,
+            [
+              {
+                id: "q1",
+                name: "Rosa",
+                text: question,
+                answer: null,
+                createdAt: "2026-12-29T15:00:00Z",
+                version: 1,
+              },
+            ],
+          ],
+          [`POST ${url}`]: [204, null],
+        },
+        { ...pastor, attendsNeeds: true }
+      )
+    )
+    await userEvent.type(
+      await screen.findByLabelText("Tu respuesta"),
+      "En marzo"
+    )
+    await press("Responder")
+    await waitFor(() =>
+      expect(sent(fetchMock, url)).toEqual([{ answer: "En marzo", version: 1 }])
+    )
+  })
+
+  const panel = {
+    open: false,
+    model: "CLAUDE_HAIKU",
+    dollars: 10,
+    version: 4,
+    policyReady: true,
+    spent: 2.5,
+    options: [
+      {
+        model: "CLAUDE_HAIKU",
+        company: "Anthropic",
+        title: "Claude Haiku 5.5",
+        ready: true,
+        balance: null,
+      },
+      {
+        model: "DEEPSEEK_FLASH",
+        company: "DeepSeek",
+        title: "DeepSeek Flash",
+        ready: false,
+        balance: null,
+      },
+    ],
+    days: [
+      {
+        day: "2026-12-29",
+        model: "CLAUDE_HAIKU",
+        questions: 7,
+        useless: 1,
+        read: 1,
+        written: 1,
+        cost: 0.0123,
+      },
+    ],
+  }
+  const boss = { ...pastor, roles: ["SUPER_ADMIN"], attendsNeeds: false }
+
+  it("lets the super administrator choose, open and see the spend", async () => {
+    const fetchMock = open(
+      "/administracion/asistente",
+      as(
+        {},
+        { [`GET ${desk}`]: [200, panel], [`PUT ${desk}`]: [204, null] },
+        boss
+      )
+    )
+    expect(await screen.findByText(/^25 % del tope/)).toBeVisible()
+    expect(screen.getByRole("cell", { name: "7" })).toBeVisible()
+    await userEvent.click(screen.getByRole("radio", { name: /DeepSeek/ }))
+    expect(screen.getByRole("switch")).toBeDisabled()
+    expect(screen.getByText(/Falta la clave de DeepSeek/)).toBeVisible()
+    await userEvent.click(screen.getByRole("radio", { name: /Claude/ }))
+    await userEvent.click(screen.getByRole("switch"))
+    await press("Guardar cambios")
+    await waitFor(() =>
+      expect(sent(fetchMock, desk, "PUT")).toEqual([
+        { open: true, model: "CLAUDE_HAIKU", dollars: 10, version: 4 },
+      ])
+    )
+  })
+
+  it("shows the spend to nobody else", async () => {
+    const fetchMock = open("/administracion/asistente", as({}, {}, pastor))
+    expect(
+      await screen.findByText(/Solo el superadministrador maneja/)
+    ).toBeVisible()
+    expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain(desk)
+  })
+})

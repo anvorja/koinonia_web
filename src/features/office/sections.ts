@@ -20,6 +20,7 @@ import {
   Mail,
   MapPinned,
   Megaphone,
+  MessageCircleQuestionMark,
   Network,
   ShieldAlert,
   ShieldCheck,
@@ -28,6 +29,7 @@ import {
   UsersRound,
 } from "lucide-react"
 import type { Account } from "@/features/auth/api/session"
+import { isTechnical } from "@/lib/people"
 import type { Role } from "@/lib/roles"
 import { managedKinds } from "@/lib/scopes"
 
@@ -198,6 +200,15 @@ export const officeSections: OfficeSection[] = [
     opens: ({ attendsNeeds }) => attendsNeeds,
   },
   {
+    to: "/administracion/preguntas",
+    label: "Preguntas",
+    group: "care",
+    hint: "Responder lo que el asistente no supo",
+    Icon: MessageCircleQuestionMark,
+    roles: ["PASTOR", "SECRETARY"],
+    opens: ({ attendsNeeds }) => attendsNeeds,
+  },
+  {
     to: "/administracion/talleres",
     label: "Talleres y mentorías",
     group: "care",
@@ -262,6 +273,15 @@ export const officeSections: OfficeSection[] = [
     covers: ["/administracion/primeros-pasos/"],
     roles: [...keepers, "WELCOME_TEAM"],
     opens: ({ writesWelcome }) => writesWelcome,
+  },
+  {
+    to: "/administracion/asistente",
+    label: "Manejar el asistente",
+    group: "publishing",
+    hint: "Quién responde y cuánto cuesta",
+    Icon: MessageCircleQuestionMark,
+    roles: ["SUPER_ADMIN"],
+    opens: isTechnical,
   },
   {
     to: "/administracion/roles",
