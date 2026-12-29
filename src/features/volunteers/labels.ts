@@ -9,9 +9,15 @@ export const riskLabels: Record<Risk, string> = {
   MINORS: "Con niños o adolescentes",
   VULNERABLE: "Con personas vulnerables",
   MONEY: "Con dinero",
+  DRIVING: "Llevar personas en carro",
 }
 
-export const delicateRisks: Risk[] = ["MINORS", "VULNERABLE", "MONEY"]
+export const delicateRisks: Risk[] = [
+  "MINORS",
+  "VULNERABLE",
+  "MONEY",
+  "DRIVING",
+]
 
 /** Where the reader stands, or null when they have not offered themselves. */
 export function describeStanding({ status, ended, endedWhy }: Service) {

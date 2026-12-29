@@ -26,7 +26,9 @@ function Board() {
   const { data, error, refetch } = useServices()
   return (
     <div className="space-y-8">
-      {data?.need && <NeedNotice need={data.need} />}
+      {data?.need && (
+        <NeedNotice need={data.need} purpose="ofrecerte a servir" />
+      )}
       <QueryState
         query={{ data: data?.services, error, refetch }}
         empty="Por ahora ningún ministerio está pidiendo ayuda."

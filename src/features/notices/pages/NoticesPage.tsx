@@ -1,6 +1,7 @@
 import {
   Bell,
   CalendarClock,
+  CarFront,
   HandHeart,
   HandHelping,
   House,
@@ -49,6 +50,9 @@ const places: Record<string, { to: string; Icon: LucideIcon }> = {
   WELCOME_FOLLOW_UP: { to: "/administracion/nuevos", Icon: UserRoundPlus },
   WELCOME_WITHDRAWN: { to: "/administracion/nuevos", Icon: UserRoundPlus },
   WELCOME_CHANGED: { to: "/acompanamiento", Icon: UserRoundPlus },
+  TRIP_ASKED: { to: "/transporte", Icon: CarFront },
+  TRIP_LEFT: { to: "/transporte", Icon: CarFront },
+  TRIP_CHANGED: { to: "/transporte", Icon: CarFront },
   EVENT_CHANGED: { to: "/agenda", Icon: CalendarClock },
   VISIT_ASSIGNED: { to: "/perfil/visitas", Icon: MapPinned },
 }
