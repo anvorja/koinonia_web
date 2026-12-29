@@ -10,6 +10,7 @@ import {
   HandHeart,
   HandHelping,
   HeartHandshake,
+  HousePlus,
   Inbox,
   LayoutDashboard,
   Mail,
@@ -173,6 +174,15 @@ export const officeSections: OfficeSection[] = [
     Icon: HeartHandshake,
     roles: keepers,
     opens: keepsRecords,
+  },
+  {
+    to: "/administracion/acompanamiento",
+    label: "Acompañamiento en casa",
+    group: "care",
+    hint: "Quien necesita ayuda en su casa",
+    Icon: HousePlus,
+    roles: ["PASTOR", "CARE_TEAM"],
+    opens: ({ caresAtHome }) => caresAtHome,
   },
   {
     to: "/administracion/voluntariado",

@@ -14,6 +14,7 @@ import { PersonAccess } from "@/features/records/components/PersonAccess"
 import { RecordForm } from "@/features/records/components/RecordForm"
 import { usePersonFile } from "@/features/records/hooks/useRecords"
 import { RolesOfPerson } from "@/features/roles/components/RolesOfPerson"
+import { RegisterCare } from "@/features/care/components/RegisterCare"
 import { OpenVisit } from "@/features/visits/components/OpenVisit"
 import { useAuth } from "@/hooks/useAuth"
 import { dayOf, formatDate } from "@/lib/dates"
@@ -95,6 +96,7 @@ function FileOf({ file: ref }: { file: FileRef }) {
             />
           )}
           {file.recordId && <OpenVisit recordId={file.recordId} />}
+          {file.recordId && <RegisterCare recordId={file.recordId} />}
           <Contact contact={file.contact} />
         </div>
       </div>

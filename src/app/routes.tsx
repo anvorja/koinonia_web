@@ -19,6 +19,8 @@ import { InvitationsPage } from "@/features/invitations/pages/InvitationsPage"
 import { ManualPage } from "@/features/manual/pages/ManualPage"
 import { NearbyPage } from "@/features/nearby/pages/NearbyPage"
 import { CompanyPage } from "@/features/newcomers/pages/CompanyPage"
+import { CareDeskPage } from "@/features/care/pages/CareDeskPage"
+import { CarePage } from "@/features/care/pages/CarePage"
 import { NewcomersPage } from "@/features/newcomers/pages/NewcomersPage"
 import { NoticeChoicesPage } from "@/features/notices/pages/NoticeChoicesPage"
 import { NoticesPage } from "@/features/notices/pages/NoticesPage"
@@ -94,6 +96,8 @@ export const routes: RouteObject[] = [
           { path: "/perfil/talentos", element: <OwnTalentsPage /> },
           { path: "/perfil/familia", element: <FamilyPage /> },
           { path: "/perfil/visitas", element: <VisitsPage /> },
+          { path: "/perfil/acompanamiento", element: <CarePage /> },
+          { path: "/administracion/acompanamiento", element: <CareDeskPage /> },
           { path: "/perfil/manual", element: <ManualPage /> },
           { path: "/administracion/menores", element: <MinorsPage /> },
           { path: "/administracion/visitas", element: <ManageVisitsPage /> },
