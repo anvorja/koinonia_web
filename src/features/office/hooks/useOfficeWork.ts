@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { useQuestions } from "@/features/assistant/hooks/useAssistant"
 import { useCareDesk, useIncidents } from "@/features/care/hooks/useCare"
 import { useMinorCases } from "@/features/family/hooks/useFamily"
 import { useWaitingGroups } from "@/features/groups/hooks/useGroups"
@@ -49,6 +50,7 @@ export function useOfficeWork(): Record<string, number> {
   const sharing = useSharingWork(account?.attendsNeeds === true)
   const store = useStoreAccess(account?.attendsNeeds === true)
   const market = useMarketBoard(account?.attendsNeeds === true)
+  const questions = useQuestions(account?.attendsNeeds === true)
   const learning = useLearningBoard(account?.attendsNeeds === true)
   const unread = [
     ...(learning.data?.workshops ?? []),
@@ -56,6 +58,9 @@ export function useOfficeWork(): Record<string, number> {
   ].filter(({ status, own }) => status === "WAITING" && !own)
   return {
     "/administracion/talleres": unread.length,
+    "/administracion/preguntas": (questions.data ?? []).filter(
+      ({ answer }) => answer === null
+    ).length,
     "/administracion/emprendimientos": (market.data ?? []).filter(
       ({ status, own }) => status === "WAITING" && !own
     ).length,

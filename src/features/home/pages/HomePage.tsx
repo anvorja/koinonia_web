@@ -128,6 +128,19 @@ export function HomePage() {
               Ir a Oración
             </Link>
           </section>
+          <section className="max-w-prose space-y-4">
+            <h2 className="text-2xl font-bold">Asistente</h2>
+            <p>
+              Pregunta cómo usar Koinonía, a qué hora hay culto o quién ve tus
+              datos.
+            </p>
+            <Link
+              to="/asistente"
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              Hacer una pregunta
+            </Link>
+          </section>
           {account?.communityAccess && (
             <section className="max-w-prose space-y-4">
               <h2 className="text-2xl font-bold">Grupos en hogares</h2>

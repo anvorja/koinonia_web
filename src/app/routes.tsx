@@ -3,6 +3,9 @@ import { AppLayout } from "@/app/AppLayout"
 import { NotFoundPage } from "@/app/NotFoundPage"
 import { RequireAuth } from "@/app/RequireAuth"
 import { AgendaPage } from "@/features/agenda/pages/AgendaPage"
+import { AssistantPage } from "@/features/assistant/pages/AssistantPage"
+import { AssistantPanelPage } from "@/features/assistant/pages/AssistantPanelPage"
+import { QuestionsPage } from "@/features/assistant/pages/QuestionsPage"
 import { SecondFactorPage } from "@/features/auth/pages/SecondFactorPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
 import { ExportPage } from "@/features/exports/pages/ExportPage"
@@ -144,6 +147,12 @@ export const routes: RouteObject[] = [
           { path: "/emergencias/:id", element: <EmergencyBoardPage /> },
           { path: "/talleres", element: <LearningPage /> },
           { path: "/emprendimientos", element: <MarketPage /> },
+          { path: "/asistente", element: <AssistantPage /> },
+          { path: "/administracion/preguntas", element: <QuestionsPage /> },
+          {
+            path: "/administracion/asistente",
+            element: <AssistantPanelPage />,
+          },
           {
             path: "/administracion/emprendimientos",
             element: <MarketDeskPage />,
