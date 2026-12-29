@@ -3152,6 +3152,16 @@ describe("near you", () => {
     expect(screen.getByText(/A unos pasos/)).toBeVisible()
     expect(screen.getByText(/Hay más personas/)).toBeVisible()
     expect(await screen.findByText(/no pudo mostrar el mapa/)).toBeVisible()
+    const box = screen.getByRole("searchbox", {
+      name: "Buscar por nombre o barrio",
+    })
+    await userEvent.type(box, "évA")
+    expect(screen.queryByRole("link", { name: /Luis/ })).toBeNull()
+    expect(screen.getByRole("link", { name: /Eva/ })).toBeVisible()
+    await userEvent.clear(box)
+    await userEvent.type(box, "Granada")
+    expect(screen.getByText(/Nadie de la lista/)).toBeVisible()
+    await userEvent.clear(box)
     await userEvent.click(screen.getByRole("radio", { name: "Mi cuadra" }))
     await waitFor(() =>
       expect(screen.queryByRole("link", { name: /Eva/ })).toBeNull()

@@ -1,12 +1,14 @@
 import { Suspense, lazy, useState } from "react"
 import { ErrorNotice } from "@/components/QueryState"
 import { Button } from "@/components/ui/button"
+import { LabeledInput } from "@/components/ui/labeled"
 import type { Closeness, Neighbour, Place } from "@/features/nearby/api/nearby"
 import { MapLegend } from "@/features/nearby/components/MapLegend"
 import { NeighbourList } from "@/features/nearby/components/NeighbourList"
 import { RangeChoice } from "@/features/nearby/components/RangeChoice"
 import { useNeighbours } from "@/features/nearby/hooks/useNearby"
 import { rangeMeters } from "@/features/nearby/labels"
+import { plain } from "@/lib/text"
 
 const NeighbourMap = lazy(() => import("@/features/nearby/map/NeighbourMap"))
 const nobody: Neighbour[] = []
@@ -14,8 +16,14 @@ const nobody: Neighbour[] = []
 export function Neighbours({ home }: { home: Place }) {
   const [within, setWithin] = useState<Closeness>("ONE_KM")
   const [selected, setSelected] = useState<string | null>(null)
+  const [words, setWords] = useState("")
   const search = useNeighbours(within)
   const found = search.data?.found ?? nobody
+  const listed = found.filter(({ displayName, neighborhood }) =>
+    plain(`${displayName ?? ""}\n${neighborhood ?? ""}`).includes(
+      plain(words.trim())
+    )
+  )
   return (
     <div className="space-y-6">
       <RangeChoice
@@ -43,6 +51,15 @@ export function Neighbours({ home }: { home: Place }) {
           <MapLegend />
         </div>
         <div className="space-y-4">
+          <h2 className="text-lg font-semibold">Lista de personas</h2>
+          {found.length > 0 && (
+            <LabeledInput
+              label="Buscar por nombre o barrio"
+              type="search"
+              value={words}
+              onChange={(event) => setWords(event.target.value)}
+            />
+          )}
           {selected && (
             <Button variant="outline" onClick={() => setSelected(null)}>
               Ver a todos
@@ -56,7 +73,7 @@ export function Neighbours({ home }: { home: Place }) {
           ) : !search.data ? (
             <p role="status">Buscando…</p>
           ) : found.length > 0 ? (
-            <NeighbourList found={found} selected={selected} />
+            <NeighbourList found={listed} selected={selected} />
           ) : (
             <p className="panel px-5 py-6 text-muted-foreground">
               Nadie aparece a esta distancia. Prueba con una mayor, o invita a
