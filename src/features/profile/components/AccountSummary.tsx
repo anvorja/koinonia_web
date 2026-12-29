@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 import type { Account } from "@/features/auth/api/session"
 import { roleLabels } from "@/lib/roles"
 import { kindLedBy } from "@/lib/scopes"
+import { isTechnical } from "@/lib/people"
 
 export function AccountSummary({
   account,
@@ -57,7 +58,9 @@ export function AccountSummary({
             <AccountCode code={account.code} />
           </dd>
           <dd className="text-muted-foreground">
-            Con él la iglesia te reconoce y tu familia puede agregarte.
+            {isTechnical(account)
+              ? "Con él te reconocen si pides ayuda."
+              : "Con él la iglesia te reconoce y tu familia puede agregarte."}
           </dd>
         </div>
       </dl>

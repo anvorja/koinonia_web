@@ -16,10 +16,23 @@ import { RecognitionNotice } from "@/features/verification/components/Recognitio
 import { AssignedVisitsNotice } from "@/features/visits/components/AssignedVisitsNotice"
 import { WantedToday } from "@/features/sharing/components/WantedToday"
 import { useAuth } from "@/hooks/useAuth"
+import { isTechnical } from "@/lib/people"
+import { TechnicalNotice } from "@/app/TechnicalNotice"
 
 export function HomePage() {
   const { account } = useAuth()
   const events = useEvents()
+  if (isTechnical(account))
+    return (
+      <div className="space-y-12">
+        <PageHeader
+          title={account?.displayName ? `Hola, ${account.displayName}` : "Hola"}
+        />
+        <SecondFactorNotice />
+        <TechnicalNotice />
+        {account?.verifiesPeople && <OfficeSummary />}
+      </div>
+    )
   // Signing in always ends here, also for those who came with an invitation.
   if (pendingCode()) return <Navigate to="/invitacion" replace />
   return (

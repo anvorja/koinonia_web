@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button"
 import { markHome } from "@/features/nearby/api/nearby"
 import type { Place } from "@/features/nearby/api/nearby"
 import { useHomeChange } from "@/features/nearby/hooks/useNearby"
+import { CITY } from "@/features/nearby/labels"
 import { MapFrame } from "@/features/nearby/map/MapFrame"
 import { useMap } from "@/features/nearby/map/useMap"
 
-const CITY: Place = { latitude: 3.4372, longitude: -76.5225 }
 /** From here the streets have their names. */
 const NEAR_ENOUGH = 16
 

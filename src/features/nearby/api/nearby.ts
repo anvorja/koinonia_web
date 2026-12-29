@@ -22,9 +22,16 @@ export type Neighbour = {
   closeness: Closeness
 }
 
+/** What who watches over the community gets: they have no home here, so there is no distance. */
+export type Watched = Omit<Neighbour, "closeness">
+
+export type Watch = { people: Watched[]; more: boolean }
+
 export type Found = { found: Neighbour[]; more: boolean }
 
 export const fetchOwnNearby = () => request<OwnNearby>("/api/v1/me/nearby")
+
+export const watchNearby = () => request<Watch>("/api/v1/admin/nearby")
 
 export const markHome = (body: Place) =>
   request<OwnNearby>("/api/v1/me/nearby/home", { method: "PUT", body })

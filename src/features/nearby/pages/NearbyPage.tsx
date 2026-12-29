@@ -4,15 +4,30 @@ import { ErrorNotice } from "@/components/QueryState"
 import { Button } from "@/components/ui/button"
 import { forgetHome } from "@/features/nearby/api/nearby"
 import type { OwnNearby } from "@/features/nearby/api/nearby"
+import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import { Needs } from "@/features/nearby/components/Needs"
 import { Neighbours } from "@/features/nearby/components/Neighbours"
+import { Watch } from "@/features/nearby/components/Watch"
 import { useHomeChange, useOwnNearby } from "@/features/nearby/hooks/useNearby"
 import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
 import { CommunityOnly } from "@/features/talents/components/CommunityOnly"
+import { useAuth } from "@/hooks/useAuth"
+import { isTechnical } from "@/lib/people"
 
 const HomePicker = lazy(() => import("@/features/nearby/map/HomePicker"))
 
 export function NearbyPage() {
+  const { account } = useAuth()
+  if (isTechnical(account))
+    return (
+      <div className="space-y-8">
+        <PageHeader
+          title="Cerca de Ti"
+          description="Quienes aceptaron aparecer en el mapa. Ves un punto aproximado, nunca la casa. Tú no apareces."
+        />
+        {account?.secondFactorNeeded ? <SecondFactorNotice /> : <Watch />}
+      </div>
+    )
   return (
     <div className="space-y-8">
       <PageHeader

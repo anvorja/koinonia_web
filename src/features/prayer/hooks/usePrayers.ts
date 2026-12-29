@@ -3,6 +3,7 @@ import {
   fetchBoard,
   fetchOwnPrayers,
   fetchPrayerGroups,
+  fetchPublishedPrayers,
   fetchWaitingPrayers,
 } from "@/features/prayer/api/prayer"
 import { queryKeys } from "@/lib/queries"
@@ -27,6 +28,12 @@ export const useWaitingPrayers = (enabled = true) =>
     queryKey: [...queryKeys.prayers, "waiting"],
     queryFn: fetchWaitingPrayers,
     enabled,
+  })
+
+export const usePublishedPrayers = () =>
+  useQuery({
+    queryKey: [...queryKeys.prayers, "published"],
+    queryFn: fetchPublishedPrayers,
   })
 
 /** Any answer, good or bad, may mean that the screen is out of date. */

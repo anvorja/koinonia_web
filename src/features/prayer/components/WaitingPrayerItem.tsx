@@ -20,7 +20,14 @@ const whoReads: Record<Audience, string> = {
   COMMUNITY: "Para la comunidad",
 }
 
-export function WaitingPrayerItem({ prayer }: { prayer: WaitingPrayer }) {
+export function WaitingPrayerItem({
+  prayer,
+  published = false,
+}: {
+  prayer: WaitingPrayer
+  /** The community reads it now: the only thing to decide is to take it away. */
+  published?: boolean
+}) {
   const { author, anonymous, audience, flagged, own } = prayer
   return (
     <li className="space-y-4 py-5">
@@ -42,13 +49,19 @@ export function WaitingPrayerItem({ prayer }: { prayer: WaitingPrayer }) {
       {own ? (
         <p>La tuya la debe revisar otra persona.</p>
       ) : (
-        <Decide prayer={prayer} />
+        <Decide prayer={prayer} published={published} />
       )}
     </li>
   )
 }
 
-function Decide({ prayer }: { prayer: WaitingPrayer }) {
+function Decide({
+  prayer,
+  published,
+}: {
+  prayer: WaitingPrayer
+  published: boolean
+}) {
   const { id, version, audience, flagged } = prayer
   const [returning, setReturning] = useState(false)
   const [reason, setReason] = useState("")
@@ -76,12 +89,16 @@ function Decide({ prayer }: { prayer: WaitingPrayer }) {
     return (
       <form onSubmit={submit} noValidate className="max-w-xl space-y-4">
         <LabeledTextarea
-          label="¿Qué debe cambiar?"
+          label={published ? "¿Por qué la quitas?" : "¿Qué debe cambiar?"}
           autoFocus
           rows={3}
           maxLength={300}
           value={reason}
-          help="Lo leerá la persona que la escribió."
+          help={
+            published
+              ? "La comunidad deja de verla. Quien la escribió leerá este motivo y podrá corregirla."
+              : "Lo leerá la persona que la escribió."
+          }
           onChange={(event) => {
             setReason(event.target.value)
             giveBack.reset()
@@ -90,7 +107,11 @@ function Decide({ prayer }: { prayer: WaitingPrayer }) {
         <FormResult error={giveBack.error} />
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={giveBack.isPending}>
-            {giveBack.isPending ? "Guardando…" : "Devolver"}
+            {giveBack.isPending
+              ? "Guardando…"
+              : published
+                ? "Quitar de la comunidad"
+                : "Devolver"}
           </Button>
           <Button
             type="button"
@@ -103,6 +124,12 @@ function Decide({ prayer }: { prayer: WaitingPrayer }) {
       </form>
     )
   }
+  if (published)
+    return (
+      <Button variant="outline" onClick={() => setReturning(true)}>
+        Quitar de la comunidad
+      </Button>
+    )
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-3">

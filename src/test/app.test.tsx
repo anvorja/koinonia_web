@@ -3116,6 +3116,134 @@ describe("family", () => {
   })
 })
 
+describe("the account that runs the platform", () => {
+  const boss: Record<string, Reply> = {
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [
+      200,
+      {
+        ...pastor,
+        displayName: "Kandres",
+        roles: ["SUPER_ADMIN"],
+        communityAccess: false,
+        caresAtHome: false,
+        attendsNeeds: false,
+      },
+    ],
+  }
+
+  it("looks at the community without being asked to take part", async () => {
+    const fetchMock = open("/inicio", boss)
+    expect(
+      await screen.findByRole("heading", {
+        name: "Cuidas la comunidad sin participar",
+      })
+    ).toBeVisible()
+    expect(screen.queryByText("Todo a su tiempo")).toBeNull()
+    expect(screen.getAllByRole("link", { name: "Agenda" })[0]).toBeVisible()
+    const asked = fetchMock.mock.calls.map(([url]) => url)
+    for (const place of ["/community/", "connections", "assigned-visits"])
+      expect(asked.filter((url) => url.includes(place))).toEqual([])
+  })
+
+  it("does not open where people take part", async () => {
+    open("/oracion/mias", boss)
+    expect(await screen.findByText(/con tu cuenta personal/)).toBeVisible()
+  })
+
+  it("takes away a prayer that the community already reads", async () => {
+    const fetchMock = open("/oracion", {
+      ...boss,
+      "GET /api/v1/admin/prayers/published": [
+        200,
+        [
+          {
+            id: "p1",
+            audience: "COMMUNITY",
+            text: "Por mi vecina Rosa",
+            thanks: null,
+            author: "Ana",
+            anonymous: false,
+            own: false,
+            flagged: false,
+            createdAt: "2026-12-28T15:00:00Z",
+            version: 2,
+          },
+        ],
+      ],
+      "POST /api/v1/admin/prayers/p1/return": [204, null],
+    })
+    expect(await screen.findByText("Por mi vecina Rosa")).toBeVisible()
+    expect(screen.queryByRole("link", { name: "Tus peticiones" })).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: "Guardar en mi lista" })
+    ).toBeNull()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Quitar de la comunidad" })
+    )
+    await userEvent.type(
+      screen.getByLabelText("¿Por qué la quitas?"),
+      "Nombra a otra persona"
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Quitar de la comunidad" })
+    )
+    const sent = fetchMock.mock.calls.find(([url]) => url.endsWith("/return"))
+    expect(JSON.parse(String(sent?.[1]?.body))).toEqual({
+      version: 2,
+      reason: "Nombra a otra persona",
+    })
+  })
+
+  it("sees who appears on the map without marking a home", async () => {
+    const fetchMock = open("/comunidad/cerca", {
+      ...boss,
+      "GET /api/v1/admin/nearby": [
+        200,
+        {
+          people: [
+            {
+              accountId: "a1",
+              displayName: "Ana",
+              neighborhood: "Meléndez",
+              point: { latitude: 3.37, longitude: -76.53 },
+            },
+            {
+              accountId: "a2",
+              displayName: "Beto",
+              neighborhood: null,
+              point: { latitude: 3.45, longitude: -76.52 },
+            },
+          ],
+          more: false,
+        },
+      ],
+    })
+    expect(
+      await screen.findByRole("heading", { name: "2 personas" })
+    ).toBeVisible()
+    await userEvent.type(
+      screen.getByLabelText("Buscar por nombre o barrio"),
+      "melendez"
+    )
+    expect(screen.getByText("Ana")).toBeVisible()
+    expect(screen.queryByText("Beto")).toBeNull()
+    expect(screen.queryByText(/Tu casa/)).toBeNull()
+    expect(
+      fetchMock.mock.calls.some(([url]) => url.includes("/me/nearby"))
+    ).toBe(false)
+  })
+
+  it("keeps only the security of the account in its profile", async () => {
+    open("/perfil", boss)
+    expect(await screen.findByRole("link", { name: "Seguridad" })).toBeVisible()
+    expect(screen.queryByRole("link", { name: "Tus datos" })).toBeNull()
+    expect(
+      screen.queryByRole("link", { name: "Usar una invitación" })
+    ).toBeNull()
+  })
+})
+
 describe("near you", () => {
   const own = "/api/v1/me/nearby"
   const home = { latitude: 3.3712, longitude: -76.5304 }
