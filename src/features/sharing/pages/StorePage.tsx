@@ -14,6 +14,7 @@ import type {
 import { ArrivalForm } from "@/features/sharing/components/ArrivalForm"
 import { Deliveries } from "@/features/sharing/components/Deliveries"
 import { Handovers } from "@/features/sharing/components/Handovers"
+import { Kits } from "@/features/sharing/components/Kits"
 import { LotItem } from "@/features/sharing/components/LotItem"
 import { ReasonForm } from "@/features/sharing/components/ReasonForm"
 import { WantedDesk } from "@/features/sharing/components/WantedDesk"
@@ -80,6 +81,9 @@ function Store({ access }: { access: StoreAccess }) {
       )}
       <Handovers />
       <Shelves lots={data.lots} allowed={allowed} health={access.health} />
+      {(access.officer || access.keeper) && (
+        <Kits lots={data.lots} officer={access.officer} />
+      )}
       <Deliveries lots={data.lots} health={access.health} />
       {access.officer && <WantedDesk lots={data.lots} />}
     </div>

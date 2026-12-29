@@ -41,10 +41,12 @@ export const supplyOf = ({ category, ...draft }: SupplyDraft) => {
 export function SupplyFields({
   draft,
   allowed = categoryList,
+  quantityLabel = "Cantidad",
   onChange,
 }: {
   draft: SupplyDraft
   allowed?: Category[]
+  quantityLabel?: string
   onChange: (changed: Partial<SupplyDraft>) => void
 }) {
   return (
@@ -84,7 +86,7 @@ export function SupplyFields({
       )}
       <div className="grid gap-5 sm:grid-cols-2">
         <LabeledInput
-          label="Cantidad"
+          label={quantityLabel}
           type="number"
           inputMode="numeric"
           min={1}

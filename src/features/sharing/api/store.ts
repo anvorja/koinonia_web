@@ -100,6 +100,20 @@ export type Handover = {
 
 export type Wish = { lotId: string; quantity: number }
 
+/** `quantity` is for one family; `missing`, to reach all of them. */
+export type KitLine = Supply & { have: number; missing: number }
+
+export type Kit = {
+  id: string
+  name: string
+  /** How many the church wants to reach. */
+  families: number
+  /** How many can receive everything today. */
+  complete: number
+  lines: KitLine[]
+  version: number
+}
+
 type SupplyBody = Omit<Supply, "size"> & {
   size: string
   /** Of a medicine: closed, in its box and without special care. */
@@ -214,3 +228,31 @@ export const prepareSupplies = ({
   version: number
   lines: Wish[]
 }) => post(`${api}/admin/needs/${id}/supplies`, body)
+
+export const fetchKits = () => request<Kit[]>(`${store}/kits`)
+
+/** `id`: the one that changes. Null for a new one. */
+export const saveKit = ({
+  id,
+  ...body
+}: {
+  id: string | null
+  name: string
+  families: number
+  lines: Supply[]
+  version: number
+}) =>
+  request<void>(`${api}/admin/kits${id ? `/${id}` : ""}`, {
+    method: id ? "PUT" : "POST",
+    body,
+  })
+
+export const deleteKit = (id: string) =>
+  request<void>(`${api}/admin/kits/${id}`, { method: "DELETE" })
+
+/** What is missing goes to the public list, without amounts. */
+export const askForKit = (id: string) => post(`${api}/admin/kits/${id}/request`)
+
+/** What to take from the inventory. Nothing leaves yet. */
+export const pickKit = ({ id, families }: { id: string; families: number }) =>
+  request<Wish[]>(`${store}/kits/${id}/pick?families=${families}`)

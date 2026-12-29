@@ -5,7 +5,12 @@ import { ErrorNotice } from "@/components/QueryState"
 import { FormActions } from "@/features/care/components/FormActions"
 import type { AskedNeed } from "@/features/sharing/api/sharing"
 import { prepareSupplies } from "@/features/sharing/api/store"
-import { LotPicker, wishesOf } from "@/features/sharing/components/LotPicker"
+import { KitPicker } from "@/features/sharing/components/KitPicker"
+import {
+  LotPicker,
+  pickedOf,
+  wishesOf,
+} from "@/features/sharing/components/LotPicker"
 import type { Picked } from "@/features/sharing/components/LotPicker"
 import { useSharingChange } from "@/features/sharing/hooks/useSharing"
 import { useStore } from "@/features/sharing/hooks/useStore"
@@ -39,6 +44,13 @@ export function PrepareForm({
       aria-label={`Elegir del inventario para ${need.person ?? "la persona"}`}
       className="max-w-xl space-y-5"
     >
+      <KitPicker
+        single
+        onPick={(wishes) => {
+          setPicked(pickedOf(wishes))
+          prepare.reset()
+        }}
+      />
       <LotPicker
         lots={data.lots.filter(
           ({ category }) => need.medicine || category !== "MEDICINES"

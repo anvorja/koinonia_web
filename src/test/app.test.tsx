@@ -5326,6 +5326,7 @@ describe("the inventory of donations", () => {
     "GET /api/v1/store": [200, { offers: [], lots: [lot] }] as Reply,
     "GET /api/v1/store/handovers": [200, []] as Reply,
     "GET /api/v1/store/deliveries": [200, []] as Reply,
+    "GET /api/v1/store/kits": [200, []] as Reply,
     ...more,
   })
   const sent = (
@@ -5625,6 +5626,120 @@ describe("the inventory of donations", () => {
         sent(fetchMock, "POST", "/api/v1/admin/needs/n1/supplies")
       ).toEqual([{ version: 1, lines: [{ lotId: "l1", quantity: 2 }] }])
     )
+  })
+
+  const tuna = {
+    category: "FOOD",
+    name: "Atún",
+    size: null,
+    measure: "CAN",
+    quantity: 3,
+  }
+  const kit = {
+    id: "k1",
+    name: "Mercado básico",
+    families: 10,
+    complete: 4,
+    lines: [{ ...tuna, have: 12, missing: 18 }],
+    version: 2,
+  }
+
+  it("says for how many families there is enough and asks for the rest", async () => {
+    const fetchMock = open(
+      "/administracion/inventario",
+      as(officer, {
+        "GET /api/v1/me/store": [200, { ...team, officer: true }],
+        "GET /api/v1/store/kits": [200, [kit]],
+        "POST /api/v1/admin/kits": [204, null],
+        "PUT /api/v1/admin/kits/k1": [204, null],
+        "DELETE /api/v1/admin/kits/k1": [204, null],
+        "POST /api/v1/admin/kits/k1/request": [204, null],
+      })
+    )
+    expect(await screen.findByText("4 de 10")).toBeVisible()
+    expect(screen.getByText("Hay 12. Falta: 18 latas")).toBeVisible()
+    await press("Pedir lo que falta: Mercado básico")
+    expect(await screen.findByText(/hace falta: Atún/)).toBeVisible()
+    await press("Pedirlo")
+    await waitFor(() =>
+      expect(
+        sent(fetchMock, "POST", "/api/v1/admin/kits/k1/request")
+      ).toHaveLength(1)
+    )
+    expect(await screen.findByText(/Ya aparece en/)).toBeVisible()
+
+    await press("Nuevo mercado")
+    await type("Nombre", "Mercado grande")
+    await type("Para cuántas familias lo quieres", "5")
+    const copy = screen.getByLabelText("Copiar del inventario (opcional)")
+    await userEvent.selectOptions(copy, "Atún, por latas")
+    await type("Cantidad por familia", "6")
+    await press("Agregar")
+    await userEvent.selectOptions(screen.getByLabelText("Categoría"), "HYGIENE")
+    await type("Qué es", "Jabón")
+    // It is saved even without pressing the button to add it.
+    await type("Cantidad por familia", "1")
+    await press("Guardar mercado")
+    await waitFor(() =>
+      expect(sent(fetchMock, "POST", "/api/v1/admin/kits")).toEqual([
+        {
+          name: "Mercado grande",
+          families: 5,
+          version: 0,
+          lines: [
+            { ...tuna, size: "", quantity: 6 },
+            {
+              category: "HYGIENE",
+              name: "Jabón",
+              size: "",
+              measure: "UNIT",
+              quantity: 1,
+            },
+          ],
+        },
+      ])
+    )
+
+    await press("Cambiar: Mercado básico")
+    await type("Para cuántas familias lo quieres", "8")
+    await press("Guardar mercado")
+    await waitFor(() =>
+      expect(sent(fetchMock, "PUT", "/api/v1/admin/kits/k1")).toEqual([
+        { name: "Mercado básico", families: 8, version: 2, lines: [tuna] },
+      ])
+    )
+    await press("Quitar: Mercado básico")
+    await press("Quitar")
+    await waitFor(() =>
+      expect(sent(fetchMock, "DELETE", "/api/v1/admin/kits/k1")).toHaveLength(1)
+    )
+  })
+
+  it("fills a delivery with what some families receive", async () => {
+    const fetchMock = open(
+      "/donaciones/inventario",
+      as(member, {
+        "GET /api/v1/me/store": [200, { ...team, keeper: true }],
+        "GET /api/v1/store/kits": [200, [kit]],
+        "GET /api/v1/store/kits/k1/pick?families=2": [
+          200,
+          [{ lotId: "l1", quantity: 6 }],
+        ],
+      })
+    )
+    await screen.findByText("4 de 10")
+    expect(screen.queryByRole("button", { name: "Nuevo mercado" })).toBeNull()
+    await press("Nueva entrega")
+    await userEvent.selectOptions(
+      screen.getByLabelText("Llenar con un mercado (opcional)"),
+      "k1"
+    )
+    await type("Para cuántas familias", "2")
+    await press("Llenar cantidades")
+    await waitFor(() => expect(screen.getByLabelText("Atún")).toHaveValue(6))
+    expect(
+      fetchMock.mock.calls.some(([url]) => String(url).includes("deliveries/"))
+    ).toBe(false)
   })
 
   it("is closed for who has nothing to do in it", async () => {

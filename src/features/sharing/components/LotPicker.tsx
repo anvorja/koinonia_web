@@ -11,6 +11,11 @@ export const wishesOf = (picked: Picked): Wish[] =>
     .filter(([, quantity]) => +quantity > 0)
     .map(([lotId, quantity]) => ({ lotId, quantity: +quantity }))
 
+export const pickedOf = (wishes: Wish[]): Picked =>
+  Object.fromEntries(
+    wishes.map(({ lotId, quantity }) => [lotId, String(quantity)])
+  )
+
 /** What may leave the church today. What expires first goes first. */
 export function LotPicker({
   lots,

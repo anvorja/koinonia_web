@@ -12,7 +12,12 @@ import {
   deliverWithin,
 } from "@/features/sharing/api/store"
 import type { Lot } from "@/features/sharing/api/store"
-import { LotPicker, wishesOf } from "@/features/sharing/components/LotPicker"
+import { KitPicker } from "@/features/sharing/components/KitPicker"
+import {
+  LotPicker,
+  pickedOf,
+  wishesOf,
+} from "@/features/sharing/components/LotPicker"
 import type { Picked } from "@/features/sharing/components/LotPicker"
 import { useSharingChange } from "@/features/sharing/hooks/useSharing"
 import { useDeliveries } from "@/features/sharing/hooks/useStore"
@@ -174,6 +179,12 @@ function DeliveryForm({
           onChange={(event) => change({ purpose: event.target.value })}
         />
       )}
+      <KitPicker
+        onPick={(wishes) => {
+          setPicked(pickedOf(wishes))
+          deliver.reset()
+        }}
+      />
       <LotPicker
         lots={offered}
         picked={picked}
