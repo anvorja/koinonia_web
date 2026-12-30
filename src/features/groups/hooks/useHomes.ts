@@ -8,5 +8,9 @@ export const useOwnHome = () =>
     queryFn: fetchOwnHome,
   })
 
-export const useHomeDesk = () =>
-  useQuery({ queryKey: [...queryKeys.groups, "homes"], queryFn: fetchHomeDesk })
+export const useHomeDesk = (enabled = true) =>
+  useQuery({
+    queryKey: [...queryKeys.groups, "homes"],
+    queryFn: fetchHomeDesk,
+    enabled,
+  })
