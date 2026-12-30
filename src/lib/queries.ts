@@ -10,6 +10,7 @@ export const queryKeys = {
   welcome: ["welcome"],
   church: ["church"],
   churchGroup: ["church-group"],
+  hymnal: ["hymnal"],
   managedEvents: ["managed-events"],
   managedTexts: ["managed-texts"],
   people: ["people"],

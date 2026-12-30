@@ -2,6 +2,7 @@ import {
   CalendarDays,
   CarFront,
   Footprints,
+  BookOpenText,
   Gift,
   GraduationCap,
   Store,
@@ -40,7 +41,11 @@ export function useMainItems() {
 export function useSideItems() {
   const { account } = useAuth()
   const items = useMainItems().filter(({ to }) => to !== "/perfil")
-  if (account) items.push({ to: "/oracion", label: "Oración", Icon: HandHeart })
+  if (account)
+    items.push(
+      { to: "/himnario", label: "Himnario", Icon: BookOpenText },
+      { to: "/oracion", label: "Oración", Icon: HandHeart }
+    )
   if (isTechnical(account))
     items.push({
       to: "/comunidad/cerca",

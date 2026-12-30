@@ -407,6 +407,73 @@ describe("the church", () => {
   })
 })
 
+describe("hymnal", () => {
+  const folder = "/himnario/secreta"
+  const replies: Record<string, Reply> = {
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, visitor],
+    "GET /api/v1/me/hymnal": [200, { folder }],
+    [`GET ${folder}/indice.json`]: [
+      200,
+      {
+        pages: 4,
+        hymns: [
+          { number: 1, title: "Primero", page: 1 },
+          { number: 2, title: "¡Oh, Canción!", page: 2 },
+          { number: 12, title: "Doce", page: 4 },
+          { number: 13, title: "Trece", page: 4 },
+        ],
+      },
+    ],
+  }
+  const titles = () =>
+    screen
+      .queryAllByRole("link")
+      .map((each) => each.textContent)
+      .filter((text) => /^\d/.test(text ?? ""))
+
+  it("finds a hymn by its number or its title", async () => {
+    open("/himnario", replies)
+    const search = await screen.findByLabelText("Buscar por número o título")
+    expect(titles()).toHaveLength(4)
+    await userEvent.type(search, "1")
+    expect(titles()).toEqual(["1Primero", "12Doce", "13Trece"])
+    await userEvent.clear(search)
+    await userEvent.type(search, "oh cancion")
+    expect(titles()).toEqual(["2¡Oh, Canción!"])
+    await userEvent.click(screen.getByRole("link", { name: /Canción/ }))
+    expect(await screen.findByRole("img", { name: /Canción/ })).toHaveAttribute(
+      "src",
+      `${folder}/002.png`
+    )
+  })
+
+  it("turns the pages and enlarges them", async () => {
+    open("/himnario/2", replies)
+    const next = await screen.findByRole("button", { name: "Siguiente" })
+    await userEvent.click(next)
+    // The same hymn goes on.
+    expect(
+      screen.getByRole("heading", { name: "2. ¡Oh, Canción!" })
+    ).toBeVisible()
+    await userEvent.keyboard("{ArrowRight}")
+    expect(
+      await screen.findByRole("heading", { name: "12. Doce / 13. Trece" })
+    ).toBeVisible()
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled()
+    await userEvent.click(screen.getByRole("button", { name: "Ampliar" }))
+    expect(screen.getByRole("button", { name: "Reducir" })).toBeVisible()
+  })
+
+  it("says so when it is not published", async () => {
+    open("/himnario", {
+      ...replies,
+      "GET /api/v1/me/hymnal": [200, { folder: null }],
+    })
+    expect(await screen.findByText(/todavía no está publicado/)).toBeVisible()
+  })
+})
+
 describe("home", () => {
   it("asks a new visitor for a name and greets with it", async () => {
     const fetchMock = open("/inicio", {
