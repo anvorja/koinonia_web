@@ -51,6 +51,7 @@ const visitor = {
   caresAtHome: false,
   attendsNeeds: false,
   editsAgenda: false,
+  editsChurch: false,
   writesWelcome: false,
   approvesWelcome: false,
   secondFactorNeeded: false,
@@ -74,6 +75,7 @@ const pastor = {
   caresAtHome: true,
   attendsNeeds: true,
   editsAgenda: true,
+  editsChurch: true,
   writesWelcome: true,
   approvesWelcome: true,
 }
@@ -342,6 +344,23 @@ describe("the church", () => {
     schedule: [
       { day: "Domingo", meetings: [{ name: "Culto unido", time: "10:30" }] },
     ],
+    about: [{ title: "Historia", text: "En la ciudad desde 1948." }],
+    office: {
+      hours: [{ days: "Lunes a viernes", time: "8:00 a. m. a 12:00 p. m." }],
+      closures: [
+        {
+          text: "La secretaría no atiende del 5 al 12 de enero de 2099.",
+          reason: "Vacaciones",
+          near: true,
+        },
+        {
+          text: "La secretaría no atiende el lunes 6 de julio de 2099.",
+          reason: "",
+          near: false,
+        },
+      ],
+      closed: false,
+    },
     principles: [
       {
         kind: "Bíblico",
@@ -375,10 +394,146 @@ describe("the church", () => {
     expect(
       screen.getByText("Principio bíblico. 2 Timoteo 3:15-16")
     ).toBeVisible()
+    expect(screen.getByText("Lunes a viernes")).toBeVisible()
+    expect(screen.getByText(/lunes 6 de julio/)).toBeVisible()
+    expect(screen.getByText("En la ciudad desde 1948.")).toBeVisible()
     expect(screen.queryByText("Pedir entrar al grupo")).toBeNull()
     expect(
       fetchMock.mock.calls.some(([url]) => url.includes("church-group"))
     ).toBe(false)
+  })
+
+  it("tells at home only the closures that are near", async () => {
+    open("/inicio", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, visitor],
+      "GET /api/v1/welcome/church": [200, church],
+    })
+    expect(await screen.findByText(/del 5 al 12 de enero/)).toBeVisible()
+    expect(screen.getByText("Vacaciones")).toBeVisible()
+    expect(screen.queryByText(/lunes 6 de julio/)).toBeNull()
+  })
+
+  const sent = (fetchMock: ReturnType<typeof open>, method: string) =>
+    fetchMock.mock.calls
+      .filter(([, init]) => init?.method === method)
+      .map(([url, init]) => [url, JSON.parse(init?.body as string) as unknown])
+  const managed = "/api/v1/admin/church"
+  const written = {
+    texts: [
+      {
+        topic: "LIVE",
+        title: "Culto en vivo",
+        text: "",
+        version: 0,
+        changedAt: null,
+      },
+    ],
+    hours: [{ day: "MONDAY", opens: "08:00:00", closes: "12:00:00" }],
+    closures: [
+      {
+        id: "c1",
+        from: "2099-01-05",
+        to: "2099-01-12",
+        reason: "",
+        text: "La secretaría no atiende del 5 al 12 de enero de 2099.",
+      },
+    ],
+  }
+  const secretary = {
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [
+      200,
+      { ...visitor, roles: ["SECRETARY"], editsChurch: true },
+    ],
+    [`GET ${managed}`]: [200, written],
+  } satisfies Record<string, Reply>
+
+  it("lets the office say when it attends", async () => {
+    const mock = open("/administracion/iglesia", {
+      ...secretary,
+      [`PUT ${managed}/office-hours`]: [204, null],
+    })
+    const user = userEvent.setup()
+    await user.click(await screen.findByLabelText("Martes"))
+    await user.click(
+      screen.getByRole("button", { name: "Agregar otra jornada el martes" })
+    )
+    await user.click(screen.getByRole("button", { name: "Guardar el horario" }))
+    expect(await screen.findByText(/Horario publicado/)).toBeVisible()
+    expect(sent(mock, "PUT")[0][1]).toEqual({
+      hours: [
+        { day: "MONDAY", opens: "08:00", closes: "12:00" },
+        { day: "TUESDAY", opens: "08:00", closes: "12:00" },
+        { day: "TUESDAY", opens: "14:00", closes: "17:00" },
+      ],
+    })
+    await user.click(
+      screen.getByRole("button", { name: "Copiar de martes a viernes" })
+    )
+    await user.click(screen.getByRole("button", { name: "Guardar el horario" }))
+    await waitFor(() => expect(sent(mock, "PUT")).toHaveLength(2))
+    expect(sent(mock, "PUT")[1][1]).toEqual({
+      hours: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"].map(
+        (day) => ({ day, opens: "08:00", closes: "12:00" })
+      ),
+    })
+  })
+
+  it("lets the office tell that it will not attend, and take it back", async () => {
+    const mock = open("/administracion/iglesia", {
+      ...secretary,
+      [`POST ${managed}/closures`]: [201, { id: "c2" }],
+      [`DELETE ${managed}/closures/c1`]: [204, null],
+    })
+    const user = userEvent.setup()
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Avisar que no habrá atención",
+      })
+    )
+    fireEvent.change(screen.getByLabelText("Primer día sin atención"), {
+      target: { value: "2099-03-02" },
+    })
+    await user.type(screen.getByLabelText("Motivo (opcional)"), "Vacaciones")
+    await user.click(screen.getByRole("button", { name: "Publicar el aviso" }))
+    expect(await screen.findByText(/Aviso publicado/)).toBeVisible()
+    expect(sent(mock, "POST")[0][1]).toEqual({
+      from: "2099-03-02",
+      to: "2099-03-02",
+      reason: "Vacaciones",
+    })
+    await user.click(screen.getByRole("button", { name: "Quitar" }))
+    await user.click(screen.getByRole("button", { name: "Sí, quitarlo" }))
+    expect(await screen.findByText("Quitamos el aviso.")).toBeVisible()
+  })
+
+  it("lets the office change a text and says when someone was faster", async () => {
+    const mock = open("/administracion/iglesia", {
+      ...secretary,
+      [`PUT ${managed}/texts/LIVE`]: [
+        409,
+        { code: "X", message: "Otra persona acaba de cambiarlo." },
+      ],
+    })
+    const user = userEvent.setup()
+    await user.click(
+      await screen.findByRole("button", { name: "Cambiar Culto en vivo" })
+    )
+    await user.type(screen.getByLabelText("Culto en vivo"), "Por YouTube")
+    await user.click(screen.getByRole("button", { name: "Guardar y publicar" }))
+    expect(await screen.findByText(/Otra persona/)).toBeVisible()
+    expect(sent(mock, "PUT")[0][1]).toEqual({ text: "Por YouTube", version: 0 })
+  })
+
+  it("keeps its data closed to who may not change them", async () => {
+    open("/administracion/iglesia", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, visitor],
+    })
+    expect(
+      await screen.findByText(/Tu cuenta no cambia los datos de la iglesia/)
+    ).toBeVisible()
   })
 
   it.each([

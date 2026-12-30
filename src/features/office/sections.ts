@@ -1,5 +1,6 @@
 import {
   Boxes,
+  Church,
   Baby,
   BadgeCheck,
   CalendarPlus,
@@ -263,6 +264,15 @@ export const officeSections: OfficeSection[] = [
     covers: ["/administracion/agenda/"],
     roles: keepers,
     opens: ({ editsAgenda }) => editsAgenda,
+  },
+  {
+    to: "/administracion/iglesia",
+    label: "Datos de la iglesia",
+    group: "publishing",
+    hint: "Horario de la secretaría, historia y ministerios",
+    Icon: Church,
+    roles: ["SUPER_ADMIN", "SECRETARY", "CHURCH_ADMIN"],
+    opens: ({ editsChurch }) => editsChurch,
   },
   {
     to: "/administracion/primeros-pasos",

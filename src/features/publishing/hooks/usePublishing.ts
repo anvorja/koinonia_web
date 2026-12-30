@@ -4,6 +4,7 @@ import {
   fetchManagedEvents,
   markGuest,
 } from "@/features/publishing/api/events"
+import { fetchManagedChurch } from "@/features/publishing/api/church"
 import { fetchManagedTexts } from "@/features/publishing/api/welcome"
 import { queryKeys } from "@/lib/queries"
 
@@ -30,6 +31,9 @@ export const useManagedTexts = ({ enabled = true } = {}) =>
     enabled,
   })
 
+export const useManagedChurch = () =>
+  useQuery({ queryKey: queryKeys.managedChurch, queryFn: fetchManagedChurch })
+
 /** What the office changes is also what everyone reads. */
 function useChange<I, O>(
   change: (input: I) => Promise<O>,
@@ -50,3 +54,6 @@ export const useEventChange = <I, O>(change: (input: I) => Promise<O>) =>
 
 export const useTextChange = <I, O>(change: (input: I) => Promise<O>) =>
   useChange(change, [queryKeys.managedTexts, queryKeys.welcome])
+
+export const useChurchChange = <I, O>(change: (input: I) => Promise<O>) =>
+  useChange(change, [queryKeys.managedChurch, queryKeys.church])

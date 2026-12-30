@@ -45,6 +45,7 @@ import { ReviewPrayersPage } from "@/features/prayer/pages/ReviewPrayersPage"
 import { PolicyPage } from "@/features/privacy/pages/PolicyPage"
 import { ProfilePage } from "@/features/profile/pages/ProfilePage"
 import { EventPage } from "@/features/publishing/pages/EventPage"
+import { ManageChurchPage } from "@/features/publishing/pages/ManageChurchPage"
 import { ManageAgendaPage } from "@/features/publishing/pages/ManageAgendaPage"
 import { ManageWelcomePage } from "@/features/publishing/pages/ManageWelcomePage"
 import { GuestsPage } from "@/features/publishing/pages/GuestsPage"
@@ -220,6 +221,7 @@ export const routes: RouteObject[] = [
             path: "/administracion/agenda/:id/inscritos",
             element: <GuestsPage />,
           },
+          { path: "/administracion/iglesia", element: <ManageChurchPage /> },
           {
             path: "/administracion/primeros-pasos",
             element: <ManageWelcomePage />,

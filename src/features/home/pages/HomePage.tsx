@@ -12,6 +12,7 @@ import { OfficeSummary } from "@/features/office/components/OfficeSummary"
 import { ReviewRecordNotice } from "@/features/people/components/ReviewRecordNotice"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { ContactsNotice } from "@/features/talents/components/ContactsNotice"
+import { OfficeNotice } from "@/features/welcome/components/OfficeNotice"
 import { RecognitionNotice } from "@/features/verification/components/RecognitionNotice"
 import { AssignedVisitsNotice } from "@/features/visits/components/AssignedVisitsNotice"
 import { WantedToday } from "@/features/sharing/components/WantedToday"
@@ -29,6 +30,7 @@ export function HomePage() {
           title={account?.displayName ? `Hola, ${account.displayName}` : "Hola"}
         />
         <SecondFactorNotice />
+        <OfficeNotice />
         <TechnicalNotice />
         {account?.verifiesPeople && <OfficeSummary />}
       </div>
@@ -47,6 +49,7 @@ export function HomePage() {
       />
       <EmergencyNotice />
       <SecondFactorNotice />
+      <OfficeNotice />
       <ReviewRecordNotice />
       <ContactsNotice />
       <FamilyNotice />
