@@ -5,9 +5,15 @@ import { Button } from "@/components/ui/button"
 import { LabeledInput } from "@/components/ui/labeled"
 import { putKey, removeKey } from "@/features/assistant/api/assistant"
 import type { AssistantPanel } from "@/features/assistant/api/assistant"
-import { useAssistantChange } from "@/features/assistant/hooks/useAssistant"
+import {
+  useAssistantChange,
+  useBalance,
+} from "@/features/assistant/hooks/useAssistant"
 import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
-import { dayOf, formatDate } from "@/lib/dates"
+import { dayOf, formatDate, formatTime } from "@/lib/dates"
+
+/** The only company that never says it. */
+const BILLING = "https://platform.claude.com/settings/billing"
 
 type Option = AssistantPanel["options"][number]
 
@@ -32,6 +38,7 @@ function KeyRow({ option }: { option: Option }) {
   const { model, company, ready, keyEnding, keySince } = option
   const [writing, setWriting] = useState(false)
   const remove = useAssistantChange(removeKey)
+  const balance = useBalance()
   return (
     <li className="space-y-3 py-4">
       <div>
@@ -56,6 +63,16 @@ function KeyRow({ option }: { option: Option }) {
             {ready ? "Cambiar clave" : "Poner clave"}
           </Button>
           {ready && (
+            <Button
+              variant="outline"
+              aria-label={`Ver saldo de ${company}`}
+              disabled={balance.isPending}
+              onClick={() => balance.mutate(model)}
+            >
+              {balance.isPending ? "Consultando…" : "Ver saldo"}
+            </Button>
+          )}
+          {ready && (
             <ConfirmAction
               label="Quitar clave"
               message={`${option.title} deja de responder hasta que pongas otra clave. Si alguien más la vio, bórrala también en la página de ${company}.`}
@@ -66,6 +83,31 @@ function KeyRow({ option }: { option: Option }) {
             />
           )}
         </div>
+      )}
+      {ready && (
+        <>
+          <FormResult
+            error={balance.error}
+            done={
+              !!balance.data?.balance &&
+              `Saldo: ${balance.data.balance}, a las ${formatTime(new Date(balance.submittedAt).toISOString())}`
+            }
+          />
+          {balance.data?.balance === null && (
+            <p role="status" className="text-muted-foreground">
+              {company} no informa el saldo por este medio.{" "}
+              <a
+                href={BILLING}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-primary underline underline-offset-4"
+              >
+                Míralo en su página
+              </a>
+              .
+            </p>
+          )}
+        </>
       )}
     </li>
   )

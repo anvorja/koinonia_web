@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   ask,
   fetchAssistant,
+  fetchBalance,
   fetchPanel,
   fetchQuestions,
 } from "@/features/assistant/api/assistant"
@@ -24,6 +25,9 @@ export const useQuestions = (enabled = true) =>
 
 export const useAssistantPanel = () =>
   useQuery({ queryKey: [...queryKeys.assistant, "panel"], queryFn: fetchPanel })
+
+/** Asked only on demand, for any company with a key. */
+export const useBalance = () => useMutation({ mutationFn: fetchBalance })
 
 /** Any answer, good or bad, may mean that the screen is out of date. */
 export function useAssistantChange<I, O>(change: (input: I) => Promise<O>) {

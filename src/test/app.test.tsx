@@ -11,7 +11,7 @@ import {
 import userEvent from "@testing-library/user-event"
 import { RouterProvider, createMemoryRouter } from "react-router"
 import { describe, expect, it, vi } from "vitest"
-import { dayAhead } from "@/lib/dates"
+import { dayAhead, today } from "@/lib/dates"
 import { routes } from "@/app/routes"
 import { THEME_KEY } from "@/lib/theme"
 import { AuthProvider } from "@/providers/AuthProvider"
@@ -7537,6 +7537,47 @@ describe("the assistant", () => {
         { model: "CLAUDE_HAIKU" },
       ])
     )
+  })
+
+  it("asks the balance of any company with a key", async () => {
+    const both = {
+      ...panel,
+      options: panel.options.map((each) => ({ ...each, ready: true })),
+    }
+    open(
+      "/administracion/asistente",
+      as(
+        {},
+        {
+          [`GET ${desk}`]: [200, both],
+          [`GET ${desk}/balance?model=DEEPSEEK_FLASH`]: [
+            200,
+            { balance: "1.19 USD" },
+          ],
+          [`GET ${desk}/balance?model=CLAUDE_HAIKU`]: [200, { balance: null }],
+        },
+        boss
+      )
+    )
+    await press("Ver saldo de DeepSeek")
+    expect(await screen.findByText(/^Saldo: 1.19 USD, a las/)).toBeVisible()
+    await press("Ver saldo de Anthropic")
+    expect(await screen.findByText(/no informa el saldo/)).toBeVisible()
+  })
+
+  it("shows what each model used this month", async () => {
+    const day = { ...panel.days[0], day: today(), read: 9000, written: 500 }
+    open(
+      "/administracion/asistente",
+      as({}, { [`GET ${desk}`]: [200, { ...panel, days: [day] }] }, boss)
+    )
+    expect(
+      await screen.findByRole("img", {
+        name: /^Tokens de Claude Haiku 5.5 por día: 9.500 este mes/,
+      })
+    ).toBeVisible()
+    expect(screen.getByText("9.000 leídos y 500 escritos")).toBeVisible()
+    expect(screen.getByText("Sin preguntas este mes.")).toBeVisible()
   })
 
   it("shows the spend to nobody else", async () => {
