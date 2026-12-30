@@ -6,6 +6,11 @@ export type Goal = "NEW_GROUP" | "SPREAD" | "GAPS"
 /** When the group would meet. */
 export type Slot = { day: Day; time: string; rhythm: Rhythm }
 
+export type Search = Slot & { goal: Goal }
+
+/** A day when more homes would work, at the same hour. */
+export type OtherDay = { day: Day; rhythm: Rhythm; homes: number }
+
 /** A home where a group could begin. The server writes why, with fixed phrases. */
 export type ChosenHome = {
   offerId: string
@@ -46,6 +51,7 @@ export type GroupPlan = {
   unplaced: number | null
   offered: number
   fit: number
+  others: OtherDay[]
   options: Option[]
   zones: Zone[]
   scattered: number | null
@@ -66,7 +72,7 @@ export type PlannerSettings = {
 const plans = "/api/v1/admin/group-plans"
 const calls = "/api/v1/admin/home-calls"
 
-export const planGroups = (body: Slot & { goal: Goal }) =>
+export const planGroups = (body: Search) =>
   request<GroupPlan>(plans, { method: "POST", body })
 
 export const prepareGroup = ({

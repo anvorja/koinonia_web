@@ -1,9 +1,11 @@
+import { useState } from "react"
 import { PageHeader } from "@/components/PageHeader"
 import { RoleOnly } from "@/features/office/components/RoleOnly"
 import { Calls } from "@/features/planner/components/Calls"
 import { PlanForm } from "@/features/planner/components/PlanForm"
 import { PlanResult } from "@/features/planner/components/PlanResult"
 import { PlannerAdjust } from "@/features/planner/components/PlannerAdjust"
+import type { Search, Slot } from "@/features/planner/api/planner"
 import { usePlan } from "@/features/planner/hooks/usePlanner"
 import { useAuth } from "@/hooks/useAuth"
 import { isTechnical } from "@/lib/people"
@@ -28,7 +30,18 @@ export function PlannerPage() {
 
 function Planning({ technical }: { technical: boolean }) {
   const plan = usePlan()
-  const search = plan.variables
+  const [search, setSearch] = useState<Search>({
+    goal: "NEW_GROUP",
+    day: "FRIDAY",
+    time: "19:00",
+    rhythm: "EVERY_WEEK",
+  })
+  const asked = plan.variables
+  const again = (slot: Slot) => {
+    const next = { ...search, ...slot }
+    setSearch(next)
+    plan.mutate(next)
+  }
   return (
     <div className="space-y-10">
       {technical && (
@@ -39,15 +52,18 @@ function Planning({ technical }: { technical: boolean }) {
       <PlanForm
         pending={plan.isPending}
         error={plan.error}
-        onPlan={(next) => plan.mutate(next)}
+        search={search}
+        onChange={setSearch}
+        onPlan={() => plan.mutate(search)}
       />
       <div aria-live="polite">
-        {plan.data && search && (
+        {plan.data && asked && (
           <PlanResult
             key={plan.submittedAt}
             plan={plan.data}
-            slot={{ day: search.day, time: search.time, rhythm: search.rhythm }}
-            searchedZones={search.goal === "GAPS"}
+            slot={{ day: asked.day, time: asked.time, rhythm: asked.rhythm }}
+            searchedZones={asked.goal === "GAPS"}
+            onTry={again}
           />
         )}
       </div>

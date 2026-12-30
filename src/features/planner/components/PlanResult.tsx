@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { FormResult } from "@/components/FormResult"
 import { Button } from "@/components/ui/button"
+import { dayLabels, describeTime, rhythmLabels } from "@/features/groups/labels"
 import { tellSeekers } from "@/features/planner/api/planner"
 import type { GroupPlan, Option, Slot } from "@/features/planner/api/planner"
 import { HomeChoice } from "@/features/planner/components/HomeChoice"
@@ -14,27 +15,55 @@ export function PlanResult({
   plan,
   slot,
   searchedZones,
+  onTry,
 }: {
   plan: GroupPlan
   slot: Slot
   /** It was asked where homes are missing. */
   searchedZones: boolean
+  onTry: (slot: Slot) => void
 }) {
   const { options, zones, decides, minimum } = plan
   return (
     <section aria-label="Resultado" className="max-w-3xl space-y-8">
-      <p className="max-w-prose">
-        Esperan un grupo: <strong>{count(plan.waiting, minimum)}</strong>. Casas
-        aprobadas: <strong>{plan.offered}</strong>, y{" "}
-        <strong>{plan.fit}</strong> sirven para ese día y hora.
-        {plan.unplaced !== 0 &&
-          ` De ${count(plan.unplaced, minimum)} no sabemos el barrio, y por eso no están aquí.`}
-      </p>
-      {!searchedZones && options.length === 0 && (
-        <p className="panel px-5 py-6">
-          Con las casas de ese día no se completa un grupo. Prueba otro día u
-          otra hora, o mira dónde faltan casas.
+      <Figures plan={plan} slot={slot} />
+      {plan.unplaced !== 0 && (
+        <p className="max-w-prose text-muted-foreground">
+          De {count(plan.unplaced, minimum)} no sabemos el barrio, y por eso no
+          están en las opciones.
         </p>
+      )}
+      {!searchedZones && options.length === 0 && (
+        <p className="max-w-prose">
+          Con las casas de ese día no se completa un grupo.
+        </p>
+      )}
+      {plan.others.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold">
+            Otros días con más casas, a la misma hora
+          </h2>
+          <ul className="flex flex-wrap gap-3">
+            {plan.others.map((other) => (
+              <li key={other.day}>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    onTry({
+                      day: other.day,
+                      time: slot.time,
+                      rhythm: other.rhythm,
+                    })
+                  }
+                >
+                  {dayLabels[other.day]},{" "}
+                  {rhythmLabels[other.rhythm].toLowerCase()}:{" "}
+                  {other.homes === 1 ? "1 casa" : `${other.homes} casas`}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {options.length > 0 && (
         <Options
@@ -67,6 +96,34 @@ export function PlanResult({
         </section>
       )}
     </section>
+  )
+}
+
+/** Three different numbers, each with its own words. */
+function Figures({ plan, slot }: { plan: GroupPlan; slot: Slot }) {
+  const figures = [
+    {
+      value: count(plan.waiting, plan.minimum),
+      label: "personas esperan un grupo",
+    },
+    { value: String(plan.offered), label: "casas aprobadas en total" },
+    {
+      value: String(plan.fit),
+      label: `casas pueden el ${dayLabels[slot.day].toLowerCase()} a las ${describeTime(slot.time)}, ${rhythmLabels[slot.rhythm].toLowerCase()}`,
+    },
+  ]
+  return (
+    <dl className="grid gap-px overflow-hidden rounded-panel border bg-border sm:grid-cols-3">
+      {figures.map(({ value, label }) => (
+        <div
+          key={label}
+          className="flex flex-col-reverse justify-end bg-card p-5"
+        >
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="text-3xl font-bold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 

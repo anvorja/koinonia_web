@@ -5729,6 +5729,7 @@ describe("planning groups", () => {
     unplaced: null,
     offered: 6,
     fit: 3,
+    others: [],
     options: [
       {
         title: "Menos camino para la gente",
@@ -5879,6 +5880,40 @@ describe("planning groups", () => {
     await userEvent.click(screen.getByRole("button", { name: "Buscar" }))
     expect(await screen.findByText("Casa de Marcela")).toBeVisible()
     expect(screen.queryByRole("button", { name: /Preparar/ })).toBeNull()
+  })
+
+  it("says each number apart and offers a day that works", async () => {
+    const fetchMock = open(
+      "/administracion/planificar",
+      signedIn(pastor, {
+        [`GET ${calls}`]: [200, []],
+        [`POST ${plans}`]: [
+          200,
+          {
+            ...found,
+            waiting: 55,
+            offered: 7,
+            fit: 0,
+            options: [],
+            others: [{ day: "TUESDAY", rhythm: "ONCE_A_MONTH", homes: 3 }],
+          },
+        ],
+      })
+    )
+    await userEvent.click(await screen.findByRole("button", { name: "Buscar" }))
+    expect(await screen.findByText("personas esperan un grupo")).toBeVisible()
+    expect(screen.getByText("55")).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Martes, una vez al mes: 3 casas" })
+    )
+    expect(screen.getByLabelText("Día")).toHaveValue("TUESDAY")
+    const sent = fetchMock.mock.calls.filter(([url]) => url === plans)
+    expect(JSON.parse(String(sent[1][1]?.body))).toEqual({
+      goal: "NEW_GROUP",
+      day: "TUESDAY",
+      time: "19:00",
+      rhythm: "ONCE_A_MONTH",
+    })
   })
 
   it("asks the whole community, without insisting to anyone", async () => {
