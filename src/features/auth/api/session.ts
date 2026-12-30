@@ -86,3 +86,9 @@ export async function signOut() {
   document.body.append(form)
   form.submit()
 }
+
+/** Closes every session, and the provider's own page changes the password. */
+export async function changePassword() {
+  await request<void>("/bff/password", { method: "POST" })
+  window.location.assign("/oauth2/authorization/koinonia?password")
+}

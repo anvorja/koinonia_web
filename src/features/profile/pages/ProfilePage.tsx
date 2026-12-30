@@ -9,6 +9,7 @@ import { OfficeLinks } from "@/features/office/components/OfficeLinks"
 import { useOffice } from "@/features/office/hooks/useOffice"
 import { AccountSummary } from "@/features/profile/components/AccountSummary"
 import { AppearanceSetting } from "@/features/profile/components/AppearanceSetting"
+import { PasswordSetting } from "@/features/profile/components/PasswordSetting"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { useAuth } from "@/hooks/useAuth"
 import { useIsDesktop } from "@/hooks/useIsDesktop"
@@ -98,6 +99,7 @@ export function ProfilePage() {
               </div>
             </section>
           )}
+          {account && <PasswordSetting email={email} />}
           {account &&
             !technical &&
             !account.communityAccess &&
