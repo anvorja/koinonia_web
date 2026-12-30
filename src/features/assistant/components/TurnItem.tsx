@@ -1,4 +1,5 @@
 import { FormResult } from "@/components/FormResult"
+import { LinkedText } from "@/components/LinkedText"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { sendToPerson } from "@/features/assistant/api/assistant"
 import {
@@ -17,7 +18,7 @@ export function TurnItem({
     <li className="space-y-3 py-5">
       <h3 className="font-semibold break-words">{question}</h3>
       <p className="max-w-prose break-words whitespace-pre-line">
-        {answer.text}
+        <LinkedText>{answer.text}</LinkedText>
       </p>
       {answer.source && (
         <p className="text-sm break-words text-muted-foreground">

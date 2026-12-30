@@ -5,10 +5,13 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { EventList } from "@/features/agenda/components/EventList"
 import { useEvents } from "@/features/agenda/hooks/useEvents"
 import { WantedToday } from "@/features/sharing/components/WantedToday"
+import { Schedule } from "@/features/welcome/components/Schedule"
+import { useChurch } from "@/features/welcome/hooks/useChurch"
 import { useAuth } from "@/hooks/useAuth"
 
 export function LandingPage() {
   const events = useEvents()
+  const church = useChurch()
   const { signIn } = useAuth()
   return (
     <div className="space-y-14">
@@ -39,6 +42,12 @@ export function LandingPage() {
           </Button>
         </div>
       </section>
+      {church.data && (
+        <section className="space-y-6">
+          <h2 className="text-2xl font-bold">Cuándo nos reunimos</h2>
+          <Schedule days={church.data.schedule} />
+        </section>
+      )}
       <section className="space-y-6">
         <h2 className="text-2xl font-bold">Próximos encuentros</h2>
         <QueryState
