@@ -16,7 +16,7 @@ const fields: { name: Field; label: string; help: string }[] = [
   {
     name: "reach",
     label: "Distancia máxima, en metros",
-    help: "En línea recta. Nadie se sugiere más lejos.",
+    help: "Por las calles. Nadie se sugiere más lejos.",
   },
   {
     name: "nearReach",
