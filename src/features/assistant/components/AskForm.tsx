@@ -31,7 +31,7 @@ export function AskForm({
     <form onSubmit={submit} noValidate className="max-w-2xl space-y-4">
       <LabeledTextarea
         label="Tu pregunta"
-        help="No escribas nombres, direcciones ni asuntos privados. Cada pregunta va sola: no recuerda la anterior."
+        help="No escribas nombres, direcciones ni asuntos privados. Para seguir con lo mismo, escribe «Dame el paso a paso»."
         rows={3}
         maxLength={MAX}
         value={text}
