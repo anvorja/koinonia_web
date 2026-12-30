@@ -7503,6 +7503,33 @@ describe("the assistant", () => {
     expect(screen.queryByRole("button", { name: /^Enviar a/ })).toBeNull()
   })
 
+  it("leads whoever needs guidance to the pastors", async () => {
+    open(
+      "/asistente",
+      as(
+        { need: null },
+        {
+          [`POST ${mine}/questions`]: [
+            200,
+            {
+              kind: "ADVICE",
+              text: "Un pastor puede orientarte.",
+              source: null,
+            },
+          ],
+        }
+      )
+    )
+    await userEvent.type(
+      await screen.findByLabelText("Tu pregunta"),
+      "Necesito un consejo"
+    )
+    await press("Preguntar")
+    expect(
+      await screen.findByRole("link", { name: "Escribirle a los pastores" })
+    ).toHaveAttribute("href", "/oracion/mias")
+  })
+
   it("shows how it is protected without saying who asked", async () => {
     open(
       "/administracion/asistente",

@@ -98,8 +98,8 @@ function Paused({ until }: { until: string }) {
     <section role="status" className="max-w-prose space-y-3">
       <h2 className="text-xl font-semibold">El asistente está en pausa</h2>
       <p>
-        Hiciste varias preguntas que no son sobre la iglesia ni sobre Koinonía.
-        Lo demás de Koinonía funciona igual.
+        Escribiste varias veces algo que no se responde aquí. Lo demás de
+        Koinonía funciona igual.
       </p>
       <p>
         Podrás volver a preguntar:{" "}

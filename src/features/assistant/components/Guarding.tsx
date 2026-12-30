@@ -6,6 +6,8 @@ const REFUSED = [
   "MIXED_INTENT",
   "SENSITIVE_INFORMATION",
   "PROMPT_INJECTION",
+  "PROFANITY",
+  "SEXUAL_CONTENT",
 ]
 
 /** How the questions of the last month ended. Nobody can be told apart here. */
@@ -22,6 +24,8 @@ export function Guarding({ totals }: { totals: AssistantPanel["totals"] }) {
     ["Enviadas a la IA", byCompany],
     ["Rechazadas antes de la IA", of(...REFUSED)],
     ["Intentos de manipularlo", of("PROMPT_INJECTION")],
+    ["Groserías y ofensas", of("PROFANITY")],
+    ["Contenido sexual", of("SEXUAL_CONTENT")],
     ["Preguntas por datos de personas", of("SENSITIVE_INFORMATION")],
     ["Enviadas a hablar con un pastor", of("ADVICE")],
     ["No se entendieron", of("AMBIGUOUS")],

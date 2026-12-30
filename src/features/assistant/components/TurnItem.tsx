@@ -1,3 +1,5 @@
+import { Link } from "react-router"
+
 import { FormResult } from "@/components/FormResult"
 import { LinkedText } from "@/components/LinkedText"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -29,6 +31,14 @@ export function TurnItem({
         <a href="tel:123" className={buttonVariants({ variant: "danger" })}>
           Llamar al 123
         </a>
+      )}
+      {answer.kind === "ADVICE" && mayForward && (
+        <Link
+          to="/oracion/mias"
+          className={buttonVariants({ variant: "outline" })}
+        >
+          Escribirle a los pastores
+        </Link>
       )}
       {answer.kind === "UNKNOWN" && mayForward && (
         <Forward question={question} />
