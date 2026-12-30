@@ -19,12 +19,20 @@ export function GroupsPage() {
         description="Personas de la iglesia que se reúnen cada semana en una casa. La dirección la ven solo quienes entran."
         actions={
           account?.communityAccess && (
-            <Link
-              to="/grupos/mios"
-              className={cn(buttonVariants({ variant: "outline" }))}
-            >
-              Tus grupos
-            </Link>
+            <>
+              <Link
+                to="/grupos/mios"
+                className={cn(buttonVariants({ variant: "outline" }))}
+              >
+                Tus grupos
+              </Link>
+              <Link
+                to="/grupos/mi-casa"
+                className={cn(buttonVariants({ variant: "outline" }))}
+              >
+                Ofrecer mi casa
+              </Link>
+            </>
           )
         }
       />

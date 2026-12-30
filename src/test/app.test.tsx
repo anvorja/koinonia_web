@@ -5661,12 +5661,14 @@ describe("coverage by area", () => {
 
   it("asks for a group near home and says where the person is counted", async () => {
     const interest = "/api/v1/me/group-interest"
+    const asked = "2026-12-29T15:00:00Z"
+    const noNeeds = { near: false, stepFree: false }
     const replies = signedIn(
       { ...pastor, communityAccess: true },
       {
         "GET /api/v1/community/groups": [200, { groups: [], need: null }],
-        [`GET ${interest}`]: [200, { since: null }],
-        [`PUT ${interest}`]: [200, { since: "2026-12-29T15:00:00Z" }],
+        [`GET ${interest}`]: [200, { since: null, ...noNeeds }],
+        [`PUT ${interest}`]: [200, { since: asked, ...noNeeds }],
         "GET /api/v1/me/area": [200, { known: "NO", name: null }],
       }
     )
@@ -5674,7 +5676,7 @@ describe("coverage by area", () => {
     const ask = await screen.findByRole("button", {
       name: "Quiero un grupo cerca de mi casa",
     })
-    replies[`GET ${interest}`] = [200, { since: "2026-12-29T15:00:00Z" }]
+    replies[`GET ${interest}`] = [200, { since: asked, ...noNeeds }]
     await userEvent.click(ask)
     expect(
       await screen.findByRole("button", { name: "Ya no lo necesito" })
@@ -5684,6 +5686,173 @@ describe("coverage by area", () => {
       expect.objectContaining({ method: "PUT" })
     )
     expect(await screen.findByText(/No sabemos en qué barrio/)).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull()
+    await userEvent.click(screen.getByLabelText(/sin escaleras/))
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    expect(fetchMock).toHaveBeenCalledWith(
+      interest,
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({ near: false, stepFree: true }),
+      })
+    )
+  })
+})
+
+describe("homes for meetings", () => {
+  const signedIn = (
+    account: object,
+    replies: Record<string, Reply>
+  ): Record<string, Reply> => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    ...replies,
+  })
+  const mine = "/api/v1/me/home-offer"
+  const desk = "/api/v1/admin/home-offers"
+  const neighbor = { ...pastor, communityAccess: true }
+  const offer = {
+    availability: "ASK_FIRST",
+    capacity: 12,
+    days: ["TUESDAY", "FRIDAY"],
+    from: "18:00",
+    until: "21:00",
+    frequency: "ONCE_A_MONTH",
+    restWeek: false,
+    children: true,
+    parking: false,
+    access: "STAIRS",
+    firstDay: null,
+    lastDay: null,
+    status: "WAITING",
+    paused: false,
+    note: null,
+    createdAt: "2026-12-30T15:00:00Z",
+    version: 1,
+  }
+
+  it("takes no for an answer without keeping it", async () => {
+    const fetchMock = open(
+      "/grupos/mi-casa",
+      signedIn(neighbor, {
+        [`GET ${mine}`]: [200, { need: null, area: null, offer: null }],
+      })
+    )
+    await userEvent.selectOptions(
+      await screen.findByLabelText("¿Quieres ofrecer tu casa?"),
+      "Por ahora no"
+    )
+    expect(screen.getByText(/No guardamos nada/)).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Ofrecer mi casa" })).toBeNull()
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      mine,
+      expect.objectContaining({ method: "PUT" })
+    )
+  })
+
+  it("offers a home only when the other adults agree", async () => {
+    const replies = signedIn(neighbor, {
+      [`GET ${mine}`]: [200, { need: null, area: "San Antonio", offer: null }],
+      [`PUT ${mine}`]: [200, { need: null, area: "San Antonio", offer }],
+    })
+    const fetchMock = open("/grupos/mi-casa", replies)
+    await userEvent.selectOptions(
+      await screen.findByLabelText("¿Quieres ofrecer tu casa?"),
+      "Primero hablen conmigo"
+    )
+    await userEvent.click(screen.getByLabelText("Viernes"))
+    await userEvent.click(screen.getByLabelText("Martes"))
+    await userEvent.type(screen.getByLabelText("Desde las"), "18:00")
+    await userEvent.type(screen.getByLabelText("Hasta las"), "21:00")
+    await userEvent.selectOptions(
+      screen.getByLabelText("¿Cómo se entra a tu casa?"),
+      "Hay escaleras"
+    )
+    const send = screen.getByRole("button", { name: "Ofrecer mi casa" })
+    await userEvent.click(send)
+    expect(screen.getByRole("alert")).toHaveTextContent(/demás adultos/)
+    await userEvent.click(screen.getByLabelText(/demás adultos de mi casa/))
+    replies[`GET ${mine}`] = [200, { need: null, area: "San Antonio", offer }]
+    await userEvent.click(send)
+    expect(await screen.findByText(/pastor la está revisando/)).toBeVisible()
+    expect(screen.getByText(/tu barrio: San Antonio/)).toBeVisible()
+    const sent = fetchMock.mock.calls.find(
+      ([url, init]) => url === mine && init?.method === "PUT"
+    )
+    expect(JSON.parse(String(sent?.[1]?.body))).toMatchObject({
+      days: ["TUESDAY", "FRIDAY"],
+      othersAgree: true,
+      version: null,
+    })
+  })
+
+  it("lets who offers it pause it and take it back", async () => {
+    const fetchMock = open(
+      "/grupos/mi-casa",
+      signedIn(neighbor, {
+        [`GET ${mine}`]: [
+          200,
+          {
+            need: null,
+            area: null,
+            offer: { ...offer, status: "RETURNED", note: "Hablemos primero" },
+          },
+        ],
+        [`POST ${mine}/pause`]: [200, { need: null, area: null, offer }],
+        [`DELETE ${mine}`]: [204, null],
+      })
+    )
+    expect(await screen.findByText(/Hablemos primero/)).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Pausar" }))
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${mine}/pause`,
+      expect.objectContaining({ body: JSON.stringify({ version: 1 }) })
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Retirar mi casa" })
+    )
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Retirar mi casa",
+      })
+    )
+    expect(fetchMock).toHaveBeenCalledWith(
+      mine,
+      expect.objectContaining({ method: "DELETE" })
+    )
+  })
+
+  it("lets a pastor decide, and only shows them to who runs the platform", async () => {
+    const homes = [
+      { id: "h1", host: "Marcela", area: "San Antonio", own: false, offer },
+      { id: "h2", host: "Esteban", area: null, own: true, offer },
+    ]
+    const fetchMock = open(
+      "/administracion/casas",
+      signedIn(pastor, {
+        [`GET ${desk}`]: [200, { decides: true, offers: homes }],
+        [`POST ${desk}/h1/approval`]: [204, null],
+      })
+    )
+    expect(await screen.findByText(/revisar otro pastor/)).toBeVisible()
+    expect(screen.getAllByText("Primero hablen con la persona")).toHaveLength(2)
+    await userEvent.click(screen.getByRole("button", { name: "Aprobar" }))
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${desk}/h1/approval`,
+      expect.objectContaining({ method: "POST" })
+    )
+    cleanup()
+    open(
+      "/administracion/casas",
+      signedIn(
+        { ...pastor, roles: ["SUPER_ADMIN"] },
+        {
+          [`GET ${desk}`]: [200, { decides: false, offers: homes }],
+        }
+      )
+    )
+    expect(await screen.findByText(/le corresponde a un pastor/)).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull()
   })
 })
 

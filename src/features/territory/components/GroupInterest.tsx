@@ -1,6 +1,9 @@
+import { useState } from "react"
 import { Link } from "react-router"
 import { FormResult } from "@/components/FormResult"
 import { Button } from "@/components/ui/button"
+import { Check } from "@/components/ui/check"
+import type { GroupNeeds, Interest } from "@/features/territory/api/territory"
 import {
   useInterest,
   useInterestChange,
@@ -29,6 +32,7 @@ export function GroupInterest() {
             uno. Mientras tanto, puedes entrar a cualquiera de la lista.
           </p>
           <OwnArea />
+          <Needs key={`${data.near}-${data.stepFree}`} interest={data} />
         </>
       ) : (
         <p className="max-w-prose">
@@ -40,11 +44,46 @@ export function GroupInterest() {
       <Button
         variant={since ? "outline" : "default"}
         disabled={change.isPending}
-        onClick={() => change.mutate(!since)}
+        onClick={() =>
+          change.mutate(since ? null : { near: false, stepFree: false })
+        }
       >
         {since ? "Ya no lo necesito" : "Quiero un grupo cerca de mi casa"}
       </Button>
     </section>
+  )
+}
+
+/** Nobody asks why, nor what for. */
+function Needs({ interest }: { interest: Interest }) {
+  const [needs, setNeeds] = useState<GroupNeeds>({
+    near: interest.near,
+    stepFree: interest.stepFree,
+  })
+  const save = useInterestChange()
+  const changed =
+    needs.near !== interest.near || needs.stepFree !== interest.stepFree
+  return (
+    <div className="space-y-3">
+      <div>
+        <Check
+          label="Necesito un lugar cerca de mi casa"
+          checked={needs.near}
+          onChange={(near) => setNeeds({ ...needs, near })}
+        />
+        <Check
+          label="Necesito un lugar sin escaleras"
+          checked={needs.stepFree}
+          onChange={(stepFree) => setNeeds({ ...needs, stepFree })}
+        />
+      </div>
+      <FormResult error={save.error} />
+      {changed && (
+        <Button disabled={save.isPending} onClick={() => save.mutate(needs)}>
+          {save.isPending ? "Guardando…" : "Guardar"}
+        </Button>
+      )}
+    </div>
   )
 }
 

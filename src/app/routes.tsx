@@ -15,7 +15,9 @@ import { EmergencyBoardPage } from "@/features/emergency/pages/EmergencyBoardPag
 import { GroupsPage } from "@/features/groups/pages/GroupsPage"
 import { MeetingsPage } from "@/features/groups/pages/MeetingsPage"
 import { OwnGroupsPage } from "@/features/groups/pages/OwnGroupsPage"
+import { OwnHomePage } from "@/features/groups/pages/OwnHomePage"
 import { ReviewGroupsPage } from "@/features/groups/pages/ReviewGroupsPage"
+import { ReviewHomesPage } from "@/features/groups/pages/ReviewHomesPage"
 import { HymnPage } from "@/features/hymnal/pages/HymnPage"
 import { HymnalPage } from "@/features/hymnal/pages/HymnalPage"
 import { HomePage } from "@/features/home/pages/HomePage"
@@ -127,12 +129,14 @@ export const routes: RouteObject[] = [
           { path: "/administracion/oracion", element: <ReviewPrayersPage /> },
           { path: "/grupos", element: <GroupsPage /> },
           { path: "/grupos/mios", element: <OwnGroupsPage /> },
+          { path: "/grupos/mi-casa", element: <OwnHomePage /> },
           { path: "/grupos/:id/personas", element: <GroupMembersPage /> },
           { path: "/grupos/:id/reuniones", element: <MeetingsPage /> },
           {
             path: "/administracion/propuestas",
             element: <ReviewGroupsPage />,
           },
+          { path: "/administracion/casas", element: <ReviewHomesPage /> },
           { path: "/administracion/comunas", element: <DistributionPage /> },
           { path: "/administracion/cobertura", element: <CoveragePage /> },
           {
