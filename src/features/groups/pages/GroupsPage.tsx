@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { CommunityGroupItem } from "@/features/groups/components/CommunityGroupItem"
 import { NeedNotice } from "@/features/groups/components/NeedNotice"
 import { useGroups } from "@/features/groups/hooks/useGroups"
+import { OpenCall } from "@/features/planner/components/OpenCall"
 import { CommunityOnly } from "@/features/talents/components/CommunityOnly"
 import { GroupInterest } from "@/features/territory/components/GroupInterest"
 import { useAuth } from "@/hooks/useAuth"
@@ -16,7 +17,7 @@ export function GroupsPage() {
     <div className="space-y-8">
       <PageHeader
         title="Grupos en hogares"
-        description="Personas de la iglesia que se reúnen cada semana en una casa. La dirección la ven solo quienes entran."
+        description="Personas de la iglesia que se reúnen en una casa. La dirección la ven solo quienes entran."
         actions={
           account?.communityAccess && (
             <>
@@ -65,6 +66,7 @@ function Board() {
         )}
       </QueryState>
       {data && !data.need && <GroupInterest />}
+      {data && !data.need && <OpenCall />}
     </div>
   )
 }

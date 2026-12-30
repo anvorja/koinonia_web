@@ -1,11 +1,14 @@
 import type { Day } from "@/features/groups/api/groups"
 import type {
   Availability,
-  Frequency,
   HomeAccess,
   HomeTerms,
 } from "@/features/groups/api/homes"
-import { dayLabels, describeTime } from "@/features/groups/labels"
+import {
+  dayLabels,
+  describeTime,
+  offeredRhythm,
+} from "@/features/groups/labels"
 import { formatDate } from "@/lib/dates"
 
 export const availabilityLabels: Record<Availability, string> = {
@@ -20,13 +23,6 @@ const availabilityOf: Record<Availability, string> = {
   ...availabilityLabels,
   ALWAYS: "Siempre",
   ASK_FIRST: "Primero hablen con la persona",
-}
-
-export const frequencyLabels: Record<Frequency, string> = {
-  EVERY_WEEK: "Cada semana",
-  TWICE_A_MONTH: "Hasta dos veces al mes",
-  ONCE_A_MONTH: "Una vez al mes",
-  LAST_WEEK: "Solo la última semana del mes",
 }
 
 export const accessLabels: Record<HomeAccess, string> = {
@@ -50,7 +46,7 @@ export function describeHome(home: HomeTerms, own = false) {
         : ""),
     `Caben ${home.capacity} personas`,
     `${days.charAt(0).toUpperCase()}${days.slice(1)}, de ${describeTime(home.from)} a ${describeTime(home.until)}`,
-    frequencyLabels[home.frequency] +
+    offeredRhythm[home.frequency] +
       (home.restWeek ? ", nunca dos semanas seguidas" : ""),
     home.children ? "Recibe niños" : "Sin niños",
     `${accessLabels[home.access]}. ${home.parking ? "Hay parqueadero" : "Sin parqueadero"}`,

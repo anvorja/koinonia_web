@@ -7,13 +7,9 @@ import { LabeledInput, LabeledSelect } from "@/components/ui/labeled"
 import type { Day } from "@/features/groups/api/groups"
 import { offerHome } from "@/features/groups/api/homes"
 import type { HomeOffer, HomeTerms } from "@/features/groups/api/homes"
-import {
-  accessLabels,
-  availabilityLabels,
-  frequencyLabels,
-} from "@/features/groups/homeLabels"
+import { accessLabels, availabilityLabels } from "@/features/groups/homeLabels"
 import { useGroupChange } from "@/features/groups/hooks/useGroups"
-import { dayLabels } from "@/features/groups/labels"
+import { dayLabels, offeredRhythm } from "@/features/groups/labels"
 
 type Draft = Omit<HomeTerms, "availability" | "access" | "capacity"> & {
   availability: HomeTerms["availability"] | "NOT_NOW" | ""
@@ -192,7 +188,7 @@ export function OfferHomeForm({
               edit({ frequency: event.target.value as Draft["frequency"] })
             }
           >
-            {Object.entries(frequencyLabels).map(([value, label]) => (
+            {Object.entries(offeredRhythm).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>

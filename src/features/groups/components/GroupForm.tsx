@@ -8,7 +8,12 @@ import {
   LabeledTextarea,
 } from "@/components/ui/labeled"
 import { editGroup, proposeGroup } from "@/features/groups/api/groups"
-import type { Day, GroupDetails, OwnGroup } from "@/features/groups/api/groups"
+import type {
+  Day,
+  GroupDetails,
+  OwnGroup,
+  Rhythm,
+} from "@/features/groups/api/groups"
 import {
   HomeFields,
   emptyHome,
@@ -16,7 +21,7 @@ import {
   toHome,
 } from "@/features/groups/components/HomeFields"
 import { useGroupChange } from "@/features/groups/hooks/useGroups"
-import { dayLabels } from "@/features/groups/labels"
+import { dayLabels, rhythmLabels } from "@/features/groups/labels"
 import { AreaInput } from "@/features/territory/components/AreaInput"
 
 /** @param group the one that changes; without it, a new proposal */
@@ -33,6 +38,7 @@ export function GroupForm({
   const [zone, setZone] = useState(group?.zone ?? "")
   const [day, setDay] = useState<Day | "">(group?.day ?? "")
   const [time, setTime] = useState(group?.time ?? "")
+  const [rhythm, setRhythm] = useState<Rhythm>(group?.rhythm ?? "EVERY_WEEK")
   const [capacity, setCapacity] = useState(String(group?.capacity ?? 10))
   const [home, setHome] = useState(emptyHome)
   const [problem, setProblem] = useState<string | null>(null)
@@ -60,7 +66,7 @@ export function GroupForm({
       )
     }
     save.mutate(
-      { name, about, zone, day, time, capacity: Number(capacity) },
+      { name, about, zone, day, time, capacity: Number(capacity), rhythm },
       { onSuccess: onClose }
     )
   }
@@ -116,6 +122,18 @@ export function GroupForm({
           onChange={(event) => edit(setTime)(event.target.value)}
         />
       </div>
+      <LabeledSelect
+        label="¿Cada cuánto se reúnen?"
+        value={rhythm}
+        help="«Dos veces al mes» es el primero y el tercero de ese día en el mes; «Una vez al mes», el primero."
+        onChange={(event) => edit(setRhythm)(event.target.value as Rhythm)}
+      >
+        {Object.entries(rhythmLabels).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </LabeledSelect>
       <LabeledInput
         label="Cupos"
         type="number"

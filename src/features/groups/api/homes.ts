@@ -1,9 +1,7 @@
-import type { Day, Need } from "@/features/groups/api/groups"
+import type { Day, Need, Rhythm } from "@/features/groups/api/groups"
 import { request } from "@/lib/api"
 
 export type Availability = "ALWAYS" | "SOMETIMES" | "DATES" | "ASK_FIRST"
-export type Frequency =
-  "EVERY_WEEK" | "TWICE_A_MONTH" | "ONCE_A_MONTH" | "LAST_WEEK"
 export type HomeAccess = "NO_STAIRS" | "ELEVATOR" | "STAIRS"
 
 export type HomeTerms = {
@@ -13,7 +11,7 @@ export type HomeTerms = {
   /** HH:mm in the church's time. */
   from: string
   until: string
-  frequency: Frequency
+  frequency: Rhythm
   /** Never two weeks in a row. */
   restWeek: boolean
   children: boolean

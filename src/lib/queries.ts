@@ -55,6 +55,7 @@ export const queryKeys = {
   assistant: ["assistant"],
   sharing: ["sharing"],
   territory: ["territory"],
+  planner: ["planner"],
 } as const
 
 export const createQueryClient = () =>

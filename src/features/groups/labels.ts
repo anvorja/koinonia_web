@@ -1,4 +1,4 @@
-import type { Day, OwnGroup } from "@/features/groups/api/groups"
+import type { Day, OwnGroup, Rhythm } from "@/features/groups/api/groups"
 
 export const dayLabels: Record<Day, string> = {
   MONDAY: "Lunes",
@@ -10,6 +10,20 @@ export const dayLabels: Record<Day, string> = {
   SUNDAY: "Domingo",
 }
 
+export const rhythmLabels: Record<Rhythm, string> = {
+  EVERY_WEEK: "Cada semana",
+  TWICE_A_MONTH: "Dos veces al mes",
+  ONCE_A_MONTH: "Una vez al mes",
+  LAST_WEEK: "La última semana del mes",
+}
+
+/** What someone allows in their home. */
+export const offeredRhythm: Record<Rhythm, string> = {
+  ...rhythmLabels,
+  TWICE_A_MONTH: "Hasta dos veces al mes",
+  LAST_WEEK: "Solo la última semana del mes",
+}
+
 const hour = new Intl.DateTimeFormat("es-CO", {
   timeZone: "UTC",
   hour: "numeric",
@@ -19,8 +33,17 @@ const hour = new Intl.DateTimeFormat("es-CO", {
 export const describeTime = (time: string) =>
   hour.format(new Date(`2000-01-01T${time}:00Z`))
 
-export const describeWhen = ({ day, time }: { day: Day; time: string }) =>
-  `${dayLabels[day]}, ${describeTime(time)}`
+export const describeWhen = ({
+  day,
+  time,
+  rhythm,
+}: {
+  day: Day
+  time: string
+  rhythm: Rhythm
+}) =>
+  `${dayLabels[day]}, ${describeTime(time)}` +
+  (rhythm === "EVERY_WEEK" ? "" : `. ${rhythmLabels[rhythm]}`)
 
 export function describeSpots(spots: number) {
   if (spots === 0) return "Sin cupos"
