@@ -1283,6 +1283,31 @@ describe("account protection", () => {
     )
   })
 
+  it("closes every session before the password changes", async () => {
+    vi.stubGlobal("location", { ...window.location, assign: vi.fn() })
+    const fetchMock = open("/perfil", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, pastor],
+      "POST /bff/password": [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Cambiar contraseña" })
+    )
+    expect(screen.getByText(/Se cierran todas tus sesiones/)).toBeVisible()
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      "/bff/password",
+      expect.anything()
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Cerrar todo y continuar" })
+    )
+    await waitFor(() =>
+      expect(window.location.assign).toHaveBeenCalledWith(
+        "/oauth2/authorization/koinonia?password"
+      )
+    )
+  })
+
   it("suspends an account with a reason", async () => {
     const fetchMock = open("/administracion/roles", {
       "GET /bff/session": session(true),
