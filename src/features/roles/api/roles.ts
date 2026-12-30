@@ -91,6 +91,18 @@ export type Closure = { personId: string; reason: string; code: string }
 export const closeAccount = ({ personId, ...body }: Closure) =>
   request<null>(`${accounts}/${personId}/closure`, { method: "PUT", body })
 
+export const removeAuthenticator = ({
+  personId,
+  code,
+}: {
+  personId: string
+  code: string
+}) =>
+  request<null>(`${accounts}/${personId}/authenticator-removal`, {
+    method: "POST",
+    body: { code },
+  })
+
 export const reopenAccount = (personId: string) =>
   request<null>(`${accounts}/${personId}/closure`, { method: "DELETE" })
 
