@@ -1387,6 +1387,33 @@ describe("account protection", () => {
     expect(put?.[1]?.body).toBe('{"reason":"Lo pidió","code":"0000aaaa"}')
   })
 
+  it("removes the app of a lost phone only with the code of the person", async () => {
+    const fetchMock = open("/administracion/roles", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, { ...pastor, closesAccounts: true }],
+      [`GET ${people}?query=`]: [200, [ana]],
+      [`POST ${people}/a1/authenticator-removal`]: [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Más opciones de Ana" })
+    )
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Quitar la app de autenticación de Ana",
+      })
+    )
+    const code = screen.getByLabelText(/escribe el código 0000AAAA/)
+    const send = screen.getByRole("button", { name: "Quitar app" })
+    await userEvent.type(code, "0000BBBB")
+    expect(send).toBeDisabled()
+    await userEvent.clear(code)
+    await userEvent.type(code, "0000aaaa")
+    await userEvent.click(send)
+    await waitFor(() => expect(code).not.toBeInTheDocument())
+    const post = fetchMock.mock.calls.find(([, o]) => o?.method === "POST")
+    expect(post?.[1]?.body).toBe('{"code":"0000aaaa"}')
+  })
+
   it("undoes the deletion while there is time", async () => {
     const fetchMock = open("/administracion/roles", {
       "GET /bff/session": session(true),

@@ -8,6 +8,7 @@ import { relationOf } from "@/features/people/labels"
 import type { Person } from "@/features/roles/api/roles"
 import { AssignedRole } from "@/features/roles/components/AssignedRole"
 import { GrantRoleForm } from "@/features/roles/components/GrantRoleForm"
+import { PersonAuthenticator } from "@/features/roles/components/PersonAuthenticator"
 import { PersonClosure } from "@/features/roles/components/PersonClosure"
 import { PersonSuspension } from "@/features/roles/components/PersonSuspension"
 import { PersonVerification } from "@/features/roles/components/PersonVerification"
@@ -151,6 +152,9 @@ export function PersonRoles({
             )}
             {account?.suspendsPeople && !person.closed && (
               <PersonSuspension person={person} />
+            )}
+            {account?.closesAccounts && !person.closed && (
+              <PersonAuthenticator person={person} />
             )}
             {account?.closesAccounts && <PersonClosure person={person} />}
           </div>

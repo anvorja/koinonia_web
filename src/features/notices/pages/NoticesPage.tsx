@@ -35,6 +35,7 @@ import { cn } from "@/lib/utils"
 const places: Record<string, { to: string; Icon: LucideIcon }> = {
   ACCOUNT_VERIFIED: { to: "/inicio", Icon: UserCheck },
   ACCOUNT_ANSWERED: { to: "/verificacion", Icon: UserCheck },
+  AUTHENTICATOR_REMOVED: { to: "/perfil", Icon: ShieldAlert },
   DATA_CHANGED: { to: "/perfil/datos", Icon: IdCard },
   DATA_ANSWERED: { to: "/perfil/datos", Icon: IdCard },
   VERIFICATION_WAITING: {
