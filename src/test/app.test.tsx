@@ -3310,6 +3310,24 @@ describe("the account that runs the platform", () => {
       expect(asked.filter((url) => url.includes(place))).toEqual([])
   })
 
+  it("reads the hymnal as anyone who signed in", async () => {
+    const folder = "/himnario/secreta"
+    const replies: Record<string, Reply> = {
+      ...boss,
+      "GET /api/v1/me/hymnal": [200, { folder }],
+      [`GET ${folder}/indice.json`]: [
+        200,
+        { pages: 1, hymns: [{ number: 1, title: "Primero", page: 1 }] },
+      ],
+    }
+    open("/himnario", replies)
+    await userEvent.click(await screen.findByRole("link", { name: /Primero/ }))
+    expect(
+      await screen.findByRole("heading", { name: /Primero/ })
+    ).toBeVisible()
+    expect(screen.queryByText("Cuidas la comunidad sin participar")).toBeNull()
+  })
+
   it("tries the assistant before opening it to the community", async () => {
     open("/asistente", {
       ...boss,
