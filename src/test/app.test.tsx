@@ -316,6 +316,83 @@ describe("the way back", () => {
   })
 })
 
+describe("the church", () => {
+  const church = {
+    name: "Primera Iglesia Bautista de Cali",
+    address: "Carrera 4 # 16-71, Cali",
+    phone: "(602) 883 1196",
+    whatsapp: "+57 318 707 0519",
+    email: "iglesia@ejemplo.test",
+    website: "https://pibcali.com/",
+    facebook: "https://www.facebook.com/pibcali/",
+    pastor: "Richard E. Rodríguez",
+    schedule: [
+      { day: "Domingo", meetings: [{ name: "Culto unido", time: "10:30" }] },
+    ],
+    principles: [
+      {
+        kind: "Bíblico",
+        title: "La autoridad de la Biblia",
+        verse: "2 Timoteo 3:15-16",
+        text: "Es nuestra última regla de fe y práctica.",
+      },
+    ],
+  }
+  const link = "https://chat.whatsapp.com/invitacion"
+
+  it("says when it meets, how to reach it and what it believes", async () => {
+    const fetchMock = open("/primeros-pasos", {
+      "GET /bff/session": session(false),
+      "GET /api/v1/welcome/contents": [200, []],
+      "GET /api/v1/welcome/church": [200, church],
+    })
+    expect(await screen.findByText("Culto unido")).toBeVisible()
+    expect(screen.getByRole("link", { name: /883 1196/ })).toHaveAttribute(
+      "href",
+      "tel:+576028831196"
+    )
+    expect(screen.getByRole("link", { name: /707 0519/ })).toHaveAttribute(
+      "href",
+      "https://wa.me/573187070519"
+    )
+    expect(
+      screen.getByRole("link", { name: "Ver en Facebook" })
+    ).toHaveAttribute("href", church.facebook)
+    expect(
+      screen.getByText("Principio bíblico. 2 Timoteo 3:15-16")
+    ).toBeVisible()
+    expect(screen.queryByText("Pedir entrar al grupo")).toBeNull()
+    expect(
+      fetchMock.mock.calls.some(([url]) => url.includes("church-group"))
+    ).toBe(false)
+  })
+
+  it.each([
+    ["shows its group to who signed in", visitor, true],
+    [
+      "keeps who runs the platform out of its group",
+      { ...visitor, roles: ["SUPER_ADMIN"] },
+      false,
+    ],
+  ])("%s", async (_, account, shown) => {
+    open("/primeros-pasos", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, account],
+      "GET /api/v1/welcome/contents": [200, []],
+      "GET /api/v1/welcome/church": [200, church],
+      "GET /api/v1/me/church-group": [200, { link }],
+    })
+    await screen.findByText("Culto unido")
+    if (shown) {
+      expect(
+        await screen.findByRole("link", { name: "Pedir entrar al grupo" })
+      ).toHaveAttribute("href", link)
+    } else {
+      expect(screen.queryByText("Pedir entrar al grupo")).toBeNull()
+    }
+  })
+})
+
 describe("home", () => {
   it("asks a new visitor for a name and greets with it", async () => {
     const fetchMock = open("/inicio", {

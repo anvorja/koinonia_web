@@ -1,14 +1,18 @@
-import { ChevronDown } from "lucide-react"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
-import { QueryState } from "@/components/QueryState"
+import { ErrorNotice, QueryState } from "@/components/QueryState"
 import { buttonVariants } from "@/components/ui/button"
+import { Contact } from "@/features/welcome/components/Contact"
+import { Fold } from "@/features/welcome/components/Fold"
+import { Schedule } from "@/features/welcome/components/Schedule"
+import { useChurch } from "@/features/welcome/hooks/useChurch"
 import { useWelcomeContents } from "@/features/welcome/hooks/useWelcomeContents"
 
 export function WelcomePage() {
   const contents = useWelcomeContents()
+  const church = useChurch()
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <PageHeader
         title="Primeros Pasos"
         description="Conoce la iglesia a tu ritmo. No necesitas una cuenta para leer esto."
@@ -20,29 +24,53 @@ export function WelcomePage() {
         {(items) => (
           <div className="divide-y panel px-5">
             {items.map((content) => (
-              <details key={content.slug} className="group">
-                <summary className="flex cursor-pointer list-none items-center gap-4 rounded-lg py-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-                  <span className="flex-1 space-y-1">
-                    <span className="block text-lg font-semibold">
-                      {content.title}
-                    </span>
-                    <span className="block text-muted-foreground">
-                      {content.summary}
-                    </span>
-                  </span>
-                  <ChevronDown
-                    aria-hidden
-                    className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
-                  />
-                </summary>
-                <p className="max-w-prose pb-6 text-lg leading-relaxed whitespace-pre-line">
-                  {content.body}
-                </p>
-              </details>
+              <Fold
+                key={content.slug}
+                title={content.title}
+                summary={content.summary}
+              >
+                {content.body}
+              </Fold>
             ))}
           </div>
         )}
       </QueryState>
+      {church.data ? (
+        <>
+          <section className="space-y-4">
+            <h2 className="text-xl font-semibold">Cuándo nos reunimos</h2>
+            <Schedule days={church.data.schedule} />
+          </section>
+          <section className="space-y-4">
+            <h2 className="text-xl font-semibold">Escríbenos y síguenos</h2>
+            <Contact church={church.data} />
+          </section>
+          <section className="space-y-4">
+            <h2 className="text-xl font-semibold">En qué creemos</h2>
+            <p className="max-w-prose">
+              Principios espirituales distintivos de los bautistas.
+            </p>
+            <div className="divide-y panel px-5">
+              {church.data.principles.map(({ kind, title, verse, text }) => (
+                <Fold
+                  key={kind}
+                  title={title}
+                  summary={`Principio ${kind.toLowerCase()}. ${verse}`}
+                >
+                  {text}
+                </Fold>
+              ))}
+            </div>
+          </section>
+        </>
+      ) : church.error ? (
+        <ErrorNotice
+          error={church.error}
+          onRetry={() => void church.refetch()}
+        />
+      ) : (
+        <p role="status">Cargando…</p>
+      )}
       <section className="max-w-prose space-y-4">
         <h2 className="text-xl font-semibold">Te acompañamos</h2>
         <p>

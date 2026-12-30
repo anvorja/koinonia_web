@@ -8,6 +8,8 @@ export const queryKeys = {
   events: ["events"],
   signUps: ["sign-ups"],
   welcome: ["welcome"],
+  church: ["church"],
+  churchGroup: ["church-group"],
   managedEvents: ["managed-events"],
   managedTexts: ["managed-texts"],
   people: ["people"],
