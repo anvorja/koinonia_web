@@ -13,6 +13,7 @@ export function SettingsForm({ panel }: { panel: AssistantPanel }) {
   const id = useId()
   const [open, setOpen] = useState(panel.open)
   const [model, setModel] = useState(panel.model)
+  const [testing, setTesting] = useState(panel.testing)
   const [dollars, setDollars] = useState(String(panel.dollars))
   const save = useAssistantChange(saveSettings)
   const chosen = panel.options.find((each) => each.model === model)
@@ -24,11 +25,20 @@ export function SettingsForm({ panel }: { panel: AssistantPanel }) {
   const most = Number(dollars)
   const valid = Number.isInteger(most) && most >= 1 && most <= MAX
   const changed =
-    open !== panel.open || model !== panel.model || most !== panel.dollars
+    open !== panel.open ||
+    testing !== panel.testing ||
+    model !== panel.model ||
+    most !== panel.dollars
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (valid && !save.isPending)
-      save.mutate({ open, model, dollars: most, version: panel.version })
+      save.mutate({
+        open,
+        model,
+        dollars: most,
+        testing,
+        version: panel.version,
+      })
   }
   return (
     <form onSubmit={submit} noValidate className="space-y-6">
@@ -98,6 +108,27 @@ export function SettingsForm({ panel }: { panel: AssistantPanel }) {
             (open
               ? "Toda persona con cuenta puede preguntar. Apágalo si todavía lo estás probando: tú puedes usarlo aunque esté cerrado."
               : "Mientras esté cerrado, solo tú puedes preguntar, para probarlo.")}
+        </p>
+      </div>
+      <div className="space-y-2">
+        <label className="flex min-h-12 cursor-pointer items-center gap-4">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={testing}
+            aria-describedby={`${id}-testing`}
+            onChange={(event) => {
+              setTesting(event.target.checked)
+              save.reset()
+            }}
+            className="shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          />
+          <span className="font-medium">Modo de prueba</span>
+        </label>
+        <p id={`${id}-testing`} className="text-muted-foreground">
+          {testing
+            ? "Solo para ti: preguntas sin límites ni pausas. El tope de dinero sigue. Apágalo cuando termines de probar."
+            : "Te aplican los mismos límites y pausas que a los demás. Enciéndelo para probar sin que te frene."}
         </p>
       </div>
       <FormResult error={save.error} />

@@ -7561,6 +7561,7 @@ describe("the assistant", () => {
     open: false,
     model: "CLAUDE_HAIKU",
     dollars: 10,
+    testing: true,
     version: 4,
     policyReady: true,
     spent: 2.5,
@@ -7620,14 +7621,28 @@ describe("the assistant", () => {
     expect(await screen.findByText(/^25 % del tope/)).toBeVisible()
     expect(screen.getByRole("cell", { name: "7" })).toBeVisible()
     await userEvent.click(screen.getByRole("radio", { name: /DeepSeek/ }))
-    expect(screen.getByRole("switch")).toBeDisabled()
+    expect(
+      screen.getByRole("switch", { name: "Abierto a la comunidad" })
+    ).toBeDisabled()
     expect(screen.getByText(/Falta la clave de DeepSeek/)).toBeVisible()
     await userEvent.click(screen.getByRole("radio", { name: /Claude/ }))
-    await userEvent.click(screen.getByRole("switch"))
+    await userEvent.click(
+      screen.getByRole("switch", { name: "Abierto a la comunidad" })
+    )
+    const testing = screen.getByRole("switch", { name: "Modo de prueba" })
+    expect(testing).toBeChecked()
+    await userEvent.click(testing)
+    expect(screen.getByText(/^Te aplican los mismos límites/)).toBeVisible()
     await press("Guardar cambios")
     await waitFor(() =>
       expect(sent(fetchMock, desk, "PUT")).toEqual([
-        { open: true, model: "CLAUDE_HAIKU", dollars: 10, version: 4 },
+        {
+          open: true,
+          model: "CLAUDE_HAIKU",
+          dollars: 10,
+          testing: false,
+          version: 4,
+        },
       ])
     )
   })
