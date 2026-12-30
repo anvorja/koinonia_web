@@ -1,6 +1,7 @@
 import { Block } from "@/components/Block"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
+import { Refresh } from "@/components/Refresh"
 import { Guarding } from "@/features/assistant/components/Guarding"
 import { Keys } from "@/features/assistant/components/Keys"
 import { SettingsForm } from "@/features/assistant/components/SettingsForm"
@@ -29,29 +30,35 @@ export function AssistantPanelPage() {
 }
 
 function Panel() {
-  const { data, error, refetch } = useAssistantPanel()
+  const query = useAssistantPanel()
+  const { data, error, refetch } = query
   if (error && !data)
     return <ErrorNotice error={error} onRetry={() => void refetch()} />
   if (!data) return <p role="status">Cargando…</p>
   return (
-    <div className="grid items-start gap-12 *:min-w-0 xl:grid-cols-2">
-      <div className="space-y-12">
-        <Block
-          title="Quién responde"
-          more={{ to: "/asistente", label: "Probarlo" }}
-        >
-          <SettingsForm key={data.version} panel={data} />
-        </Block>
-        <Block title="Claves">
-          <Keys options={data.options} />
-        </Block>
-        <Block title="Cómo se cuida">
-          <Guarding totals={data.totals} />
+    <div className="space-y-8">
+      <Refresh query={query}>
+        El gasto y «Cómo se cuida» se actualizan solos.
+      </Refresh>
+      <div className="grid items-start gap-12 *:min-w-0 xl:grid-cols-2">
+        <div className="space-y-12">
+          <Block
+            title="Quién responde"
+            more={{ to: "/asistente", label: "Probarlo" }}
+          >
+            <SettingsForm key={data.version} panel={data} />
+          </Block>
+          <Block title="Claves">
+            <Keys options={data.options} />
+          </Block>
+          <Block title="Cómo se cuida">
+            <Guarding totals={data.totals} />
+          </Block>
+        </div>
+        <Block title="Gasto de este mes">
+          <Spend panel={data} />
         </Block>
       </div>
-      <Block title="Gasto de este mes">
-        <Spend panel={data} />
-      </Block>
     </div>
   )
 }
