@@ -7,6 +7,8 @@ Element.prototype.scrollIntoView = () => {}
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.className = ""
+  // As index.html says.
+  document.documentElement.lang = "es"
   setDeviceTheme("light")
 })
 

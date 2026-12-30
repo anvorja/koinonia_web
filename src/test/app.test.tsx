@@ -9,8 +9,9 @@ import {
   within,
 } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import axe from "axe-core"
 import { RouterProvider, createMemoryRouter } from "react-router"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { LinkedText } from "@/components/LinkedText"
 import { dayAhead, today } from "@/lib/dates"
 import { routes } from "@/app/routes"
@@ -23,6 +24,21 @@ import { setDeviceTheme } from "./setup"
 vi.mock("@/features/nearby/map/createMap", () => ({
   loadStyle: () => Promise.reject(new Error("There is no WebGL here")),
 }))
+
+/**
+ * Each page as its test left it, for who uses a keyboard or listens to the screen. jsdom draws nothing, so the
+ * contrast is looked at in a browser.
+ */
+afterEach(async () => {
+  if (!document.querySelector("h1, [role=dialog], [role=alertdialog]")) return
+  const { violations } = await axe.run(document, {
+    resultTypes: ["violations"],
+    rules: { "color-contrast": { enabled: false } },
+  })
+  expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual(
+    []
+  )
+})
 
 type Reply = [status: number, body: unknown]
 const session = (authenticated: boolean): Reply => [

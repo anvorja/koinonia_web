@@ -48,6 +48,7 @@ export function PlanResult({
               <li key={other.day}>
                 <Button
                   variant="outline"
+                  className="h-auto min-h-12 max-w-full py-2 text-left whitespace-normal desk:min-h-9"
                   onClick={() =>
                     onTry({
                       day: other.day,
@@ -213,6 +214,7 @@ function Going({
       {decides && !tell.isSuccess && (
         <Button
           variant="outline"
+          className="h-auto min-h-12 max-w-full py-2 text-left whitespace-normal desk:min-h-9"
           disabled={tell.isPending}
           onClick={() => tell.mutate(group.id)}
         >

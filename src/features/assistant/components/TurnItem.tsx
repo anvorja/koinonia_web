@@ -18,7 +18,7 @@ export function TurnItem({
 }) {
   return (
     <li className="space-y-3 py-5">
-      <h3 className="font-semibold break-words">{question}</h3>
+      <h2 className="font-semibold break-words">{question}</h2>
       <p className="max-w-prose break-words whitespace-pre-line">
         <LinkedText>{answer.text}</LinkedText>
       </p>
