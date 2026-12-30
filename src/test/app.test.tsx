@@ -7450,6 +7450,8 @@ describe("the assistant", () => {
         title: "Claude Haiku 5.5",
         ready: true,
         balance: null,
+        keyEnding: "abcd",
+        keySince: "2026-12-29T15:00:00Z",
       },
       {
         model: "DEEPSEEK_FLASH",
@@ -7457,6 +7459,8 @@ describe("the assistant", () => {
         title: "DeepSeek Flash",
         ready: false,
         balance: null,
+        keyEnding: null,
+        keySince: null,
       },
     ],
     days: [
@@ -7493,6 +7497,44 @@ describe("the assistant", () => {
     await waitFor(() =>
       expect(sent(fetchMock, desk, "PUT")).toEqual([
         { open: true, model: "CLAUDE_HAIKU", dollars: 10, version: 4 },
+      ])
+    )
+  })
+
+  it("puts and removes a key without showing it", async () => {
+    const fetchMock = open(
+      "/administracion/asistente",
+      as(
+        {},
+        {
+          [`GET ${desk}`]: [200, panel],
+          [`PUT ${desk}/key`]: [204, null],
+          [`POST ${desk}/key/removal`]: [204, null],
+        },
+        boss
+      )
+    )
+    expect(
+      await screen.findByText(/^Termina en abcd. Puesta el 29 de diciembre/)
+    ).toBeVisible()
+    await press("Poner clave de DeepSeek")
+    const field = screen.getByLabelText("Clave de DeepSeek")
+    expect(field).toHaveAttribute("type", "password")
+    await userEvent.type(field, " clave-de-prueba-inventada ")
+    await press("Guardar clave")
+    await waitFor(() =>
+      expect(sent(fetchMock, `${desk}/key`, "PUT")).toEqual([
+        { model: "DEEPSEEK_FLASH", key: "clave-de-prueba-inventada" },
+      ])
+    )
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Clave de DeepSeek")).toBeNull()
+    )
+    await press("Quitar clave")
+    await press("Sí, quitarla")
+    await waitFor(() =>
+      expect(sent(fetchMock, `${desk}/key/removal`)).toEqual([
+        { model: "CLAUDE_HAIKU" },
       ])
     )
   })
