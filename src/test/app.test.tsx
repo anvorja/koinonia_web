@@ -401,8 +401,14 @@ describe("the church", () => {
       expect(
         await screen.findByRole("link", { name: "Pedir entrar al grupo" })
       ).toHaveAttribute("href", link)
+      expect(
+        screen.getByRole("link", { name: "Escribir a los pastores" })
+      ).toHaveAttribute("href", "/oracion/mias")
     } else {
       expect(screen.queryByText("Pedir entrar al grupo")).toBeNull()
+      await waitFor(() =>
+        expect(screen.queryByText("Hablar con un pastor")).toBeNull()
+      )
     }
   })
 })

@@ -22,6 +22,7 @@ export function Guarding({ totals }: { totals: AssistantPanel["totals"] }) {
     ["Respondidas sin usar la IA", of("KNOWN")],
     ["Repetidas, sin volver a pagar", of("REMEMBERED")],
     ["Enviadas a la IA", byCompany],
+    ["Saludos y conversación, sin usar la IA", of("SMALL_TALK")],
     ["Rechazadas antes de la IA", of(...REFUSED)],
     ["Intentos de manipularlo", of("PROMPT_INJECTION")],
     ["Groserías y ofensas", of("PROFANITY")],

@@ -7,10 +7,13 @@ import { Fold } from "@/features/welcome/components/Fold"
 import { Schedule } from "@/features/welcome/components/Schedule"
 import { useChurch } from "@/features/welcome/hooks/useChurch"
 import { useWelcomeContents } from "@/features/welcome/hooks/useWelcomeContents"
+import { useAuth } from "@/hooks/useAuth"
+import { isTechnical } from "@/lib/people"
 
 export function WelcomePage() {
   const contents = useWelcomeContents()
   const church = useChurch()
+  const { account } = useAuth()
   return (
     <div className="space-y-10">
       <PageHeader
@@ -45,6 +48,28 @@ export function WelcomePage() {
             <h2 className="text-xl font-semibold">Escríbenos y síguenos</h2>
             <Contact church={church.data} />
           </section>
+          {!isTechnical(account) && (
+            <section className="max-w-prose space-y-4">
+              <h2 className="text-xl font-semibold">Hablar con un pastor</h2>
+              <p>
+                Puedes pedirlo aquí: escribe una petición, cuenta que quieres
+                hablar con un pastor y cómo llamarte, y elige «Los pastores».
+                Solo la leen ellos.
+              </p>
+              <p>
+                Es una solicitud, no una cita segura: el pastor responde según
+                su tiempo. Lo mejor es acercarte a la oficina o a la secretaría
+                de la iglesia, o llamar antes. Si estás en peligro, llama al
+                123.
+              </p>
+              <Link
+                to="/oracion/mias"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Escribir a los pastores
+              </Link>
+            </section>
+          )}
           <section className="space-y-4">
             <h2 className="text-xl font-semibold">En qué creemos</h2>
             <p className="max-w-prose">
