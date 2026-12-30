@@ -100,5 +100,9 @@ export const putKey = (body: { model: AssistantModel; key: string }) =>
 export const removeKey = (model: AssistantModel) =>
   request<void>(`${office}/key/removal`, { method: "POST", body: { model } })
 
+/** Null when the company never says it. */
+export const fetchBalance = (model: AssistantModel) =>
+  request<{ balance: string | null }>(`${office}/balance?model=${model}`)
+
 export const saveSettings = (settings: AssistantSettings) =>
   request<void>(office, { method: "PUT", body: settings })

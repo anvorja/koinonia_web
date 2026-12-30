@@ -1,14 +1,9 @@
 import type { AssistantPanel } from "@/features/assistant/api/assistant"
+import { ModelSpend } from "@/features/assistant/components/ModelSpend"
+import { count, dollars } from "@/features/assistant/numbers"
 import { formatDate } from "@/lib/dates"
 
 const SHOWN = 31
-const dollars = new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 4,
-})
-const count = new Intl.NumberFormat("es-CO")
 
 export function Spend({ panel }: { panel: AssistantPanel }) {
   const { spent, dollars: most, days, options } = panel
@@ -32,6 +27,7 @@ export function Spend({ panel }: { panel: AssistantPanel }) {
           responder hasta el mes siguiente.
         </p>
       </div>
+      <ModelSpend panel={panel} />
       {days.length === 0 ? (
         <p className="text-muted-foreground">Todavía nadie ha preguntado.</p>
       ) : (
