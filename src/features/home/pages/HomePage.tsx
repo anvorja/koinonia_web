@@ -116,6 +116,19 @@ export function HomePage() {
             </Link>
           </section>
           <section className="max-w-prose space-y-4">
+            <h2 className="text-2xl font-bold">Himnario</h2>
+            <p>
+              Los himnos que cantamos los domingos, para buscarlos por número o
+              título.
+            </p>
+            <Link
+              to="/himnario"
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              Abrir el himnario
+            </Link>
+          </section>
+          <section className="max-w-prose space-y-4">
             <h2 className="text-2xl font-bold">Oración</h2>
             <p>
               Escribe una petición y elige quién la lee: solo tú, los pastores o

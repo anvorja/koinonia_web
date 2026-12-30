@@ -16,6 +16,8 @@ import { GroupsPage } from "@/features/groups/pages/GroupsPage"
 import { MeetingsPage } from "@/features/groups/pages/MeetingsPage"
 import { OwnGroupsPage } from "@/features/groups/pages/OwnGroupsPage"
 import { ReviewGroupsPage } from "@/features/groups/pages/ReviewGroupsPage"
+import { HymnPage } from "@/features/hymnal/pages/HymnPage"
+import { HymnalPage } from "@/features/hymnal/pages/HymnalPage"
 import { HomePage } from "@/features/home/pages/HomePage"
 import { LandingPage } from "@/features/home/pages/LandingPage"
 import { IndicatorsPage } from "@/features/indicators/pages/IndicatorsPage"
@@ -116,6 +118,8 @@ export const routes: RouteObject[] = [
           { path: "/perfil/manual", element: <ManualPage /> },
           { path: "/administracion/menores", element: <MinorsPage /> },
           { path: "/administracion/visitas", element: <ManageVisitsPage /> },
+          { path: "/himnario", element: <HymnalPage /> },
+          { path: "/himnario/:page", element: <HymnPage /> },
           { path: "/oracion", element: <PrayerPage /> },
           { path: "/oracion/mias", element: <OwnPrayersPage /> },
           { path: "/administracion/oracion", element: <ReviewPrayersPage /> },
