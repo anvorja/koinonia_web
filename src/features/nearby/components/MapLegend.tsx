@@ -1,8 +1,15 @@
 /** What each mark means, drawn as on the map. */
-export function MapLegend({ home = true }: { home?: boolean }) {
+export function MapLegend({
+  home = true,
+  point = false,
+}: {
+  home?: boolean
+  /** Someone chose a place that is not a home. */
+  point?: boolean
+}) {
   return (
     <ul className="space-y-2">
-      {home && (
+      {(home || point) && (
         <li className="flex gap-3">
           <span
             aria-hidden
@@ -10,7 +17,9 @@ export function MapLegend({ home = true }: { home?: boolean }) {
           >
             <span className="size-3.5 rounded-full bg-foreground" />
           </span>
-          Tu casa. Solo la ves tú.
+          {point
+            ? "El punto que elegiste. No se guarda."
+            : "Tu casa. Solo la ves tú."}
         </li>
       )}
       <li className="flex gap-3">

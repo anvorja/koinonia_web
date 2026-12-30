@@ -17,11 +17,14 @@ import type {
 import { useNewcomerChange } from "@/features/newcomers/hooks/useNewcomers"
 import { channelLabels, listInterests } from "@/features/newcomers/labels"
 import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
+import { useAuth } from "@/hooks/useAuth"
 import { dayOf, formatDate } from "@/lib/dates"
+import { isTechnical } from "@/lib/people"
 
 type Props = { person: NewcomerCase; team: NewcomerDesk["team"] }
 
 export function NewcomerItem({ person, team }: Props) {
+  const { account } = useAuth()
   const [open, setOpen] = useState<"contact" | "companion" | null>(null)
   const take = useNewcomerChange(giveCompany)
   const release = useNewcomerChange(releaseCompany)
@@ -70,7 +73,7 @@ export function NewcomerItem({ person, team }: Props) {
         <>
           <FormResult error={take.error} />
           <div className="flex flex-wrap gap-3">
-            {person.waiting && (
+            {person.waiting && !isTechnical(account) && (
               <Button
                 aria-label={`Yo acompaño a ${name}`}
                 disabled={take.isPending}

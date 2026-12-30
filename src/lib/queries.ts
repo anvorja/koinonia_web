@@ -15,6 +15,7 @@ export const queryKeys = {
   managedEvents: ["managed-events"],
   managedTexts: ["managed-texts"],
   people: ["people"],
+  audience: ["audience"],
   invitations: ["invitations"],
   scopes: ["scopes"],
   policy: ["policy"],

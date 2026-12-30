@@ -5,8 +5,10 @@ import { QueryState } from "@/components/QueryState"
 import { fieldClass } from "@/components/ui/field"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import { PersonRoles } from "@/features/roles/components/PersonRoles"
+import { SuperAdminAudience } from "@/features/roles/components/SuperAdminAudience"
 import { usePeople } from "@/features/roles/hooks/usePeople"
 import { useAuth } from "@/hooks/useAuth"
+import { isTechnical } from "@/lib/people"
 import type { Role } from "@/lib/roles"
 
 export function RolesPage() {
@@ -23,7 +25,10 @@ export function RolesPage() {
         }
       />
       {grantable.length > 0 ? (
-        <PeopleWithRoles grantable={grantable} />
+        <>
+          <PeopleWithRoles grantable={grantable} />
+          {isTechnical(account) && <SuperAdminAudience />}
+        </>
       ) : account?.secondFactorNeeded ? (
         <SecondFactorNotice />
       ) : (

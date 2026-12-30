@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react"
 import { Link } from "react-router"
 import { AccountCode } from "@/components/AccountCode"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { relationOf } from "@/features/people/labels"
 import type { Person } from "@/features/roles/api/roles"
 import { AssignedRole } from "@/features/roles/components/AssignedRole"
 import { GrantRoleForm } from "@/features/roles/components/GrantRoleForm"
@@ -61,6 +62,13 @@ export function PersonRoles({
           Código <AccountCode code={person.code} />
           {person.verification !== "VERIFIED" && " Sin verificar"}
         </p>
+        {account?.verifiesPeople && !person.superAdmin && (
+          <p>
+            {person.relation
+              ? relationOf(person.relation)
+              : "Relación por confirmar"}
+          </p>
+        )}
       </div>
       <div className="space-y-3">
         {person.suspended && (

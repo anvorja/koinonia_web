@@ -17,6 +17,10 @@ export const membershipLabels: Record<Membership, string> = {
   INACTIVE: "Inactivo",
 }
 
+/** What the office confirmed, never what someone said of themselves. */
+export const relationOf = (membership: Membership | null | undefined) =>
+  membership ? membershipLabels[membership] : "Por confirmar"
+
 export const baptismLabels: Record<Baptism, string> = {
   CONFIRMED: "Confirmado",
   NOT_BAPTIZED: "No se ha bautizado",
