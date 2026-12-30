@@ -1,11 +1,11 @@
-import { useId, useState } from "react"
+import { useId } from "react"
 import type { FormEvent } from "react"
 import { FormResult } from "@/components/FormResult"
 import { Button } from "@/components/ui/button"
 import { LabeledInput, LabeledSelect } from "@/components/ui/labeled"
 import type { Day, Rhythm } from "@/features/groups/api/groups"
 import { dayLabels, rhythmLabels } from "@/features/groups/labels"
-import type { Goal, Slot } from "@/features/planner/api/planner"
+import type { Goal, Search } from "@/features/planner/api/planner"
 
 const goals: { value: Goal; title: string; text: string }[] = [
   {
@@ -29,20 +29,22 @@ const goals: { value: Goal; title: string; text: string }[] = [
 export function PlanForm({
   pending,
   error,
+  search: { goal, day, time, rhythm },
+  onChange,
   onPlan,
 }: {
   pending: boolean
   error: Error | null
-  onPlan: (search: Slot & { goal: Goal }) => void
+  search: Search
+  onChange: (search: Search) => void
+  onPlan: () => void
 }) {
   const id = useId()
-  const [goal, setGoal] = useState<Goal>("NEW_GROUP")
-  const [day, setDay] = useState<Day>("FRIDAY")
-  const [time, setTime] = useState("19:00")
-  const [rhythm, setRhythm] = useState<Rhythm>("EVERY_WEEK")
+  const edit = (change: Partial<Search>) =>
+    onChange({ goal, day, time, rhythm, ...change })
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!pending) onPlan({ goal, day, time, rhythm })
+    if (!pending) onPlan()
   }
   return (
     <form onSubmit={submit} noValidate className="max-w-3xl space-y-6">
@@ -58,7 +60,7 @@ export function PlanForm({
                 type="radio"
                 name={id}
                 checked={goal === value}
-                onChange={() => setGoal(value)}
+                onChange={() => edit({ goal: value })}
                 className="mt-1 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               />
               <span className="space-y-1">
@@ -73,7 +75,7 @@ export function PlanForm({
         <LabeledSelect
           label="Día"
           value={day}
-          onChange={(event) => setDay(event.target.value as Day)}
+          onChange={(event) => edit({ day: event.target.value as Day })}
         >
           {Object.entries(dayLabels).map(([value, label]) => (
             <option key={value} value={value}>
@@ -85,12 +87,12 @@ export function PlanForm({
           label="Hora"
           type="time"
           value={time}
-          onChange={(event) => setTime(event.target.value)}
+          onChange={(event) => edit({ time: event.target.value })}
         />
         <LabeledSelect
           label="¿Cada cuánto?"
           value={rhythm}
-          onChange={(event) => setRhythm(event.target.value as Rhythm)}
+          onChange={(event) => edit({ rhythm: event.target.value as Rhythm })}
         >
           {Object.entries(rhythmLabels).map(([value, label]) => (
             <option key={value} value={value}>

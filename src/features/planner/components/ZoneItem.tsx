@@ -38,7 +38,7 @@ export function ZoneItem({ zone, decides }: { zone: Zone; decides: boolean }) {
         error={call.error}
         done={
           call.isSuccess &&
-          "Publicada por 30 días en «Grupos en hogares». No nombra a nadie."
+          "Les avisamos a los adultos que no han ofrecido su casa. Queda 30 días en «Grupos en hogares» y no nombra a nadie."
         }
       />
     </li>
