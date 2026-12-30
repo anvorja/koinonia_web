@@ -38,6 +38,8 @@ export type AssistantSettings = {
   model: AssistantModel
   /** The most that a month may cost. */
   dollars: number
+  /** Whether the super administrator asks without limits of their own. */
+  testing: boolean
   version: number
 }
 
