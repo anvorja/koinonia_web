@@ -1,6 +1,7 @@
 import { Block } from "@/components/Block"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
+import { Keys } from "@/features/assistant/components/Keys"
 import { SettingsForm } from "@/features/assistant/components/SettingsForm"
 import { Spend } from "@/features/assistant/components/Spend"
 import { useAssistantPanel } from "@/features/assistant/hooks/useAssistant"
@@ -33,12 +34,17 @@ function Panel() {
   if (!data) return <p role="status">Cargando…</p>
   return (
     <div className="grid items-start gap-12 *:min-w-0 xl:grid-cols-2">
-      <Block
-        title="Quién responde"
-        more={{ to: "/asistente", label: "Probarlo" }}
-      >
-        <SettingsForm key={data.version} panel={data} />
-      </Block>
+      <div className="space-y-12">
+        <Block
+          title="Quién responde"
+          more={{ to: "/asistente", label: "Probarlo" }}
+        >
+          <SettingsForm key={data.version} panel={data} />
+        </Block>
+        <Block title="Claves">
+          <Keys options={data.options} />
+        </Block>
+      </div>
       <Block title="Gasto de este mes">
         <Spend panel={data} />
       </Block>

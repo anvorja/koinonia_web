@@ -58,6 +58,9 @@ export type AssistantPanel = AssistantSettings & {
     title: string
     ready: boolean
     balance: string | null
+    /** Last letters of its key; null without one, or when it came with the server. */
+    keyEnding: string | null
+    keySince: string | null
   }[]
   days: SpendDay[]
 }
@@ -89,6 +92,13 @@ export const answerQuestion = ({
 }) => request<void>(`${office}/requests/${id}/answer`, { method: "POST", body })
 
 export const fetchPanel = () => request<AssistantPanel>(office)
+
+/** The key only travels to the server. Nobody can read it back. */
+export const putKey = (body: { model: AssistantModel; key: string }) =>
+  request<void>(`${office}/key`, { method: "PUT", body })
+
+export const removeKey = (model: AssistantModel) =>
+  request<void>(`${office}/key/removal`, { method: "POST", body: { model } })
 
 export const saveSettings = (settings: AssistantSettings) =>
   request<void>(office, { method: "PUT", body: settings })

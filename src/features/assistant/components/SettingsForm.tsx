@@ -17,7 +17,7 @@ export function SettingsForm({ panel }: { panel: AssistantPanel }) {
   const save = useAssistantChange(saveSettings)
   const chosen = panel.options.find((each) => each.model === model)
   const blocked = !chosen?.ready
-    ? `Falta la clave de ${chosen?.company ?? "la empresa"} en el servidor.`
+    ? `Falta la clave de ${chosen?.company ?? "la empresa"}. Ponla en «Claves».`
     : !panel.policyReady
       ? "La política de datos todavía no explica el asistente."
       : null
