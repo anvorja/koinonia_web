@@ -3,7 +3,14 @@ import type { ChurchEvent } from "@/features/agenda/api/events"
 import { SignUp } from "@/features/agenda/components/SignUp"
 import { formatDay, formatTime, groupByDay } from "@/lib/dates"
 
-export function EventList({ events }: { events: ChurchEvent[] }) {
+export function EventList({
+  events,
+  heading: Heading = "h3",
+}: {
+  events: ChurchEvent[]
+  /** Of each day: one below the title that is above the list. */
+  heading?: "h2" | "h3"
+}) {
   return (
     <div className="space-y-8">
       {groupByDay(events).map((day) => (
@@ -11,9 +18,9 @@ export function EventList({ events }: { events: ChurchEvent[] }) {
           key={day[0].id}
           className="grid gap-3 md:grid-cols-[11rem_1fr] md:gap-8"
         >
-          <h3 className="text-lg font-semibold text-secondary-foreground md:pt-4">
+          <Heading className="text-lg font-semibold text-secondary-foreground md:pt-4">
             {formatDay(day[0].startsAt)}
-          </h3>
+          </Heading>
           <ul className="divide-y panel px-5">
             {day.map((event) => (
               <li key={event.id} className="flex gap-5 py-4">

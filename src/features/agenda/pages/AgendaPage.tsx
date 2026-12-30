@@ -15,7 +15,7 @@ export function AgendaPage() {
         query={events}
         empty="Todavía no hay encuentros publicados. Cuando la iglesia anuncie uno, lo verás aquí."
       >
-        {(items) => <EventList events={items} />}
+        {(items) => <EventList events={items} heading="h2" />}
       </QueryState>
     </div>
   )

@@ -7,10 +7,10 @@ import { NoticeBell } from "@/features/notices/components/NoticeBell"
 export function CompactNavigation() {
   return (
     <>
-      <div className="flex items-center justify-between gap-3 px-5 pt-[calc(1rem+env(safe-area-inset-top,0px))]">
+      <header className="flex items-center justify-between gap-3 px-5 pt-[calc(1rem+env(safe-area-inset-top,0px))]">
         <Brand />
         <NoticeBell />
-      </div>
+      </header>
       <nav
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom,0px)]"
