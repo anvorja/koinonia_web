@@ -3146,6 +3146,24 @@ describe("the account that runs the platform", () => {
       expect(asked.filter((url) => url.includes(place))).toEqual([])
   })
 
+  it("tries the assistant before opening it to the community", async () => {
+    open("/asistente", {
+      ...boss,
+      "GET /api/v1/me/assistant": [
+        200,
+        {
+          need: null,
+          title: "DeepSeek Flash",
+          company: "DeepSeek",
+          pausedUntil: null,
+          requests: [],
+        },
+      ],
+    })
+    expect(await screen.findByLabelText("Tu pregunta")).toBeVisible()
+    expect(screen.queryByText(/con tu cuenta personal/)).toBeNull()
+  })
+
   it("does not open where people take part", async () => {
     open("/oracion/mias", boss)
     expect(await screen.findByText(/con tu cuenta personal/)).toBeVisible()
