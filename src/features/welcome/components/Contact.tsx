@@ -48,8 +48,12 @@ export function Contact({ church }: { church: Church }) {
           diario del pastor {church.pastor}.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Outside href={church.facebook}>Ver en Facebook</Outside>
-          <Outside href={church.website}>Ir a pibcali.com</Outside>
+          {church.networks.map(({ name, link }) => (
+            <Outside key={name} href={link}>
+              {name}
+            </Outside>
+          ))}
+          <Outside href={church.website}>Página web</Outside>
         </div>
       </div>
       {link && (

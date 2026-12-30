@@ -7,7 +7,7 @@ export type Church = {
   whatsapp: string
   email: string
   website: string
-  facebook: string
+  networks: { name: string; link: string }[]
   pastor: string
   schedule: { day: string; meetings: { name: string; time: string }[] }[]
   principles: { kind: string; title: string; verse: string; text: string }[]

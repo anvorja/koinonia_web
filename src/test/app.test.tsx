@@ -11,6 +11,7 @@ import {
 import userEvent from "@testing-library/user-event"
 import { RouterProvider, createMemoryRouter } from "react-router"
 import { describe, expect, it, vi } from "vitest"
+import { LinkedText } from "@/components/LinkedText"
 import { dayAhead, today } from "@/lib/dates"
 import { routes } from "@/app/routes"
 import { THEME_KEY } from "@/lib/theme"
@@ -317,6 +318,16 @@ describe("the way back", () => {
 })
 
 describe("the church", () => {
+  it("gives the links of its answers ready to open", () => {
+    render(
+      <LinkedText>{"X: https://x.com/pibcali\nSolo doy enlaces."}</LinkedText>
+    )
+    expect(
+      screen.getByRole("link", { name: "https://x.com/pibcali" })
+    ).toHaveAttribute("href", "https://x.com/pibcali")
+    expect(screen.getByText(/Solo doy enlaces/)).toBeVisible()
+  })
+
   const church = {
     name: "Primera Iglesia Bautista de Cali",
     address: "Carrera 4 # 16-71, Cali",
@@ -324,7 +335,9 @@ describe("the church", () => {
     whatsapp: "+57 318 707 0519",
     email: "iglesia@ejemplo.test",
     website: "https://pibcali.com/",
-    facebook: "https://www.facebook.com/pibcali/",
+    networks: [
+      { name: "Instagram", link: "https://www.instagram.com/pibcali" },
+    ],
     pastor: "Richard E. Rodríguez",
     schedule: [
       { day: "Domingo", meetings: [{ name: "Culto unido", time: "10:30" }] },
@@ -355,9 +368,10 @@ describe("the church", () => {
       "href",
       "https://wa.me/573187070519"
     )
-    expect(
-      screen.getByRole("link", { name: "Ver en Facebook" })
-    ).toHaveAttribute("href", church.facebook)
+    expect(screen.getByRole("link", { name: "Instagram" })).toHaveAttribute(
+      "href",
+      "https://www.instagram.com/pibcali"
+    )
     expect(
       screen.getByText("Principio bíblico. 2 Timoteo 3:15-16")
     ).toBeVisible()
