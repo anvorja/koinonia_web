@@ -33,6 +33,7 @@ export type Account = {
   approvesGroups: boolean
   /** Sees how many people wait for a group, in their sector or in all the city. */
   seesCoverage: boolean
+  seesDistribution: boolean
   seesWholeCity: boolean
   /** Leads a ministry, or is a pastor. */
   organizesService: boolean

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   drawSector,
   fetchAreas,
+  fetchDistribution,
   fetchInterest,
   fetchOwnArea,
   fetchSectors,
@@ -50,6 +51,12 @@ export const useSummary = () =>
   useQuery({
     queryKey: [...queryKeys.territory, "summary"],
     queryFn: fetchSummary,
+  })
+
+export const useDistribution = () =>
+  useQuery({
+    queryKey: [...queryKeys.territory, "distribution"],
+    queryFn: fetchDistribution,
   })
 
 export const useSectors = () =>

@@ -5544,6 +5544,56 @@ describe("coverage by area", () => {
     expect(screen.getByText(/Casa azul/)).toBeVisible()
   })
 
+  it("counts the community by comuna without small numbers", async () => {
+    const admin = {
+      ...visitor,
+      roles: ["CHURCH_ADMIN"],
+      communityAccess: true,
+      seesDistribution: true,
+    }
+    open(
+      "/administracion/comunas",
+      signedIn(admin, {
+        "GET /api/v1/admin/community-by-comuna": [
+          200,
+          {
+            at: "2026-12-30T15:00:00Z",
+            source: "Alcaldía de Cali.",
+            minimum: 5,
+            total: null,
+            comunas: [
+              { code: "17", people: 12, groups: 2, free: 1 },
+              { code: "03", people: null, groups: 0, free: 0 },
+              { code: null, people: 0, groups: 1, free: 0 },
+            ],
+            outside: null,
+          },
+        ],
+      })
+    )
+    expect(await screen.findByText("Comuna 17")).toBeVisible()
+    expect(screen.getByText("12 personas")).toBeVisible()
+    expect(screen.getByText("2 grupos con 1 cupo.")).toBeVisible()
+    expect(screen.getByText("Comuna 3")).toBeVisible()
+    expect(screen.getByText("Menos de 5 personas")).toBeVisible()
+    expect(screen.getByText("Zona rural")).toBeVisible()
+    expect(screen.getByText("1 grupo, sin cupos libres.")).toBeVisible()
+    expect(screen.getByText(/ni el total/)).toBeVisible()
+    expect(screen.getByText(/Fuera de Cali/)).toHaveTextContent(
+      "Fuera de Cali: menos de 5 personas."
+    )
+  })
+
+  it("keeps the comunas from who does not run the church", async () => {
+    const fetchMock = open("/administracion/comunas", signedIn(pastor, {}))
+    expect(
+      await screen.findByText(/Tu cuenta no ve estas cifras/)
+    ).toBeVisible()
+    expect(
+      fetchMock.mock.calls.some(([asked]) => asked.includes("comuna"))
+    ).toBe(false)
+  })
+
   it("tells a coordinator that their sector has no areas yet", async () => {
     open(
       "/administracion/cobertura",

@@ -321,6 +321,15 @@ export const officeSections: OfficeSection[] = [
     opens: ({ approvesGroups }) => approvesGroups,
   },
   {
+    to: "/administracion/comunas",
+    label: "Comunidad por comunas",
+    group: "roles",
+    hint: "En qué partes de Cali vive la comunidad",
+    Icon: ChartNoAxesColumn,
+    roles: ["SUPER_ADMIN", "CHURCH_ADMIN"],
+    opens: ({ seesDistribution }) => seesDistribution,
+  },
+  {
     to: "/administracion/cobertura",
     label: "Dónde faltan grupos",
     group: "roles",
