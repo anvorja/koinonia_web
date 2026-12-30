@@ -41,6 +41,26 @@ export type Summary = {
   unplaced: string[] | null
 }
 
+export type Comuna = {
+  /** Null for the countryside. */
+  code: string | null
+  /** Null when they are few. */
+  people: number | null
+  groups: number
+  free: number
+}
+
+export type Distribution = {
+  at: string
+  source: string
+  /** With fewer people, the number is hidden. */
+  minimum: number
+  /** Null when it would give a hidden number away. */
+  total: number | null
+  comunas: Comuna[]
+  outside: number | null
+}
+
 export type Sector = { id: string; name: string; areas: string[] }
 
 const interest = "/api/v1/me/group-interest"
@@ -60,6 +80,9 @@ export const stopWantingGroup = () =>
 
 export const fetchSummary = () =>
   request<Summary>("/api/v1/admin/territorial-summary")
+
+export const fetchDistribution = () =>
+  request<Distribution>("/api/v1/admin/community-by-comuna")
 
 export const fetchSectors = () => request<Sector[]>("/api/v1/admin/sectors")
 

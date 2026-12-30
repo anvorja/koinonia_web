@@ -3,6 +3,9 @@ import type { CoverageState } from "@/features/territory/api/territory"
 export const countOf = (many: number, one: string) =>
   `${many} ${many === 1 ? one : `${one}s`}`
 
+export const comunaName = (code: string | null) =>
+  code === null ? "Zona rural" : `Comuna ${Number(code)}`
+
 /** A hidden number is never zero. */
 export const waiting = (people: number | null) =>
   people === null

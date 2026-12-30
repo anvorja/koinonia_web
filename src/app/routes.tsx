@@ -72,6 +72,7 @@ import { OwnTalentsPage } from "@/features/talents/pages/OwnTalentsPage"
 import { TalentReviewsPage } from "@/features/talents/pages/TalentReviewsPage"
 import { TalentsPage } from "@/features/talents/pages/TalentsPage"
 import { CoveragePage } from "@/features/territory/pages/CoveragePage"
+import { DistributionPage } from "@/features/territory/pages/DistributionPage"
 import { DeliveryPage } from "@/features/sharing/pages/DeliveryPage"
 import { SharingDeskPage } from "@/features/sharing/pages/SharingDeskPage"
 import { SharingPage } from "@/features/sharing/pages/SharingPage"
@@ -132,6 +133,7 @@ export const routes: RouteObject[] = [
             path: "/administracion/propuestas",
             element: <ReviewGroupsPage />,
           },
+          { path: "/administracion/comunas", element: <DistributionPage /> },
           { path: "/administracion/cobertura", element: <CoveragePage /> },
           {
             path: "/administracion/cobertura/sectores",
