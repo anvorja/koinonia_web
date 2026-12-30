@@ -6,7 +6,7 @@ import { isTechnical } from "@/lib/people"
 
 /** What a technical account may open, with everything below it. */
 const technicalPlaces =
-  /^\/(inicio|avisos|administracion|segundo-factor|oracion$|comunidad\/cerca|perfil\/(manual|seguridad|privacidad))(\/|$)/
+  /^\/(inicio|avisos|asistente|administracion|segundo-factor|oracion$|comunidad\/cerca|perfil\/(manual|seguridad|privacidad))(\/|$)/
 
 /** Only a convenience for navigation: the backend decides every permission. */
 export function RequireAuth() {

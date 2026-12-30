@@ -95,7 +95,9 @@ export function SettingsForm({ panel }: { panel: AssistantPanel }) {
         </label>
         <p id={`${id}-open`} className="text-muted-foreground">
           {blocked ??
-            "Mientras esté cerrado, solo tú puedes preguntar, para probarlo."}
+            (open
+              ? "Toda persona con cuenta puede preguntar. Apágalo si todavía lo estás probando: tú puedes usarlo aunque esté cerrado."
+              : "Mientras esté cerrado, solo tú puedes preguntar, para probarlo.")}
         </p>
       </div>
       <FormResult error={save.error} />
