@@ -8,6 +8,11 @@ export const ranges: { value: Closeness; label: string }[] = [
   { value: "FIVE_KM", label: "5 km" },
 ]
 
+/** For who looks from any point: there is no block of their own. */
+export const distances = ranges.map((range) =>
+  range.value === "STEPS" ? { ...range, label: "100 m" } : range
+)
+
 export const closenessLabels: Record<Closeness, string> = {
   STEPS: "A unos pasos: tu cuadra, edificio o unidad",
   HALF_KM: "A menos de 500 metros",

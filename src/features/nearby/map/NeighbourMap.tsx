@@ -1,6 +1,8 @@
 import { useEffect } from "react"
 import type { GeoJSONSource, Map } from "maplibre-gl"
 import type { Place, Watched } from "@/features/nearby/api/nearby"
+import { Button } from "@/components/ui/button"
+import { degreesAround, ringAround } from "@/features/nearby/distance"
 import { CITY, pointKey } from "@/features/nearby/labels"
 import { MapFrame } from "@/features/nearby/map/MapFrame"
 import { useMap } from "@/features/nearby/map/useMap"
@@ -47,6 +49,7 @@ function draw(
   map.addSource("people", { type: "geojson", data: people })
   if (home)
     map.addSource("home", { type: "geojson", data: collection([at(home, {})]) })
+  drawArea(map, null, 0, dark)
   map.addLayer({
     id: "people",
     type: "circle",
@@ -119,6 +122,64 @@ function draw(
   })
 }
 
+/** What is around the point that someone chose. */
+function drawArea(
+  map: Map,
+  center: Place | null,
+  meters: number,
+  dark: boolean
+) {
+  const area = {
+    type: "FeatureCollection" as const,
+    features: center
+      ? [
+          {
+            type: "Feature" as const,
+            geometry: {
+              type: "Polygon" as const,
+              coordinates: [ringAround(center, meters)],
+            },
+            properties: {},
+          },
+          at(center, {}),
+        ]
+      : [],
+  }
+  const source = map.getSource<GeoJSONSource>("area")
+  if (source) {
+    source.setData(area)
+    return
+  }
+  const text = dark ? "#f2f3f3" : "#0c0d0d"
+  map.addSource("area", { type: "geojson", data: area })
+  map.addLayer({
+    id: "area",
+    type: "fill",
+    source: "area",
+    filter: ["==", ["geometry-type"], "Polygon"],
+    paint: { "fill-color": text, "fill-opacity": 0.08 },
+  })
+  map.addLayer({
+    id: "area-edge",
+    type: "line",
+    source: "area",
+    filter: ["==", ["geometry-type"], "Polygon"],
+    paint: { "line-color": text, "line-width": 2, "line-dasharray": [2, 2] },
+  })
+  map.addLayer({
+    id: "area-center",
+    type: "circle",
+    source: "area",
+    filter: ["==", ["geometry-type"], "Point"],
+    paint: {
+      "circle-color": text,
+      "circle-radius": 7,
+      "circle-stroke-color": dark ? "#070808" : "#ffffff",
+      "circle-stroke-width": 3,
+    },
+  })
+}
+
 function byPoint(found: Watched[]) {
   const points = new globalThis.Map<string, Watched[]>()
   for (const each of found) {
@@ -132,6 +193,8 @@ export default function NeighbourMap({
   home,
   found,
   meters = 0,
+  center = null,
+  onPoint,
   selected,
   onSelect,
 }: {
@@ -140,6 +203,10 @@ export default function NeighbourMap({
   found: Watched[]
   /** How far the search goes. */
   meters?: number
+  /** Any place, for who does not search from a home. */
+  center?: Place | null
+  /** With it, touching the map chooses a place and not a person. */
+  onPoint?: (place: Place) => void
   selected: string | null
   onSelect: (point: string | null) => void
 }) {
@@ -154,9 +221,24 @@ export default function NeighbourMap({
   }, [map, styled, home, found, selected, dark])
 
   useEffect(() => {
+    if (map && styled) drawArea(map, center, meters, dark)
+  }, [map, styled, center, meters, dark])
+
+  useEffect(() => {
+    if (!map || !center) return
+    const { tall, wide } = degreesAround(center, meters)
+    map.fitBounds(
+      [
+        [center.longitude - wide, center.latitude - tall],
+        [center.longitude + wide, center.latitude + tall],
+      ],
+      { padding: 24, maxZoom: 17 }
+    )
+  }, [map, center, meters])
+
+  useEffect(() => {
     if (!map || !home) return
-    const tall = meters / 111_195
-    const wide = tall / Math.cos((home.latitude * Math.PI) / 180)
+    const { tall, wide } = degreesAround(home, meters)
     map.fitBounds(
       [
         [home.longitude - wide, home.latitude - tall],
@@ -183,7 +265,14 @@ export default function NeighbourMap({
 
   useEffect(() => {
     if (!map) return
-    const choose = (event: { point: { x: number; y: number } }) => {
+    const choose = (event: {
+      point: { x: number; y: number }
+      lngLat: { lat: number; lng: number }
+    }) => {
+      if (onPoint) {
+        onPoint({ latitude: event.lngLat.lat, longitude: event.lngLat.lng })
+        return
+      }
       if (!map.getLayer("people")) return
       const [hit] = map.queryRenderedFeatures([event.point.x, event.point.y], {
         layers: ["people"],
@@ -194,15 +283,29 @@ export default function NeighbourMap({
     return () => {
       map.off("click", choose)
     }
-  }, [map, onSelect])
+  }, [map, onSelect, onPoint])
 
   return (
-    <MapFrame
-      container={container}
-      map={map}
-      failed={failed}
-      label="Mapa de personas de la comunidad. La lista tiene lo mismo."
-      className="h-[min(24rem,50svh)] lg:h-[min(40rem,70svh)]"
-    />
+    <>
+      <MapFrame
+        container={container}
+        map={map}
+        failed={failed}
+        label="Mapa de personas de la comunidad. La lista tiene lo mismo."
+        className="h-[min(24rem,50svh)] lg:h-[min(40rem,70svh)]"
+      />
+      {/* The same as touching the map, for who moves it with the keyboard. */}
+      {map && onPoint && (
+        <Button
+          variant="outline"
+          onClick={() => {
+            const { lat, lng } = map.getCenter()
+            onPoint({ latitude: lat, longitude: lng })
+          }}
+        >
+          Poner el punto en el centro
+        </Button>
+      )}
+    </>
   )
 }

@@ -3,6 +3,8 @@ import { cn } from "cn"
 import { Link } from "react-router"
 import { buttonVariants } from "@/components/ui/button"
 import type { Account } from "@/features/auth/api/session"
+import { useOwnData } from "@/features/people/hooks/usePeopleData"
+import { relationOf } from "@/features/people/labels"
 import { roleLabels } from "@/lib/roles"
 import { kindLedBy } from "@/lib/scopes"
 import { isTechnical } from "@/lib/people"
@@ -27,31 +29,31 @@ export function AccountSummary({
             <dd className="font-medium break-words">{email}</dd>
           </div>
         )}
-        <div>
-          <dt className="text-muted-foreground">Tus roles</dt>
-          {account.roles.length === 0 && (
-            <dd className="font-medium">Ninguno por ahora</dd>
-          )}
-          {general.length > 0 && (
-            <dd className="font-medium">
-              {general.map((role) => roleLabels[role]).join(", ")}
-            </dd>
-          )}
-          {account.responsibilities.map(({ role, scopeId, scopeName }) => (
-            <dd key={`${role}-${scopeId}`} className="font-medium">
-              {roleLabels[role]}:{" "}
-              <Link
-                to={`/responsabilidades/${scopeId}`}
-                className={cn(
-                  buttonVariants({ variant: "link" }),
-                  "h-auto min-h-12 px-0 whitespace-normal"
-                )}
-              >
-                {scopeName}
-              </Link>
-            </dd>
-          ))}
-        </div>
+        {!isTechnical(account) && <Relation />}
+        {account.roles.length > 0 && (
+          <div>
+            <dt className="text-muted-foreground">Tus roles</dt>
+            {general.length > 0 && (
+              <dd className="font-medium">
+                {general.map((role) => roleLabels[role]).join(", ")}
+              </dd>
+            )}
+            {account.responsibilities.map(({ role, scopeId, scopeName }) => (
+              <dd key={`${role}-${scopeId}`} className="font-medium">
+                {roleLabels[role]}:{" "}
+                <Link
+                  to={`/responsabilidades/${scopeId}`}
+                  className={cn(
+                    buttonVariants({ variant: "link" }),
+                    "h-auto min-h-12 px-0 whitespace-normal"
+                  )}
+                >
+                  {scopeName}
+                </Link>
+              </dd>
+            ))}
+          </div>
+        )}
         <div>
           <dt className="text-muted-foreground">Código de tu cuenta</dt>
           <dd className="font-medium">
@@ -65,5 +67,24 @@ export function AccountSummary({
         </div>
       </dl>
     </section>
+  )
+}
+
+function Relation() {
+  const { data: own, error } = useOwnData()
+  if (error) return null
+  const membership = own?.official?.membership
+  return (
+    <div>
+      <dt className="text-muted-foreground">Tu relación con la iglesia</dt>
+      <dd className="font-medium">
+        {own ? relationOf(membership) : "Cargando…"}
+      </dd>
+      {own && !membership && (
+        <dd className="text-muted-foreground">
+          La iglesia lo confirma cuando hace tu ficha.
+        </dd>
+      )}
+    </div>
   )
 }

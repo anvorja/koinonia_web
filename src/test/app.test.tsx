@@ -236,8 +236,32 @@ describe("the email of the account", () => {
     })
     expect(await screen.findByText("ana@ejemplo.test")).toBeVisible()
     expect(screen.getByText("Correo con el que ingresas")).toBeVisible()
-    expect(screen.getByText("Ninguno por ahora")).toBeVisible()
+    expect(screen.queryByText("Tus roles")).toBeNull()
   })
+
+  it.each([
+    [null, "Por confirmar"],
+    ["MEMBER", "Miembro"],
+    ["NEWCOMER", "Nuevo congregante"],
+  ])(
+    "goes with the relation with the church (%s)",
+    async (membership, said) => {
+      open("/perfil", {
+        "GET /bff/session": session(true),
+        "GET /api/v1/me": [200, visitor],
+        "GET /api/v1/me/data": [
+          200,
+          {
+            personal: null,
+            official: membership && { membership },
+            requests: [],
+          },
+        ],
+      })
+      expect(await screen.findByText(said)).toBeVisible()
+      expect(screen.getByText("Tu relación con la iglesia")).toBeVisible()
+    }
+  )
 })
 
 describe("an address that does not exist", () => {
@@ -736,7 +760,9 @@ describe("roles", () => {
       screen.getByRole("link", { name: /^Personas y roles/ })
     )
     expect(await screen.findByRole("heading", { name: "Ana" })).toBeVisible()
+    expect(screen.getByText("Relación por confirmar")).toBeVisible()
     expect(screen.getByText(/hasta el 4 de enero de 2099/)).toBeVisible()
+    expect(screen.queryByText(/eres el superadministrador/)).toBeNull()
   })
 
   it("offers only roles the person can receive and sends the choice", async () => {
@@ -3587,6 +3613,45 @@ describe("the account that runs the platform", () => {
     expect(
       fetchMock.mock.calls.some(([url]) => url.includes("/me/nearby"))
     ).toBe(false)
+    await userEvent.click(
+      screen.getByRole("button", { name: "Alrededor de un punto" })
+    )
+    expect(screen.getByText(/Toca un lugar del mapa/)).toBeVisible()
+    expect(screen.getByLabelText("100 m")).toBeVisible()
+    expect(screen.queryByText("Ana")).toBeNull()
+  })
+
+  it("chooses who knows which account is theirs", async () => {
+    const audience = "/api/v1/admin/super-admin-audience"
+    const secretary = {
+      id: "s1",
+      displayName: "Ximena",
+      code: "0000BBBB",
+      roles: ["SECRETARY"],
+      chosen: false,
+    }
+    const saved = { roles: [], people: [{ ...secretary, chosen: true }] }
+    const fetchMock = open("/administracion/roles", {
+      ...boss,
+      [`GET ${people}?query=`]: [200, [ana]],
+      [`GET ${audience}`]: [
+        200,
+        { roles: ["CHURCH_ADMIN"], people: [secretary] },
+      ],
+      [`PUT ${audience}`]: [200, saved],
+    })
+    await userEvent.click(
+      await screen.findByLabelText("Administrador de la iglesia")
+    )
+    expect(screen.getByText(/Nadie sabrá quién eres/)).toBeVisible()
+    await userEvent.click(screen.getByLabelText("Ximena"))
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    expect(await screen.findByText("Quedó guardado.")).toBeVisible()
+    const sent = fetchMock.mock.calls.find(([, init]) => init?.method === "PUT")
+    expect(JSON.parse(String(sent?.[1]?.body))).toEqual({
+      roles: [],
+      people: ["s1"],
+    })
   })
 
   it("keeps only the security of the account in its profile", async () => {

@@ -1,4 +1,5 @@
 import type { Account } from "@/features/auth/api/session"
+import type { Membership } from "@/features/people/api/people"
 import { request } from "@/lib/api"
 import type { Role } from "@/lib/roles"
 
@@ -29,6 +30,8 @@ export type Person = Pick<Account, "displayName" | "code" | "verification"> & {
   /** Until its last day it can be undone; then everything is erased. */
   closure: { reason: string; since: string; lastDay: string } | null
   roles: RoleAssignment[]
+  /** Null while the office has not confirmed it, or for who does not keep that data. */
+  relation: Membership | null
 }
 
 const accounts = "/api/v1/admin/accounts"
@@ -90,3 +93,22 @@ export const closeAccount = ({ personId, ...body }: Closure) =>
 
 export const reopenAccount = (personId: string) =>
   request<null>(`${accounts}/${personId}/closure`, { method: "DELETE" })
+
+/** Who may know which account is the one of the super administrator. */
+export type Audience = {
+  roles: Role[]
+  people: {
+    id: string
+    displayName: string | null
+    code: string
+    roles: Role[]
+    chosen: boolean
+  }[]
+}
+
+const audience = "/api/v1/admin/super-admin-audience"
+
+export const fetchAudience = () => request<Audience>(audience)
+
+export const saveAudience = (body: { roles: Role[]; people: string[] }) =>
+  request<Audience>(audience, { method: "PUT", body })
