@@ -3364,6 +3364,35 @@ describe("notices", () => {
     expect(read[0][1]?.body).toBe(JSON.stringify({ until: notice.createdAt }))
   })
 
+  it("tells who asked for a correction where to see it", async () => {
+    const told = (kind: string, title: string) => ({
+      ...notice,
+      id: kind,
+      kind,
+      title,
+    })
+    open(
+      "/avisos",
+      inbox({
+        "GET /api/v1/me/notices": [
+          200,
+          {
+            unread: 2,
+            notices: [
+              told("DATA_ANSWERED", "Respuesta sobre tus datos"),
+              told("DATA_CHANGED", "Tus datos cambiaron"),
+            ],
+          },
+        ],
+      })
+    )
+    for (const name of [/Respuesta sobre tus datos/, /Tus datos cambiaron/])
+      expect(await screen.findByRole("link", { name })).toHaveAttribute(
+        "href",
+        "/perfil/datos"
+      )
+  })
+
   it("lets each person keep a subject off their phone", async () => {
     const choice = (topic: string, title: string, office: boolean) => ({
       topic,
