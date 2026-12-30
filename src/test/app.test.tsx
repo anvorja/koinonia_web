@@ -7425,6 +7425,30 @@ describe("the assistant", () => {
     expect(screen.getByText(/^Modo de ahorro/)).toBeVisible()
   })
 
+  it("reads the panel again without losing what is being written", async () => {
+    const reply: Reply = [200, { ...panel }]
+    const fetchMock = open(
+      "/administracion/asistente",
+      as({}, { [`GET ${desk}`]: reply }, boss)
+    )
+    const most = await screen.findByLabelText("Tope del mes, en dólares")
+    await userEvent.clear(most)
+    await userEvent.type(most, "7")
+    expect(screen.getByText(/se actualizan solos. Última vez/)).toBeVisible()
+    reply[1] = {
+      ...panel,
+      totals: [{ day: "2026-12-30", what: "PROMPT_INJECTION", amount: 9 }],
+    }
+    await press("Actualizar")
+    await waitFor(() =>
+      expect(
+        screen.getByText("Intentos de manipularlo").nextElementSibling
+      ).toHaveTextContent("9")
+    )
+    expect(most).toHaveValue(7)
+    expect(sent(fetchMock, desk, "GET")).toHaveLength(2)
+  })
+
   it("offers the emergency number to who is in danger", async () => {
     open(
       "/asistente",

@@ -23,8 +23,15 @@ export const useQuestions = (enabled = true) =>
     enabled,
   })
 
+const EVERY_HALF_MINUTE = 30_000
+
+/** Read again by itself, only with the page in front. */
 export const useAssistantPanel = () =>
-  useQuery({ queryKey: [...queryKeys.assistant, "panel"], queryFn: fetchPanel })
+  useQuery({
+    queryKey: [...queryKeys.assistant, "panel"],
+    queryFn: fetchPanel,
+    refetchInterval: EVERY_HALF_MINUTE,
+  })
 
 /** Asked only on demand, for any company with a key. */
 export const useBalance = () => useMutation({ mutationFn: fetchBalance })
