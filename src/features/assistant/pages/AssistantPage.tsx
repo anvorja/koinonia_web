@@ -3,7 +3,10 @@ import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
 import { buttonVariants } from "@/components/ui/button"
 import { withdrawQuestion } from "@/features/assistant/api/assistant"
-import type { SentQuestion } from "@/features/assistant/api/assistant"
+import type {
+  Assistant,
+  SentQuestion,
+} from "@/features/assistant/api/assistant"
 import { Activate } from "@/features/assistant/components/Activate"
 import { AskForm } from "@/features/assistant/components/AskForm"
 import { TurnItem } from "@/features/assistant/components/TurnItem"
@@ -14,6 +17,7 @@ import {
 } from "@/features/assistant/hooks/useAssistant"
 import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
 import { useAuth } from "@/hooks/useAuth"
+import { formatDay, formatTime } from "@/lib/dates"
 import { isTechnical } from "@/lib/people"
 
 export function AssistantPage() {
@@ -32,9 +36,7 @@ export function AssistantPage() {
         <>
           {data.need === "CLOSED" && <Closed />}
           {data.need === "CONSENT" && <Activate company={data.company} />}
-          {data.need === null && (
-            <Asking title={data.title} company={data.company} />
-          )}
+          {data.need === null && <Asking {...data} />}
           {data.requests.length > 0 && <Sent questions={data.requests} />}
         </>
       )}
@@ -57,12 +59,16 @@ function Closed() {
   )
 }
 
-function Asking({ title, company }: { title: string; company: string }) {
+function Asking({ title, company, pausedUntil }: Assistant) {
   const { account } = useAuth()
   const { turns, asking } = useAsking()
   return (
     <div className="space-y-8">
-      <AskForm asking={asking} first={turns.length === 0} />
+      {pausedUntil ? (
+        <Paused until={pausedUntil} />
+      ) : (
+        <AskForm asking={asking} first={turns.length === 0} />
+      )}
       <div aria-live="polite">
         {turns.length > 0 && (
           <ul aria-label="Respuestas" className="max-w-3xl divide-y panel px-5">
@@ -77,10 +83,38 @@ function Asking({ title, company }: { title: string; company: string }) {
         )}
       </div>
       <p className="max-w-prose text-sm text-muted-foreground">
-        Responde {title}, de {company}. Puede equivocarse: si es importante,
-        pregunta a una persona. Koinonía no guarda lo que preguntas aquí.
+        Solo muestra textos que la iglesia aprobó. Cuando no lo tiene claro,{" "}
+        {title}, de {company}, elige cuál responde tu pregunta y puede
+        equivocarse: si es importante, pregunta a una persona. Koinonía no
+        guarda lo que preguntas aquí.
       </p>
     </div>
+  )
+}
+
+/** Only the questions wait: whoever is in danger still finds the number here. */
+function Paused({ until }: { until: string }) {
+  return (
+    <section role="status" className="max-w-prose space-y-3">
+      <h2 className="text-xl font-semibold">El asistente está en pausa</h2>
+      <p>
+        Hiciste varias preguntas que no son sobre la iglesia ni sobre Koinonía.
+        Lo demás de Koinonía funciona igual.
+      </p>
+      <p>
+        Podrás volver a preguntar:{" "}
+        <strong>
+          {formatDay(until)}, {formatTime(until)}
+        </strong>
+      </p>
+      <p>
+        Si tú u otra persona está en peligro, llama al{" "}
+        <a href="tel:123" className="font-semibold underline">
+          123
+        </a>
+        .
+      </p>
+    </section>
   )
 }
 

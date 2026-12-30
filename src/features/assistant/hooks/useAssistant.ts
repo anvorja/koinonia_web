@@ -44,6 +44,7 @@ export type Turn = { id: number; question: string; answer: Answer }
 /** What was asked since the page opened. Nobody keeps it: it is gone on leaving. */
 export function useAsking() {
   const [turns, setTurns] = useState<Turn[]>([])
+  const client = useQueryClient()
   const asking = useMutation({
     mutationFn: ask,
     onSuccess: (answer, question) =>
@@ -51,6 +52,8 @@ export function useAsking() {
         { id: before.length, question, answer },
         ...before,
       ]),
+    // It may have been paused just now.
+    onError: () => client.invalidateQueries({ queryKey: queryKeys.assistant }),
   })
   return { turns, asking }
 }

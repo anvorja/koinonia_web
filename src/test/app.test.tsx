@@ -7280,6 +7280,7 @@ describe("the assistant", () => {
     need: null,
     title: "Claude Haiku 5.5",
     company: "Anthropic",
+    pausedUntil: null,
     requests: [],
   }
   const as = (
@@ -7326,6 +7327,55 @@ describe("the assistant", () => {
     await press("Enviar a una persona de la iglesia")
     expect(await screen.findByText(/^Enviada/)).toBeVisible()
     expect(sent(fetchMock, `${mine}/requests`)).toEqual([{ text: question }])
+  })
+
+  it("tells who insisted until when it waits, and hides the form", async () => {
+    open("/asistente", as({ pausedUntil: "2026-12-30T20:40:00Z" }))
+    expect(
+      await screen.findByRole("heading", { name: "El asistente está en pausa" })
+    ).toBeVisible()
+    expect(screen.getByText(/3:40/)).toBeVisible()
+    expect(screen.queryByLabelText("Tu pregunta")).toBeNull()
+    expect(screen.getByRole("link", { name: "123" })).toHaveAttribute(
+      "href",
+      "tel:123"
+    )
+  })
+
+  it("never offers to send to a person what is about something else", async () => {
+    open(
+      "/asistente",
+      as(
+        {},
+        {
+          [`POST ${mine}/questions`]: [
+            200,
+            {
+              kind: "OUTSIDE",
+              text: "Estoy aquí para ayudarte.",
+              source: null,
+            },
+          ],
+        }
+      )
+    )
+    await userEvent.type(await screen.findByLabelText("Tu pregunta"), "2+2")
+    await press("Preguntar")
+    expect(await screen.findByText("Estoy aquí para ayudarte.")).toBeVisible()
+    expect(screen.queryByRole("button", { name: /^Enviar a/ })).toBeNull()
+  })
+
+  it("shows how it is protected without saying who asked", async () => {
+    open(
+      "/administracion/asistente",
+      as({}, { [`GET ${desk}`]: [200, { ...panel, level: "ECONOMY" }] }, boss)
+    )
+    const value = async (name: string) =>
+      (await screen.findByText(name)).nextElementSibling?.textContent
+    expect(await value("Rechazadas antes de la IA")).toBe("17")
+    expect(await value("Intentos de manipularlo")).toBe("4")
+    expect(await value("Tiempo promedio de la IA")).toBe("1,2 s")
+    expect(screen.getByText(/^Modo de ahorro/)).toBeVisible()
   })
 
   it("offers the emergency number to who is in danger", async () => {
@@ -7443,6 +7493,16 @@ describe("the assistant", () => {
     version: 4,
     policyReady: true,
     spent: 2.5,
+    today: 0.01,
+    level: "NORMAL",
+    totals: [
+      { day: "2026-12-29", what: "ASKED", amount: 90 },
+      { day: "2026-12-29", what: "KNOWN", amount: 61 },
+      { day: "2026-12-29", what: "COMPANY", amount: 8 },
+      { day: "2026-12-29", what: "COMPANY_TIME", amount: 9600 },
+      { day: "2026-12-29", what: "OUT_OF_SCOPE", amount: 13 },
+      { day: "2026-12-28", what: "PROMPT_INJECTION", amount: 4 },
+    ],
     options: [
       {
         model: "CLAUDE_HAIKU",

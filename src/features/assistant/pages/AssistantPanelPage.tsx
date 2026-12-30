@@ -1,6 +1,7 @@
 import { Block } from "@/components/Block"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
+import { Guarding } from "@/features/assistant/components/Guarding"
 import { Keys } from "@/features/assistant/components/Keys"
 import { SettingsForm } from "@/features/assistant/components/SettingsForm"
 import { Spend } from "@/features/assistant/components/Spend"
@@ -15,7 +16,7 @@ export function AssistantPanelPage() {
     <div className="space-y-8">
       <PageHeader
         title="Manejar el asistente"
-        description="Quién responde, cuánto puede costar y cuánto ha costado."
+        description="Quién responde, cuánto puede costar, cuánto ha costado y qué ha rechazado."
       />
       <RoleOnly
         allowed={isTechnical(account)}
@@ -43,6 +44,9 @@ function Panel() {
         </Block>
         <Block title="Claves">
           <Keys options={data.options} />
+        </Block>
+        <Block title="Cómo se cuida">
+          <Guarding totals={data.totals} />
         </Block>
       </div>
       <Block title="Gasto de este mes">

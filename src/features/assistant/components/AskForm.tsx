@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { LabeledTextarea } from "@/components/ui/labeled"
 import type { useAsking } from "@/features/assistant/hooks/useAssistant"
 
-const MIN = 5
+const MIN = 2
 const MAX = 500
 const examples = [
   "¿A qué hora es el culto?",
