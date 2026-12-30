@@ -10,6 +10,7 @@ import {
   HandHelping,
   HeartHandshake,
   House,
+  IdCard,
   MapPinned,
   MessageCircleQuestionMark,
   ShieldAlert,
@@ -19,6 +20,7 @@ import {
   UserRoundPlus,
   UsersRound,
 } from "lucide-react"
+import { useQueryClient } from "@tanstack/react-query"
 import type { LucideIcon } from "lucide-react"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
@@ -27,11 +29,14 @@ import { buttonVariants } from "@/components/ui/button"
 import type { Notice } from "@/features/notices/api/notices"
 import { useReadInbox } from "@/features/notices/hooks/useNotices"
 import { formatDay, formatTime } from "@/lib/dates"
+import { queryKeys } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 
 const places: Record<string, { to: string; Icon: LucideIcon }> = {
   ACCOUNT_VERIFIED: { to: "/inicio", Icon: UserCheck },
   ACCOUNT_ANSWERED: { to: "/verificacion", Icon: UserCheck },
+  DATA_CHANGED: { to: "/perfil/datos", Icon: IdCard },
+  DATA_ANSWERED: { to: "/perfil/datos", Icon: IdCard },
   VERIFICATION_WAITING: {
     to: "/administracion/verificaciones",
     Icon: UserCheck,
@@ -126,6 +131,7 @@ export function NoticesPage() {
 }
 
 function NoticeRow({ notice }: { notice: Notice }) {
+  const client = useQueryClient()
   const place = places[notice.kind]
   const Icon = place?.Icon ?? Bell
   const content = (
@@ -162,6 +168,11 @@ function NoticeRow({ notice }: { notice: Notice }) {
       {place ? (
         <Link
           to={place.to}
+          // What it announces is newer than what this page may have kept.
+          onClick={() => {
+            if (place.to === "/perfil/datos")
+              void client.invalidateQueries({ queryKey: queryKeys.ownData })
+          }}
           className={`${row} outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset`}
         >
           {content}

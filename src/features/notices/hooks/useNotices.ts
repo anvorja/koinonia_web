@@ -10,7 +10,7 @@ import type { Inbox, NoticeChoice } from "@/features/notices/api/notices"
 import { useAuth } from "@/hooks/useAuth"
 import { queryKeys } from "@/lib/queries"
 
-const EVERY_MINUTE = 60_000
+const EVERY_FIFTEEN_SECONDS = 15_000
 
 export function useInbox() {
   const { status } = useAuth()
@@ -19,7 +19,7 @@ export function useInbox() {
     queryFn: fetchInbox,
     enabled: status === "authenticated",
     // Only while the page is in front.
-    refetchInterval: EVERY_MINUTE,
+    refetchInterval: EVERY_FIFTEEN_SECONDS,
   })
 }
 
