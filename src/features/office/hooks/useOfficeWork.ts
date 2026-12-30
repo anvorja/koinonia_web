@@ -3,6 +3,7 @@ import { useQuestions } from "@/features/assistant/hooks/useAssistant"
 import { useCareDesk, useIncidents } from "@/features/care/hooks/useCare"
 import { useMinorCases } from "@/features/family/hooks/useFamily"
 import { useWaitingGroups } from "@/features/groups/hooks/useGroups"
+import { useHomeDesk } from "@/features/groups/hooks/useHomes"
 import { fetchOpenRequests } from "@/features/people/api/people"
 import { useWaitingPrayers } from "@/features/prayer/hooks/usePrayers"
 import { useManagedTexts } from "@/features/publishing/hooks/usePublishing"
@@ -42,6 +43,7 @@ export function useOfficeWork(): Record<string, number> {
   const visits = useOpenVisits(enabled)
   const prayers = useWaitingPrayers(account?.reviewsPrayers === true)
   const groups = useWaitingGroups(account?.approvesGroups === true)
+  const homes = useHomeDesk(account?.approvesGroups === true)
   const services = useServiceDesk(account?.organizesService === true)
   const clearances = useClearances(account?.clearsVolunteers === true)
   const newcomers = useNewcomers(account?.welcomesPeople === true)
@@ -57,6 +59,12 @@ export function useOfficeWork(): Record<string, number> {
     ...(learning.data?.mentors ?? []),
   ].filter(({ status, own }) => status === "WAITING" && !own)
   return {
+    // Who only reads them has nothing to answer.
+    "/administracion/casas": homes.data?.decides
+      ? homes.data.offers.filter(
+          ({ own, offer }) => !own && offer.status === "WAITING"
+        ).length
+      : 0,
     "/administracion/talleres": unread.length,
     "/administracion/preguntas": (questions.data ?? []).filter(
       ({ answer }) => answer === null

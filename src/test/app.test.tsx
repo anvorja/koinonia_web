@@ -5842,6 +5842,17 @@ describe("homes for meetings", () => {
       expect.objectContaining({ method: "POST" })
     )
     cleanup()
+    // Only the one that is not theirs waits for them.
+    open(
+      "/inicio",
+      signedIn(pastor, {
+        [`GET ${desk}`]: [200, { decides: true, offers: homes }],
+      })
+    )
+    expect(
+      await screen.findByRole("link", { name: /^Casas ofrecidas ?1$/ })
+    ).toBeVisible()
+    cleanup()
     open(
       "/administracion/casas",
       signedIn(
