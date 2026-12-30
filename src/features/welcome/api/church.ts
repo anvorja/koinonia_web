@@ -10,6 +10,14 @@ export type Church = {
   networks: { name: string; link: string }[]
   pastor: string
   schedule: { day: string; meetings: { name: string; time: string }[] }[]
+  about: { title: string; text: string }[]
+  office: {
+    /** Empty while the office has not said it. */
+    hours: { days: string; time: string }[]
+    closures: { text: string; reason: string; near: boolean }[]
+    /** Today it does not attend, although its week says so. */
+    closed: boolean
+  }
   principles: { kind: string; title: string; verse: string; text: string }[]
 }
 

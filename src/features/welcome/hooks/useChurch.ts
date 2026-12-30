@@ -8,7 +8,8 @@ export const useChurch = () =>
   useQuery({
     queryKey: queryKeys.church,
     queryFn: fetchChurch,
-    staleTime: Infinity,
+    // The office may close on any day.
+    staleTime: 60_000,
   })
 
 /** The WhatsApp group shows the numbers of its people, so only who signed in may ask to join. */

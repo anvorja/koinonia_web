@@ -1,9 +1,11 @@
 import { Link } from "react-router"
+import { LinkedText } from "@/components/LinkedText"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice, QueryState } from "@/components/QueryState"
 import { buttonVariants } from "@/components/ui/button"
 import { Contact } from "@/features/welcome/components/Contact"
 import { Fold } from "@/features/welcome/components/Fold"
+import { Office } from "@/features/welcome/components/Office"
 import { Schedule } from "@/features/welcome/components/Schedule"
 import { useChurch } from "@/features/welcome/hooks/useChurch"
 import { useWelcomeContents } from "@/features/welcome/hooks/useWelcomeContents"
@@ -45,6 +47,10 @@ export function WelcomePage() {
             <Schedule days={church.data.schedule} />
           </section>
           <section className="space-y-4">
+            <h2 className="text-xl font-semibold">Secretaría</h2>
+            <Office office={church.data.office} />
+          </section>
+          <section className="space-y-4">
             <h2 className="text-xl font-semibold">Escríbenos y síguenos</h2>
             <Contact church={church.data} />
           </section>
@@ -68,6 +74,21 @@ export function WelcomePage() {
               >
                 Escribir a los pastores
               </Link>
+            </section>
+          )}
+          {church.data.about.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="text-xl font-semibold">Quiénes somos</h2>
+              <dl className="divide-y panel px-5">
+                {church.data.about.map(({ title, text }) => (
+                  <div key={title} className="space-y-2 py-5">
+                    <dt className="text-lg font-semibold">{title}</dt>
+                    <dd className="max-w-prose leading-relaxed break-words whitespace-pre-line">
+                      <LinkedText>{text}</LinkedText>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </section>
           )}
           <section className="space-y-4">
