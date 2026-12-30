@@ -4,6 +4,16 @@ import { count, dollars } from "@/features/assistant/numbers"
 import { formatDate } from "@/lib/dates"
 
 const SHOWN = 31
+const levels: Record<AssistantPanel["level"], string> = {
+  NORMAL:
+    "Al llegar al tope, la IA deja de usarse hasta el mes siguiente. Las respuestas que no la necesitan siguen.",
+  ALERT:
+    "Atención: ya se gastó más del 70 % del mes. Desde el 85 % cada pregunta gasta menos.",
+  ECONOMY:
+    "Modo de ahorro: ya se gastó más del 85 % del mes y cada pregunta gasta menos.",
+  CLOSED:
+    "Se llegó al tope. Este mes solo se responde lo que no necesita la IA.",
+}
 
 export function Spend({ panel }: { panel: AssistantPanel }) {
   const { spent, dollars: most, days, options } = panel
@@ -23,9 +33,10 @@ export function Spend({ panel }: { panel: AssistantPanel }) {
           className="block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
         />
         <p className="text-muted-foreground">
-          {share} % del tope de {dollars.format(most)}. Al llegar, deja de
-          responder hasta el mes siguiente.
+          {share} % del tope de {dollars.format(most)}. Hoy van{" "}
+          {dollars.format(panel.today)}.
         </p>
+        <p className="max-w-prose">{levels[panel.level]}</p>
       </div>
       <ModelSpend panel={panel} />
       {days.length === 0 ? (

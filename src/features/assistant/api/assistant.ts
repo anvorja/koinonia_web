@@ -16,11 +16,14 @@ export type Assistant = {
   /** The model that answers now, and the company that runs it. */
   title: string
   company: string
+  /** Null when the assistant is not paused for this person. */
+  pausedUntil: string | null
   requests: SentQuestion[]
 }
 
 export type Answer = {
-  kind: "ANSWERED" | "UNKNOWN" | "DANGER"
+  /** Only what the server says may be sent to a person: UNKNOWN. */
+  kind: "ANSWERED" | "UNKNOWN" | "DANGER" | "ADVICE" | "UNCLEAR" | "OUTSIDE"
   text: string
   source: string | null
 }
@@ -48,10 +51,15 @@ export type SpendDay = {
   cost: number
 }
 
+/** What was counted in a day. It never says who. */
+export type DayTotal = { day: string; what: string; amount: number }
+
 export type AssistantPanel = AssistantSettings & {
   policyReady: boolean
   /** In dollars, this month. */
   spent: number
+  today: number
+  level: "NORMAL" | "ALERT" | "ECONOMY" | "CLOSED"
   options: {
     model: AssistantModel
     company: string
@@ -63,6 +71,7 @@ export type AssistantPanel = AssistantSettings & {
     keySince: string | null
   }[]
   days: SpendDay[]
+  totals: DayTotal[]
 }
 
 const mine = "/api/v1/me/assistant"
