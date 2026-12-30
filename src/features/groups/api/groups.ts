@@ -9,6 +9,10 @@ export type Day =
   | "SATURDAY"
   | "SUNDAY"
 
+/** How often they meet. */
+export type Rhythm =
+  "EVERY_WEEK" | "TWICE_A_MONTH" | "ONCE_A_MONTH" | "LAST_WEEK"
+
 export type MemberStatus = "ASKED" | "IN" | "DECLINED"
 
 /** What the person still has to do before proposing or joining. */
@@ -22,6 +26,7 @@ type Described = {
   day: Day
   /** HH:mm in the church's time. */
   time: string
+  rhythm: Rhythm
 }
 
 /** What the community sees: never the address. */
@@ -66,6 +71,7 @@ export type GroupDetails = {
   day: Day
   time: string
   capacity: number
+  rhythm: Rhythm
 }
 
 /** The code of who offers their home, or the address when it is one's own. */

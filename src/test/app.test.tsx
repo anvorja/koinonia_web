@@ -4377,6 +4377,7 @@ describe("groups", () => {
           day: "FRIDAY",
           time: "19:00",
           capacity: 10,
+          rhythm: "EVERY_WEEK",
           hostCode: "0000AAAA",
           place: "",
         },
@@ -5696,6 +5697,202 @@ describe("coverage by area", () => {
         body: JSON.stringify({ near: false, stepFree: true }),
       })
     )
+  })
+})
+
+describe("planning groups", () => {
+  const signedIn = (
+    account: object,
+    replies: Record<string, Reply>
+  ): Record<string, Reply> => ({
+    "GET /bff/session": session(true),
+    "GET /api/v1/me": [200, account] as Reply,
+    ...replies,
+  })
+  const plans = "/api/v1/admin/group-plans"
+  const calls = "/api/v1/admin/home-calls"
+  const home = {
+    offerId: "o1",
+    host: "Marcela",
+    area: "San Antonio",
+    people: 8,
+    room: 10,
+    average: 400,
+    within: 1000,
+    askFirst: false,
+    why: ["Pueden llegar 8 personas.", "No recibe otro grupo."],
+  }
+  const found = {
+    decides: true,
+    minimum: 5,
+    waiting: 20,
+    unplaced: null,
+    offered: 6,
+    fit: 3,
+    options: [
+      {
+        title: "Menos camino para la gente",
+        seated: 14,
+        pending: null,
+        average: 400,
+        homes: [home],
+        groups: [{ id: "g1", name: "Grupo Norte", people: null }],
+      },
+      {
+        title: "Con menos casas",
+        seated: 14,
+        pending: 0,
+        average: 700,
+        homes: [{ ...home, offerId: "o2", host: "Andrés" }],
+        groups: [],
+      },
+    ],
+    zones: [],
+    scattered: 0,
+  }
+
+  it("suggests, and a pastor asks for the home before anything", async () => {
+    const fetchMock = open(
+      "/administracion/planificar",
+      signedIn(pastor, {
+        [`GET ${calls}`]: [200, []],
+        [`POST ${plans}`]: [200, found],
+        [`POST ${plans}/homes/o2`]: [204, null],
+        [`POST ${plans}/groups/g1/notice`]: [200, { people: 6 }],
+      })
+    )
+    await userEvent.click(
+      await screen.findByRole("radio", { name: /Repartir a quienes esperan/ })
+    )
+    await userEvent.selectOptions(
+      screen.getByLabelText("¿Cada cuánto?"),
+      "Una vez al mes"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Buscar" }))
+    expect(await screen.findByText("Casa de Marcela")).toBeVisible()
+    expect(screen.getByText(/esperando menos de 5/)).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: /Avisar a/ }))
+    expect(await screen.findByText(/Les avisamos/)).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Con menos casas" })
+    )
+    expect(screen.queryByText("Casa de Marcela")).toBeNull()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Preparar este grupo" })
+    )
+    expect(screen.getByLabelText("Nombre del grupo")).toHaveValue(
+      "Grupo San Antonio"
+    )
+    await userEvent.type(screen.getByLabelText(/Código de quien/), "0000AAAA")
+    await userEvent.click(
+      screen.getByRole("button", { name: "Preguntar por la casa" })
+    )
+    expect(await screen.findByText(/Le preguntamos a quien/)).toBeVisible()
+    const sent = fetchMock.mock.calls.find(
+      ([url]) => url === `${plans}/homes/o2`
+    )
+    expect(JSON.parse(String(sent?.[1]?.body))).toEqual({
+      day: "FRIDAY",
+      time: "19:00",
+      rhythm: "ONCE_A_MONTH",
+      name: "Grupo San Antonio",
+      leaderCode: "0000AAAA",
+    })
+  })
+
+  it("shows where homes are missing and invites everyone", async () => {
+    const fetchMock = open(
+      "/administracion/planificar",
+      signedIn(pastor, {
+        [`GET ${calls}`]: [
+          200,
+          [{ id: "c1", area: "El Peñón", lastDay: "2027-01-29" }],
+        ],
+        [`POST ${plans}`]: [
+          200,
+          {
+            ...found,
+            options: [],
+            zones: [{ area: "Bochalema", people: 18, homes: 3, close: 1 }],
+            scattered: null,
+          },
+        ],
+        [`POST ${calls}`]: [204, null],
+        [`DELETE ${calls}/c1`]: [204, null],
+      })
+    )
+    await userEvent.click(
+      await screen.findByRole("radio", { name: /Ver dónde faltan casas/ })
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Buscar" }))
+    expect(await screen.findByText(/falta 3 casas más/)).toBeVisible()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Invitar a ofrecer casas" })
+    )
+    expect(fetchMock).toHaveBeenCalledWith(
+      calls,
+      expect.objectContaining({ body: JSON.stringify({ area: "Bochalema" }) })
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Quitar" }))
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Sí, quitarla" })
+    )
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${calls}/c1`,
+      expect.objectContaining({ method: "DELETE" })
+    )
+  })
+
+  it("lets who runs the platform adjust it, and prepares nothing", async () => {
+    const settings = {
+      reach: 3000,
+      nearReach: 1000,
+      least: 5,
+      ideal: 8,
+      most: 12,
+      rest: 1,
+      version: 4,
+    }
+    const fetchMock = open(
+      "/administracion/planificar",
+      signedIn(
+        { ...pastor, roles: ["SUPER_ADMIN"] },
+        {
+          [`GET ${calls}`]: [200, []],
+          [`GET ${plans}/settings`]: [200, settings],
+          [`PUT ${plans}/settings`]: [204, null],
+          [`POST ${plans}`]: [200, { ...found, decides: false }],
+        }
+      )
+    )
+    await userEvent.click(await screen.findByText("Ajustes"))
+    const reach = screen.getByLabelText(/Distancia máxima/)
+    await userEvent.clear(reach)
+    await userEvent.type(reach, "4000")
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${plans}/settings`,
+      expect.objectContaining({
+        body: JSON.stringify({ ...settings, reach: 4000 }),
+      })
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Buscar" }))
+    expect(await screen.findByText("Casa de Marcela")).toBeVisible()
+    expect(screen.queryByRole("button", { name: /Preparar/ })).toBeNull()
+  })
+
+  it("asks the whole community, without insisting to anyone", async () => {
+    open(
+      "/grupos",
+      signedIn(
+        { ...pastor, communityAccess: true },
+        {
+          "GET /api/v1/community/groups": [200, { groups: [], need: null }],
+          "GET /api/v1/community/home-calls": [200, ["Bochalema", "El Peñón"]],
+        }
+      )
+    )
+    expect(await screen.findByText(/Bochalema o El Peñón/)).toBeVisible()
   })
 })
 
