@@ -70,10 +70,15 @@ export const fetchAreas = () =>
 
 export const fetchOwnArea = () => request<OwnArea>("/api/v1/me/area")
 
-export const fetchInterest = () => request<{ since: string | null }>(interest)
+/** What the place has to be like. Nobody asks why. */
+export type GroupNeeds = { near: boolean; stepFree: boolean }
 
-export const wantGroup = () =>
-  request<{ since: string | null }>(interest, { method: "PUT" })
+export type Interest = GroupNeeds & { since: string | null }
+
+export const fetchInterest = () => request<Interest>(interest)
+
+export const wantGroup = (needs: GroupNeeds) =>
+  request<Interest>(interest, { method: "PUT", body: needs })
 
 export const stopWantingGroup = () =>
   request<null>(interest, { method: "DELETE" })

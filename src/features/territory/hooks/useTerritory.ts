@@ -10,6 +10,7 @@ import {
   stopWantingGroup,
   wantGroup,
 } from "@/features/territory/api/territory"
+import type { GroupNeeds } from "@/features/territory/api/territory"
 import { queryKeys } from "@/lib/queries"
 
 /** The map only changes with a new version of the application. */
@@ -39,8 +40,8 @@ export const useOwnArea = (enabled: boolean) =>
 export function useInterestChange() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async (wanted: boolean) => {
-      await (wanted ? wantGroup() : stopWantingGroup())
+    mutationFn: async (needs: GroupNeeds | null) => {
+      await (needs ? wantGroup(needs) : stopWantingGroup())
     },
     onSettled: () =>
       client.invalidateQueries({ queryKey: [...queryKeys.groups, "interest"] }),

@@ -53,6 +53,8 @@ const places: Record<string, { to: string; Icon: LucideIcon }> = {
   GROUP_HOST_ASKED: { to: "/grupos/mios", Icon: UsersRound },
   GROUP_JOIN_ASKED: { to: "/grupos/mios", Icon: UsersRound },
   GROUP_CHANGED: { to: "/grupos/mios", Icon: UsersRound },
+  HOME_OFFER_WAITING: { to: "/administracion/casas", Icon: House },
+  HOME_OFFER_ANSWERED: { to: "/grupos/mi-casa", Icon: House },
   SERVICE_OFFERED: { to: "/administracion/voluntariado", Icon: HandHelping },
   SERVICE_LEFT: { to: "/administracion/voluntariado", Icon: HandHelping },
   SERVICE_CHANGED: { to: "/voluntariado", Icon: HandHelping },
