@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { buttonVariants } from "@/components/ui/button"
 
 const places = [
+  { to: "/himnario", label: "Himnario" },
   { to: "/oracion", label: "Oración" },
   { to: "/comunidad/cerca", label: "Cerca de Ti" },
   { to: "/administracion", label: "Administración" },
