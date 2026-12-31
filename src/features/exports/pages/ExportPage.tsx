@@ -9,7 +9,7 @@ export function ExportPage() {
     <div className="space-y-10">
       <PageHeader
         title="Exportar a Excel"
-        description="Para una tarea concreta que no se pueda hacer en Koinonía. Pide solo los datos que vas a usar."
+        description="Para una tarea concreta que no se pueda hacer en Koinonía. Pide solo los datos que vas a usar. Quien descarga el archivo responde por él: no lo compartas por fuera de la iglesia y bórralo al terminar."
       />
       <OfficeOnly>
         <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
