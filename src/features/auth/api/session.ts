@@ -87,8 +87,25 @@ export async function signOut() {
   form.submit()
 }
 
-/** Closes every session, and the provider's own page changes the password. */
+const CHANGING = "koinonia-changing-password"
+
+/**
+ * Closes every session. The browser goes through the provider, which forgets
+ * who was here, and comes back to {@link resumePasswordChange}.
+ */
 export async function changePassword() {
-  await request<void>("/bff/password", { method: "POST" })
-  window.location.assign("/oauth2/authorization/koinonia?password")
+  const { address } = await request<{ address: string }>("/bff/password", {
+    method: "POST",
+  })
+  window.sessionStorage.setItem(CHANGING, "yes")
+  window.location.assign(address)
+}
+
+/** Whether this page is only on the way to the one that changes the password. */
+export function resumePasswordChange() {
+  if (window.sessionStorage.getItem(CHANGING) === null) return false
+  // Once: going back must not start it again.
+  window.sessionStorage.removeItem(CHANGING)
+  window.location.replace("/oauth2/authorization/koinonia?password")
+  return true
 }
