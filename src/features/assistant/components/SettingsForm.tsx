@@ -127,8 +127,8 @@ export function SettingsForm({ panel }: { panel: AssistantPanel }) {
         </label>
         <p id={`${id}-testing`} className="text-muted-foreground">
           {testing
-            ? "Solo para ti: preguntas sin límites ni pausas. El tope de dinero sigue. Apágalo cuando termines de probar."
-            : "Te aplican los mismos límites y pausas que a los demás. Enciéndelo para probar sin que te frene."}
+            ? "Solo para ti: preguntas sin límites ni pausas, y todo queda guardado en «Pruebas». No escribas datos de personas reales. El tope de dinero sigue."
+            : "Te aplican los mismos límites y pausas que a los demás, y no se guarda lo que preguntas. Enciéndelo para probar."}
         </p>
       </div>
       <FormResult error={save.error} />

@@ -5,6 +5,8 @@ import { RequireAuth } from "@/app/RequireAuth"
 import { AgendaPage } from "@/features/agenda/pages/AgendaPage"
 import { AssistantPage } from "@/features/assistant/pages/AssistantPage"
 import { AssistantPanelPage } from "@/features/assistant/pages/AssistantPanelPage"
+import { TrialPage } from "@/features/assistant/pages/TrialPage"
+import { TrialsPage } from "@/features/assistant/pages/TrialsPage"
 import { QuestionsPage } from "@/features/assistant/pages/QuestionsPage"
 import { RetentionPage } from "@/features/retention/pages/RetentionPage"
 import { SecondFactorPage } from "@/features/auth/pages/SecondFactorPage"
@@ -169,6 +171,14 @@ export const routes: RouteObject[] = [
           {
             path: "/administracion/asistente",
             element: <AssistantPanelPage />,
+          },
+          {
+            path: "/administracion/asistente/pruebas",
+            element: <TrialsPage />,
+          },
+          {
+            path: "/administracion/asistente/pruebas/:id",
+            element: <TrialPage />,
           },
           {
             path: "/administracion/emprendimientos",

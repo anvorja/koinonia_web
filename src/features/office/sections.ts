@@ -293,6 +293,7 @@ export const officeSections: OfficeSection[] = [
     group: "publishing",
     hint: "Quién responde y cuánto cuesta",
     Icon: MessageCircleQuestionMark,
+    covers: ["/administracion/asistente/"],
     roles: ["SUPER_ADMIN"],
     opens: isTechnical,
   },
