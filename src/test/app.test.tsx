@@ -241,6 +241,65 @@ describe("session", () => {
   })
 })
 
+describe("deleting the own account", () => {
+  const stopped = {
+    code: "ACCOUNT_CLOSED_BY_OWNER",
+    message: "Pediste borrar tu cuenta. Hasta ese día puedes recuperarla.",
+  }
+
+  it("asks for a word, stops at once and may be undone", async () => {
+    const me: Reply = [200, visitor]
+    const fetchMock = open("/perfil", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": me,
+      "POST /api/v1/me/closure": [204, null],
+      "DELETE /api/v1/me/closure": [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Borrar mi cuenta" })
+    )
+    const dialog = within(screen.getByRole("dialog"))
+    const send = dialog.getByRole("button", { name: "Borrar mi cuenta" })
+    expect(send).toBeDisabled()
+    await userEvent.type(
+      dialog.getByLabelText("Para confirmar, escribe BORRAR"),
+      "borrar"
+    )
+    me[0] = 403
+    me[1] = stopped
+    await userEvent.click(send)
+    expect(await screen.findByText(stopped.message)).toBeVisible()
+    me[0] = 200
+    me[1] = visitor
+    await userEvent.click(
+      screen.getByRole("button", { name: "Recuperar mi cuenta" })
+    )
+    expect(await screen.findByText("Tu nombre")).toBeVisible()
+    const sent = fetchMock.mock.calls.map(([, o]) => o?.method)
+    expect(sent).toEqual(expect.arrayContaining(["POST", "DELETE"]))
+  })
+
+  it("is offered to who comes back to any page", async () => {
+    open("/inicio", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [403, stopped],
+    })
+    expect(
+      await screen.findByRole("button", { name: "Recuperar mi cuenta" })
+    ).toBeVisible()
+  })
+
+  it("is explained to anyone, as the app stores ask", async () => {
+    open("/borrar-cuenta", { "GET /bff/session": session(false) })
+    expect(
+      await screen.findByRole("heading", {
+        name: "Borrar tu cuenta de Koinonía",
+      })
+    ).toBeVisible()
+    expect(screen.getByText(/Baja hasta «Borrar mi cuenta»/)).toBeVisible()
+  })
+})
+
 describe("the email of the account", () => {
   it("is in the profile of who signed in", async () => {
     open("/perfil", {

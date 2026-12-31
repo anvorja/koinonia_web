@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router"
 import { TechnicalNotice } from "@/app/TechnicalNotice"
-import { ErrorNotice } from "@/components/QueryState"
+import { AccountError } from "@/features/profile/components/AccountError"
 import { useAuth } from "@/hooks/useAuth"
 import { isTechnical } from "@/lib/people"
 
@@ -20,7 +20,7 @@ export function RequireAuth() {
     )
   if (status === "anonymous") return <Navigate to="/ingresar" replace />
   if (status === "error" && error) {
-    return <ErrorNotice error={error} onRetry={retry} />
+    return <AccountError error={error} onRetry={retry} />
   }
   return <p role="status">Cargando…</p>
 }
