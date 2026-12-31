@@ -14,7 +14,6 @@ export type Backups = {
   permitUntil: string | null
   /** One copy a day: from when the next one. */
   nextAt: string | null
-  events: BackupEvent[]
 }
 
 export type BackupEvent = {
@@ -23,6 +22,7 @@ export type BackupEvent = {
     "DEVICE_ADDED" | "DEVICE_REMOVED" | "REFUSED" | "PERMITTED" | "COPY_MADE"
   at: string
   by: string | null
+  code: string | null
   /** The one that confirmed. */
   device: string | null
   browser: string
@@ -49,6 +49,7 @@ const post = <T>(end: string, body?: unknown) =>
   request<T>(`${path}/${end}`, { method: "POST", body })
 
 export const fetchBackups = () => request<Backups>(path)
+export const fetchHistory = () => request<BackupEvent[]>(`${path}/history`)
 export const askDevice = () => post<Question>("devices/question")
 export const addDevice = (body: unknown) => post<null>("devices", body)
 export const removeDevice = (id: string) =>

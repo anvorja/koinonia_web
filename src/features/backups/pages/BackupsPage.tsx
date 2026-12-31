@@ -1,12 +1,12 @@
 import { useId } from "react"
+import { Link } from "react-router"
 import { FormResult } from "@/components/FormResult"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { goToSecondFactor } from "@/features/auth/api/session"
 import type { Backups } from "@/features/backups/api/backups"
 import { AddDevice } from "@/features/backups/components/AddDevice"
-import { BackupRecord } from "@/features/backups/components/BackupRecord"
 import { Devices } from "@/features/backups/components/Devices"
 import { Step } from "@/features/backups/components/Step"
 import { canConfirm } from "@/features/backups/device"
@@ -51,8 +51,7 @@ function Content() {
         <Notice>Este servidor todavía no puede hacer copias.</Notice>
       ) : !desktop ? (
         <Notice>
-          La copia se descarga desde un computador, con la ventana grande. Aquí
-          ves el registro.
+          La copia se descarga desde un computador, con la ventana grande.
         </Notice>
       ) : !canConfirm() ? (
         <Notice>
@@ -67,7 +66,12 @@ function Content() {
           )}
         </>
       )}
-      <BackupRecord events={data.events} />
+      <Link
+        to="/administracion/historial-de-respaldos"
+        className={buttonVariants({ variant: "outline" })}
+      >
+        Ver el historial de respaldos
+      </Link>
     </>
   )
 }

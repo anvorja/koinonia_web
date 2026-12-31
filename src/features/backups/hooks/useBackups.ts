@@ -5,6 +5,7 @@ import {
   askPermit,
   fetchBackups,
   fetchCopy,
+  fetchHistory,
   forbidCopy,
   removeDevice,
   sendPermit,
@@ -25,12 +26,18 @@ export const useBackups = () =>
       state.data?.codeUntil || state.data?.permitUntil ? AGAIN : false,
   })
 
+export const useHistory = () =>
+  useQuery({ queryKey: queryKeys.backupHistory, queryFn: fetchHistory })
+
 function useChange<Input, Output>(change: (input: Input) => Promise<Output>) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: change,
     // Also when it fails: the code or the permit may have ended.
-    onSettled: () => client.invalidateQueries({ queryKey: queryKeys.backups }),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.backupHistory })
+      return client.invalidateQueries({ queryKey: queryKeys.backups })
+    },
   })
 }
 

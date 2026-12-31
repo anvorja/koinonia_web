@@ -7,6 +7,7 @@ export const queryKeys = {
   secondFactor: ["second-factor"],
   retention: ["retention"],
   backups: ["backups"],
+  backupHistory: ["backup-history"],
   events: ["events"],
   signUps: ["sign-ups"],
   welcome: ["welcome"],

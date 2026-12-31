@@ -8747,7 +8747,6 @@ describe("the assistant", () => {
       devices: [],
       permitUntil: null,
       nextAt: null,
-      events: [],
     }
     const pc = {
       id: "d1",
@@ -8956,40 +8955,65 @@ describe("the assistant", () => {
       expect(screen.queryByRole("alert")).toBeNull()
     })
 
-    it("on a phone only shows the ones already made", async () => {
-      show({
-        events: [
-          {
-            id: "e1",
-            kind: "COPY_MADE",
-            at: "2026-12-30T15:00:00Z",
-            by: "Kandres",
-            device: "PC de la oficina",
-            browser: "Chrome 143",
-            system: "Linux",
-            address: "10.0.0.1",
-            copy: {
-              name: "copia.p7m",
-              size: 104_000,
-              digest: "abc123",
-              delivered: true,
-            },
-          },
-        ],
-      })
+    it("on a phone sends them to a computer", async () => {
+      show({})
       expect(
         await screen.findByText(/se descarga desde un computador/)
       ).toBeVisible()
+      expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull()
+    })
+
+    const history = [
+      {
+        id: "e1",
+        kind: "COPY_MADE",
+        at: "2026-12-30T15:00:00Z",
+        by: "Kandres",
+        code: "0546B2C0",
+        device: "PC de la oficina",
+        browser: "Chrome 143",
+        system: "Linux",
+        address: "10.0.0.1",
+        copy: {
+          name: "copia.p7m",
+          size: 104_000,
+          digest: "abc123",
+          delivered: true,
+        },
+      },
+    ]
+    const showHistory = () =>
+      open(
+        "/administracion/historial-de-respaldos",
+        as({}, { [`GET ${backups}/history`]: [200, history] }, boss)
+      )
+
+    it("has a table of who copied it and from where", async () => {
+      wide()
+      showHistory()
+      const table = await screen.findByRole("table")
+      const row = within(table).getAllByRole("row")[1]
       for (const fact of [
+        /30 de diciembre de 2026/,
+        /10:00/,
         "Kandres",
+        "0546B2C0",
         "PC de la oficina",
         "Chrome 143, Linux",
         "10.0.0.1",
         /copia.p7m, 104/,
         "abc123",
       ])
-        expect(within(screen.getByRole("main")).getByText(fact)).toBeVisible()
-      expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull()
+        expect(row).toHaveTextContent(fact)
+      // It is only to look at it.
+      expect(within(table).queryByRole("button")).toBeNull()
+    })
+
+    it("shows the same on a phone, without a table", async () => {
+      showHistory()
+      expect(await screen.findByText("Kandres (0546B2C0)")).toBeVisible()
+      expect(screen.getByText("abc123")).toBeVisible()
+      expect(screen.queryByRole("table")).toBeNull()
     })
   })
 
