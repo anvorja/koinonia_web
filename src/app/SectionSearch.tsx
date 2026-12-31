@@ -44,8 +44,11 @@ const startsAWord = (
 
 function Results({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
+  const { daily, groups } = useSideItems()
   const places = [
-    ...useSideItems().map(({ to, label }) => ({ to, label, hint: "" })),
+    ...[...daily, ...groups.flatMap(({ sections }) => sections)].map(
+      ({ to, label, hint }) => ({ to, label, hint })
+    ),
     ...useOffice().sections,
     { to: "/perfil", label: "Perfil", hint: "" },
     { to: "/perfil/manual", label: "Manual de usuario", hint: "" },

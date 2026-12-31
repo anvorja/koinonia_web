@@ -1,10 +1,12 @@
 import { useState } from "react"
 import { FormResult } from "@/components/FormResult"
+import { TakeDown } from "@/components/TakeDown"
 import { Button } from "@/components/ui/button"
 import {
   cancelWorkshop,
   leaveWorkshop,
   signUp,
+  takeDownLearning,
 } from "@/features/learning/api/learning"
 import type { Seat, Ward, Workshop } from "@/features/learning/api/learning"
 import { GuestList } from "@/features/learning/components/GuestList"
@@ -26,6 +28,7 @@ export function WorkshopItem({
   mayTeachMinors: boolean
 }) {
   const { title, mine, status } = workshop
+  const remove = useLearningChange(takeDownLearning)
   return (
     <li className="space-y-4 py-5">
       <div className="space-y-1">
@@ -52,6 +55,16 @@ export function WorkshopItem({
         <OwnWorkshop workshop={workshop} mayTeachMinors={mayTeachMinors} />
       ) : (
         <Places workshop={workshop} minors={minors} />
+      )}
+      {!mine && status === "PUBLISHED" && (
+        <TakeDown
+          name={title}
+          help={`Lo leen ${workshop.host} y quienes se inscribieron.`}
+          change={remove}
+          onSend={(reason) =>
+            remove.mutate({ kind: "workshops", id: workshop.id, reason })
+          }
+        />
       )}
     </li>
   )

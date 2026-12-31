@@ -1,12 +1,13 @@
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { FormResult } from "@/components/FormResult"
+import { TakeDown } from "@/components/TakeDown"
 import { Button } from "@/components/ui/button"
 import { Check } from "@/components/ui/check"
 import { LabeledTextarea } from "@/components/ui/labeled"
 import { FormActions } from "@/features/care/components/FormActions"
 import { ReportLink } from "@/features/learning/components/ReportLink"
-import { applyToJob } from "@/features/market/api/market"
+import { applyToJob, takeDownAd } from "@/features/market/api/market"
 import type { Ad } from "@/features/market/api/market"
 import { AdFacts } from "@/features/market/components/AdFacts"
 import { useMarketChange } from "@/features/market/hooks/useMarket"
@@ -23,6 +24,7 @@ export function AdItem({
   mayApply: boolean
 }) {
   const [applying, setApplying] = useState(false)
+  const remove = useMarketChange(takeDownAd)
   const job = ad.kind === "JOB"
   return (
     <li className="space-y-4 py-5">
@@ -55,6 +57,12 @@ export function AdItem({
           <ReportLink id={ad.ownerId} name={ad.owner} />
         </div>
       )}
+      <TakeDown
+        name={ad.title}
+        help={`Lo lee ${ad.owner}.`}
+        change={remove}
+        onSend={(reason) => remove.mutate({ id: ad.id, reason })}
+      />
     </li>
   )
 }

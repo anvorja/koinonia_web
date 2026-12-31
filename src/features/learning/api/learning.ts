@@ -236,3 +236,18 @@ export const decideLearning = ({
 
 export const stopMentoring = (id: string) =>
   send("POST", `${office}/mentorings/${id}/stop`)
+
+/** Only the super administrator, and only what is published. */
+export const takeDownLearning = ({
+  kind,
+  id,
+  reason,
+}: {
+  kind: "workshops" | "mentors"
+  id: string
+  reason: string
+}) =>
+  request<void>(`/api/v1/admin/learning/${kind}/${id}/removal`, {
+    method: "POST",
+    body: { reason },
+  })

@@ -12,9 +12,9 @@ export function SideList({ narrow }: { narrow: boolean }) {
   const { locked, sections } = useOffice()
   const work = useOfficeWork()
   const { pathname } = useLocation()
-  const main = useSideItems()
+  const { daily, groups } = useSideItems()
   const entries = inGroups(sections)
-  const here = entries.find(
+  const here = [...groups, ...entries].find(
     (entry) =>
       "sections" in entry &&
       entry.sections.some((section) => isCurrent(section, pathname))
@@ -41,14 +41,45 @@ export function SideList({ narrow }: { narrow: boolean }) {
       className="relative flex-1 [scrollbar-width:thin] overflow-x-hidden overflow-y-auto px-2.5 pb-4"
     >
       <ul className="space-y-0.5">
-        {main.map(({ to, label, Icon }) => (
-          <li key={to}>
+        {daily.map((place) => (
+          <li key={place.to}>
             <SideLink
-              {...{ to, label, Icon, narrow }}
-              current={pathname === to}
+              to={place.to}
+              label={place.label}
+              Icon={place.Icon}
+              narrow={narrow}
+              current={isCurrent(place, pathname)}
             />
           </li>
         ))}
+        {groups.map((group) => {
+          // One alone does not need to be opened.
+          const [only, another] = group.sections
+          return (
+            <li key={group.label}>
+              {another ? (
+                <SideGroup
+                  group={group}
+                  {...{ narrow, pathname }}
+                  locked={false}
+                  work={{}}
+                  open={open === group.label}
+                  onToggle={() =>
+                    setOpen(open === group.label ? null : group.label)
+                  }
+                />
+              ) : (
+                <SideLink
+                  to={only.to}
+                  label={only.label}
+                  Icon={only.Icon}
+                  narrow={narrow}
+                  current={isCurrent(only, pathname)}
+                />
+              )}
+            </li>
+          )
+        })}
       </ul>
       {sections.length > 0 && (
         <section aria-labelledby="oficina" className="mt-5">

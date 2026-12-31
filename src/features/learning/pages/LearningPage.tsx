@@ -24,7 +24,7 @@ export function LearningPage() {
         title="Talleres y mentorías"
         description="Aprende de otras personas o enseña lo que sabes. Todo es gratis."
       />
-      <WatchNotice />
+      <WatchNotice here />
       {watching ? (
         <Watched />
       ) : account?.communityAccess ? (
