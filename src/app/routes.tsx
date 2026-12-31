@@ -46,6 +46,7 @@ import { OwnPrayersPage } from "@/features/prayer/pages/OwnPrayersPage"
 import { PrayerPage } from "@/features/prayer/pages/PrayerPage"
 import { ReviewPrayersPage } from "@/features/prayer/pages/ReviewPrayersPage"
 import { PolicyPage } from "@/features/privacy/pages/PolicyPage"
+import { DeleteAccountPage } from "@/features/profile/pages/DeleteAccountPage"
 import { ProfilePage } from "@/features/profile/pages/ProfilePage"
 import { EventPage } from "@/features/publishing/pages/EventPage"
 import { ManageChurchPage } from "@/features/publishing/pages/ManageChurchPage"
@@ -108,6 +109,7 @@ export const routes: RouteObject[] = [
       { path: "/invitacion", element: <InvitationPage /> },
       { path: "/perfil", element: <ProfilePage /> },
       { path: "/privacidad", element: <PolicyPage /> },
+      { path: "/borrar-cuenta", element: <DeleteAccountPage /> },
       {
         element: <RequireAuth />,
         children: [

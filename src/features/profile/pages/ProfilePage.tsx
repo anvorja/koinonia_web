@@ -2,13 +2,14 @@ import { useMutation } from "@tanstack/react-query"
 import { cn } from "cn"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
-import { ErrorNotice } from "@/components/QueryState"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import { OfficeLinks } from "@/features/office/components/OfficeLinks"
 import { useOffice } from "@/features/office/hooks/useOffice"
+import { AccountError } from "@/features/profile/components/AccountError"
 import { AccountSummary } from "@/features/profile/components/AccountSummary"
 import { AppearanceSetting } from "@/features/profile/components/AppearanceSetting"
+import { DeleteAccount } from "@/features/profile/components/DeleteAccount"
 import { PasswordSetting } from "@/features/profile/components/PasswordSetting"
 import { ProfileNameForm } from "@/features/profile/components/ProfileNameForm"
 import { useAuth } from "@/hooks/useAuth"
@@ -28,7 +29,7 @@ export function ProfilePage() {
       <div className="grid items-start gap-12 xl:grid-cols-2 xl:gap-x-16">
         <div className="space-y-12">
           {status === "error" && error && (
-            <ErrorNotice error={error} onRetry={retry} />
+            <AccountError error={error} onRetry={retry} />
           )}
           {status === "authenticated" && (
             <section className="space-y-4">
@@ -163,6 +164,7 @@ export function ProfilePage() {
               {leave.error && <p role="alert">{leave.error.message}</p>}
             </section>
           )}
+          {account && !technical && <DeleteAccount />}
         </div>
       </div>
     </div>
