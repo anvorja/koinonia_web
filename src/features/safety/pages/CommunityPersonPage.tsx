@@ -14,6 +14,7 @@ import {
   useSafetyChange,
 } from "@/features/safety/hooks/useSafety"
 import { useAuth } from "@/hooks/useAuth"
+import { useWatching } from "@/hooks/useWatching"
 
 export function CommunityPersonPage() {
   const { id } = useParams()
@@ -80,6 +81,7 @@ function Profile({ person }: { person: CommunityPerson }) {
 
 function Actions({ person, name }: { person: CommunityPerson; name: string }) {
   const block = useSafetyChange(blockPerson)
+  const watching = useWatching()
   const leave = useLeaveWith("/perfil/seguridad")
   return (
     <div className="flex flex-wrap gap-3">
@@ -89,18 +91,20 @@ function Actions({ person, name }: { person: CommunityPerson; name: string }) {
       >
         Denunciar
       </Link>
-      <ConfirmAction
-        label="Bloquear"
-        message={`No verás el perfil de ${name} ni verá el tuyo. No le avisamos, y puedes desbloquear cuando quieras.`}
-        confirmLabel="Sí, bloquear"
-        pendingLabel="Bloqueando…"
-        change={block}
-        onConfirm={() =>
-          block.mutate(person.accountId, {
-            onSuccess: () => leave(`Bloqueaste a ${name}.`),
-          })
-        }
-      />
+      {!watching && (
+        <ConfirmAction
+          label="Bloquear"
+          message={`No verás el perfil de ${name} ni verá el tuyo. No le avisamos, y puedes desbloquear cuando quieras.`}
+          confirmLabel="Sí, bloquear"
+          pendingLabel="Bloqueando…"
+          change={block}
+          onConfirm={() =>
+            block.mutate(person.accountId, {
+              onSuccess: () => leave(`Bloqueaste a ${name}.`),
+            })
+          }
+        />
+      )}
     </div>
   )
 }

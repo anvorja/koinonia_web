@@ -1,11 +1,13 @@
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
+import { WatchNotice } from "@/components/WatchNotice"
 import { CommunityOnly } from "@/features/talents/components/CommunityOnly"
 import type { OwnClearance } from "@/features/volunteers/api/volunteers"
 import { NeedNotice } from "@/features/volunteers/components/NeedNotice"
 import { ServiceItem } from "@/features/volunteers/components/ServiceItem"
 import { useServices } from "@/features/volunteers/hooks/useVolunteers"
 import { riskLabels } from "@/features/volunteers/labels"
+import { useWatching } from "@/hooks/useWatching"
 import { formatDate } from "@/lib/dates"
 
 export function VolunteersPage() {
@@ -14,6 +16,12 @@ export function VolunteersPage() {
       <PageHeader
         title="Voluntariado"
         description="Lo que hace falta en los ministerios de la iglesia. Te ofreces y quien lidera te responde."
+      />
+      <WatchNotice
+        desk={{
+          to: "/administracion/voluntariado",
+          label: "Pedir voluntarios",
+        }}
       />
       <CommunityOnly>
         <Board />
@@ -24,9 +32,10 @@ export function VolunteersPage() {
 
 function Board() {
   const { data, error, refetch } = useServices()
+  const watching = useWatching()
   return (
     <div className="space-y-8">
-      {data?.need && (
+      {data?.need && !watching && (
         <NeedNotice need={data.need} purpose="ofrecerte a servir" />
       )}
       <QueryState
@@ -41,7 +50,7 @@ function Board() {
                 <ServiceItem
                   key={service.id}
                   service={service}
-                  ready={!data?.need}
+                  ready={!data?.need && !watching}
                 />
               ))}
           </ul>

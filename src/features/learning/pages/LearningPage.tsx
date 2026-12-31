@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { ReactNode } from "react"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
+import { WatchNotice } from "@/components/WatchNotice"
 import { Button } from "@/components/ui/button"
 import { ReadyToAnswer } from "@/features/emergency/components/ReadyToAnswer"
 import type { Learning } from "@/features/learning/api/learning"
@@ -12,17 +13,21 @@ import { WorkshopForm } from "@/features/learning/components/WorkshopForm"
 import { WorkshopItem } from "@/features/learning/components/WorkshopItem"
 import { useLearning } from "@/features/learning/hooks/useLearning"
 import { useAuth } from "@/hooks/useAuth"
+import { useWatching } from "@/hooks/useWatching"
 
 export function LearningPage() {
   const { account } = useAuth()
-  const allowed = account?.communityAccess === true
+  const watching = useWatching()
   return (
     <div className="space-y-10">
       <PageHeader
         title="Talleres y mentorías"
         description="Aprende de otras personas o enseña lo que sabes. Todo es gratis."
       />
-      {allowed ? (
+      <WatchNotice />
+      {watching ? (
+        <Watched />
+      ) : account?.communityAccess ? (
         <Content />
       ) : (
         <p className="max-w-prose">
@@ -58,6 +63,32 @@ function Content() {
         <Mentors learning={data} />
       </div>
     </ReadyToAnswer>
+  )
+}
+
+/** What is published, without signing up nor teaching. */
+function Watched() {
+  const { data, error, refetch } = useLearning(true)
+  if (error) return <ErrorNotice error={error} onRetry={() => void refetch()} />
+  if (!data) return <p role="status">Cargando…</p>
+  return (
+    <div className="space-y-12">
+      <List title="Talleres" empty="Todavía no hay talleres publicados.">
+        {data.workshops.map((each) => (
+          <WorkshopItem
+            key={each.id}
+            workshop={{ ...each, open: false }}
+            minors={[]}
+            mayTeachMinors={false}
+          />
+        ))}
+      </List>
+      <List title="Mentores" empty="Todavía no hay mentores.">
+        {data.mentors.map((each) => (
+          <MentorItem key={each.id} mentor={each} minors={[]} mayAsk={false} />
+        ))}
+      </List>
+    </div>
   )
 }
 

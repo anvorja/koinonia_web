@@ -3,6 +3,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { AskContact } from "@/features/talents/components/AskContact"
 import { TalentFacts } from "@/features/talents/components/TalentFacts"
 import { usePersonTalents } from "@/features/talents/hooks/useTalents"
+import { useWatching } from "@/hooks/useWatching"
 import { cn } from "@/lib/utils"
 
 /** On the profile of someone. Without talents, or without permission, there is nothing to say. */
@@ -16,6 +17,7 @@ export function PersonTalents({
   own: boolean
 }) {
   const { data } = usePersonTalents(accountId)
+  const watching = useWatching()
   if (!data || data.length === 0) return null
   return (
     <section className="space-y-4">
@@ -31,7 +33,7 @@ export function PersonTalents({
             </div>
             {!own && (
               <div className="flex flex-wrap items-start gap-3">
-                <AskContact talent={talent} name={name} />
+                {!watching && <AskContact talent={talent} name={name} />}
                 <Link
                   to={`/perfil/seguridad/denunciar?persona=${accountId}&talento=${talent.id}`}
                   aria-label={`Denunciar este talento: ${talent.title}`}
