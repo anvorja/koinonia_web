@@ -5,10 +5,10 @@ import { Link } from "react-router"
 import { SideLink } from "@/app/SideLink"
 import { SideMarks } from "@/app/SideMarks"
 import { isCurrent } from "@/features/office/sections"
-import type { OfficeGroup } from "@/features/office/sections"
+import type { FoldedGroup } from "@/features/office/sections"
 
 type Props = {
-  group: OfficeGroup
+  group: FoldedGroup
   narrow: boolean
   locked: boolean
   work: Record<string, number>
@@ -23,7 +23,7 @@ export function SideGroup({ narrow, ...props }: Props) {
 }
 
 const waiting = (
-  { sections }: OfficeGroup,
+  { sections }: FoldedGroup,
   work: Record<string, number>
 ): number => sections.reduce((sum, { to }) => sum + (work[to] ?? 0), 0)
 

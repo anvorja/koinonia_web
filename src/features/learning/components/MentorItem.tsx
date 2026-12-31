@@ -1,10 +1,11 @@
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { FormResult } from "@/components/FormResult"
+import { TakeDown } from "@/components/TakeDown"
 import { Button } from "@/components/ui/button"
 import { LabeledSelect } from "@/components/ui/labeled"
 import { FormActions } from "@/features/care/components/FormActions"
-import { askMentor } from "@/features/learning/api/learning"
+import { askMentor, takeDownLearning } from "@/features/learning/api/learning"
 import type { Mentor, Ward } from "@/features/learning/api/learning"
 import { ReportLink } from "@/features/learning/components/ReportLink"
 import { TermsFields } from "@/features/learning/components/TermsFields"
@@ -22,6 +23,7 @@ export function MentorItem({
   mayAsk?: boolean
 }) {
   const [asking, setAsking] = useState(false)
+  const remove = useLearningChange(takeDownLearning)
   const { name, free } = mentor
   return (
     <li className="space-y-4 py-5">
@@ -59,6 +61,14 @@ export function MentorItem({
           <ReportLink id={mentor.id} name={name} />
         </div>
       )}
+      <TakeDown
+        name={name}
+        help={`Lo lee ${name}. Las mentorías que ya empezaron siguen.`}
+        change={remove}
+        onSend={(reason) =>
+          remove.mutate({ kind: "mentors", id: mentor.id, reason })
+        }
+      />
     </li>
   )
 }

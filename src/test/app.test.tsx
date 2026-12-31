@@ -457,6 +457,60 @@ describe("who runs the platform looks at every section", () => {
     expect(main.queryByText(/primero danos permiso|verifica tu/)).toBeNull()
   })
 
+  it("takes down what should not be there, with a reason", async () => {
+    const [path, api, body] = shown[shown.length - 1]
+    const fetchMock = open(path, {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, boss],
+      [`GET ${community}/${api}`]: [200, body],
+      "POST /api/v1/admin/market/ads/j1/removal": [204, null],
+    })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Quitar: Auxiliar de bodega" })
+    )
+    await userEvent.type(
+      screen.getByLabelText("Por qué lo quitas"),
+      "Pide dinero"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Quitar" }))
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.find(([, o]) => o?.method === "POST")?.[1]?.body
+      ).toBe('{"reason":"Pide dinero"}')
+    )
+  })
+
+  it("folds the menu by what someone comes to do", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("min-width"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    open("/voluntariado", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, boss],
+      [`GET ${community}/services`]: [200, shown[0][2]],
+    })
+    const menu = within(
+      await screen.findByRole("navigation", { name: "Principal" })
+    )
+    // The group of this page opens by itself, and an emergency is never folded.
+    expect(
+      await menu.findByRole("button", { name: "Servir y compartir" })
+    ).toHaveAttribute("aria-expanded", "true")
+    expect(menu.getByRole("link", { name: "Voluntariado" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    )
+    expect(menu.getByRole("link", { name: "Emergencias" })).toBeVisible()
+    await userEvent.click(menu.getByRole("button", { name: "Comunidad" }))
+    expect(menu.getByRole("link", { name: "Talentos" })).toBeVisible()
+    expect(
+      menu.getByRole("button", { name: "Servir y compartir" })
+    ).toHaveAttribute("aria-expanded", "false")
+  })
+
   it("reaches all of them from the start", async () => {
     open("/inicio", {
       "GET /bff/session": session(true),

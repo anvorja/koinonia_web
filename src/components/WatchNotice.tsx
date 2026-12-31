@@ -6,8 +6,11 @@ import { useWatching } from "@/hooks/useWatching"
 /** For who runs the platform: what this page is for them, and where they change it. */
 export function WatchNotice({
   desk,
+  here = false,
 }: {
   desk?: { to: string; label: string }
+  /** They may take things down in this same page. */
+  here?: boolean
 }) {
   if (!useWatching()) return null
   return (
@@ -16,7 +19,9 @@ export function WatchNotice({
         Ves lo mismo que la comunidad, sin participar.{" "}
         {desk
           ? "Para corregir algo, abre su sección de Administración."
-          : "Si algo no debería estar, avísales a los pastores o a la secretaría."}
+          : here
+            ? "Si algo no debería estar, quítalo y escribe el motivo."
+            : "Si algo no debería estar, avísales a los pastores o a la secretaría."}
       </p>
       {desk && (
         <Link

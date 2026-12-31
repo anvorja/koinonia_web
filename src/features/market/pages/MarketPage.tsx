@@ -24,7 +24,7 @@ export function MarketPage() {
         title="Emprendimientos y empleos"
         description="Lo que hace la comunidad y los empleos que conoce. El trato es entre las personas: la iglesia no cobra ni garantiza la calidad o el empleo."
       />
-      <WatchNotice />
+      <WatchNotice here />
       {account?.communityAccess || watching ? (
         <Content watching={watching} />
       ) : (

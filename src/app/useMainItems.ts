@@ -37,37 +37,156 @@ export function useMainItems() {
   ]
 }
 
-/** A large screen has room for what a phone reaches from the home page. The profile is in the menu of the account. */
-export function useSideItems() {
-  const { account } = useAuth()
-  const items = useMainItems().filter(({ to }) => to !== "/perfil")
-  if (account)
-    items.push(
-      { to: "/himnario", label: "Himnario", Icon: BookOpenText },
-      { to: "/oracion", label: "Oración", Icon: HandHeart }
-    )
-  // Who runs the platform sees every section, to correct it.
-  if (account?.communityAccess || isTechnical(account)) {
-    items.push(
-      { to: "/grupos", label: "Grupos en hogares", Icon: UsersRound },
-      { to: "/voluntariado", label: "Voluntariado", Icon: HeartHandshake },
-      { to: "/talleres", label: "Talleres y mentorías", Icon: GraduationCap },
+type Place = {
+  to: string
+  label: string
+  Icon: typeof House
+  /** What someone finds there. */
+  hint: string
+  /** Also owns the addresses that start with these. */
+  covers?: string[]
+}
+
+/** What is used every day, or in a hurry, is never inside a group. */
+const daily: Place[] = [
+  {
+    to: "/oracion",
+    label: "Oración",
+    Icon: HandHeart,
+    hint: "Pide oración y elige quién la lee",
+    covers: ["/oracion/"],
+  },
+  {
+    to: "/emergencias",
+    label: "Emergencias",
+    Icon: Siren,
+    hint: "Di si estás bien, pide ayuda u ofrécela",
+    covers: ["/emergencias/"],
+  },
+  {
+    to: "/asistente",
+    label: "Asistente",
+    Icon: MessageCircleQuestionMark,
+    hint: "Pregunta cómo usar Koinonía o a qué hora hay culto",
+  },
+]
+
+const grouped: { label: string; Icon: typeof House; sections: Place[] }[] = [
+  {
+    label: "Comunidad",
+    Icon: UsersRound,
+    sections: [
+      {
+        to: "/comunidad/talentos",
+        label: "Talentos",
+        Icon: HandHelping,
+        hint: "Encuentra a quien sabe hacer lo que necesitas",
+        covers: ["/comunidad/personas/", "/comunidad/contactos"],
+      },
+      {
+        to: "/grupos",
+        label: "Grupos en hogares",
+        Icon: House,
+        hint: "Lee la Biblia y ora en una casa de tu barrio",
+        covers: ["/grupos/"],
+      },
+      {
+        to: "/comunidad/cerca",
+        label: "Cerca de Ti",
+        Icon: MapPinned,
+        hint: "Quién de la comunidad vive en tu cuadra o en tu barrio",
+      },
+    ],
+  },
+  {
+    label: "Servir y compartir",
+    Icon: HeartHandshake,
+    sections: [
+      {
+        to: "/voluntariado",
+        label: "Voluntariado",
+        Icon: HeartHandshake,
+        hint: "Lo que hace falta en los ministerios",
+      },
+      {
+        to: "/transporte",
+        label: "Transporte",
+        Icon: CarFront,
+        hint: "Pide un cupo para ir a un encuentro",
+        covers: ["/transporte/"],
+      },
+      {
+        to: "/donaciones",
+        label: "Donaciones y préstamos",
+        Icon: Gift,
+        hint: "Da lo que no usas y pide lo que te hace falta",
+        covers: ["/donaciones/"],
+      },
+    ],
+  },
+  {
+    label: "Aprender y trabajar",
+    Icon: GraduationCap,
+    sections: [
+      {
+        to: "/talleres",
+        label: "Talleres y mentorías",
+        Icon: GraduationCap,
+        hint: "Aprende o enseña lo que sabes, gratis",
+      },
       {
         to: "/emprendimientos",
         label: "Emprendimientos y empleos",
         Icon: Store,
+        hint: "Lo que hace la comunidad y los empleos que conoce",
       },
-      { to: "/transporte", label: "Transporte", Icon: CarFront },
-      { to: "/donaciones", label: "Donaciones y préstamos", Icon: Gift },
-      { to: "/comunidad/cerca", label: "Cerca de Ti", Icon: MapPinned },
-      { to: "/emergencias", label: "Emergencias", Icon: Siren }
-    )
+    ],
+  },
+  {
+    label: "Recursos",
+    Icon: BookOpenText,
+    sections: [
+      {
+        to: "/primeros-pasos",
+        label: "Primeros Pasos",
+        Icon: Footprints,
+        hint: "Conoce la iglesia y lo que creemos",
+      },
+      {
+        to: "/himnario",
+        label: "Himnario",
+        Icon: BookOpenText,
+        hint: "Los himnos de los domingos, por número o título",
+        covers: ["/himnario/"],
+      },
+    ],
+  },
+]
+
+/** Without an account these are the only ones that open. */
+const open = ["/primeros-pasos"]
+const known = [...open, "/oracion", "/asistente", "/himnario"]
+
+/**
+ * A large screen has room for what a phone reaches from the home page: what is
+ * used every day, and the rest by what someone comes to do.
+ */
+export function useSideItems() {
+  const { account } = useAuth()
+  // Who runs the platform sees every section, to correct it.
+  const everything = account?.communityAccess === true || isTechnical(account)
+  const allowed = ({ to }: Place) =>
+    everything || (account ? known : open).includes(to)
+  const main = useMainItems().filter(({ to }) =>
+    ["/", "/inicio", "/agenda"].includes(to)
+  )
+  return {
+    daily: [
+      ...main.map((each): Place => ({ ...each, hint: "" })),
+      ...daily.filter(allowed),
+    ],
+    groups: grouped
+      .map((group) => ({ ...group, sections: group.sections.filter(allowed) }))
+      .filter(({ sections }) => sections.length > 0),
   }
-  if (account)
-    items.push({
-      to: "/asistente",
-      label: "Asistente",
-      Icon: MessageCircleQuestionMark,
-    })
-  return items
 }

@@ -134,3 +134,10 @@ export const decideAd = ({
   ...body
 }: Seen & { publish: boolean; reason: string | null }) =>
   send("POST", `${office}/ads/${id}/decision`, body)
+
+/** Only the super administrator, and only what is published. */
+export const takeDownAd = ({ id, reason }: { id: string; reason: string }) =>
+  request<void>(`/api/v1/admin/market/ads/${id}/removal`, {
+    method: "POST",
+    body: { reason },
+  })

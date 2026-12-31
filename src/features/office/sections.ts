@@ -381,6 +381,11 @@ export type OfficeGroup = {
   sections: OfficeSection[]
 }
 
+/** What the side menu folds together, of the office or not. */
+export type FoldedGroup = Pick<OfficeGroup, "label" | "Icon"> & {
+  sections: Pick<OfficeSection, "to" | "label" | "covers">[]
+}
+
 /** A group of one is only a section. */
 export function inGroups(
   sections: OfficeSection[]
@@ -395,6 +400,6 @@ export function inGroups(
 }
 
 export const isCurrent = (
-  { to, covers = [] }: OfficeSection,
+  { to, covers = [] }: Pick<OfficeSection, "to" | "covers">,
   pathname: string
 ) => pathname === to || covers.some((start) => pathname.startsWith(start))
