@@ -8961,6 +8961,9 @@ describe("the assistant", () => {
         await screen.findByText(/se descarga desde un computador/)
       ).toBeVisible()
       expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull()
+      expect(
+        screen.getByRole("heading", { name: "Cómo usar la copia" })
+      ).toBeVisible()
     })
 
     const history = [
