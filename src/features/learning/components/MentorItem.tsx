@@ -14,9 +14,12 @@ import { listAreas } from "@/features/learning/labels"
 export function MentorItem({
   mentor,
   minors,
+  mayAsk = true,
 }: {
   mentor: Mentor
   minors: Ward[]
+  /** False for who only looks. */
+  mayAsk?: boolean
 }) {
   const [asking, setAsking] = useState(false)
   const { name, free } = mentor
@@ -45,7 +48,7 @@ export function MentorItem({
         />
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          {free > 0 && (
+          {mayAsk && free > 0 && (
             <Button
               aria-label={`Pedir mentoría a ${name}`}
               onClick={() => setAsking(true)}

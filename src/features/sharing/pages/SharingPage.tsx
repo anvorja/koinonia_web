@@ -1,8 +1,11 @@
+import { cn } from "cn"
 import { useState } from "react"
+import { Link } from "react-router"
 import { FormResult } from "@/components/FormResult"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice, QueryState } from "@/components/QueryState"
-import { Button } from "@/components/ui/button"
+import { WatchNotice } from "@/components/WatchNotice"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { askForGift } from "@/features/sharing/api/sharing"
 import type {
   AvailableThing,
@@ -24,17 +27,34 @@ import {
 import { daysOf } from "@/features/sharing/labels"
 import { CommunityOnly } from "@/features/talents/components/CommunityOnly"
 import { NeedNotice } from "@/features/volunteers/components/NeedNotice"
+import { useWatching } from "@/hooks/useWatching"
 
 export function SharingPage() {
+  const watching = useWatching()
   return (
     <div className="space-y-10">
       <PageHeader
         title="Donaciones y préstamos"
         description="Da lo que ya no usas, pide lo que te hace falta y presta lo que otros necesitan por unos días. Solo cosas, nunca dinero."
       />
-      <CommunityOnly>
-        <Sharing />
-      </CommunityOnly>
+      <WatchNotice />
+      <CommunityOnly>{watching ? <Watched /> : <Sharing />}</CommunityOnly>
+    </div>
+  )
+}
+
+/** What anyone may ask for. Who asked for something is only for the office. */
+function Watched() {
+  return (
+    <div className="space-y-12">
+      <Link
+        to="/se-necesita"
+        className={cn(buttonVariants({ variant: "outline" }))}
+      >
+        Qué se necesita hoy
+      </Link>
+      <Gifts ready={false} own={[]} />
+      <Things ready={false} />
     </div>
   )
 }
@@ -57,7 +77,7 @@ function Sharing() {
       <Medicines />
       <OwnItems own={own.data} />
       <Supplies ready={ready} />
-      <Gifts ready={ready} own={own.data} />
+      <Gifts ready={ready} own={own.data.gifts} />
       <Things ready={ready} />
       <p className="max-w-prose text-muted-foreground">
         La iglesia no garantiza el estado de las cosas ni responde por daños.
@@ -66,10 +86,16 @@ function Sharing() {
   )
 }
 
-function Gifts({ ready, own }: { ready: boolean; own: OwnSharing }) {
+function Gifts({
+  ready,
+  own,
+}: {
+  ready: boolean
+  own: Pick<OwnSharing["gifts"][number], "id">[]
+}) {
   const [writing, setWriting] = useState<"give" | "need" | null>(null)
   const { data, error, refetch } = useCatalogue()
-  const mine = new Set(own.gifts.map(({ id }) => id))
+  const mine = new Set(own.map(({ id }) => id))
   const gifts = data?.gifts.filter(({ id }) => !mine.has(id))
   return (
     <section className="space-y-5">

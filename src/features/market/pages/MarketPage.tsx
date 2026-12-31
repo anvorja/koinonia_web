@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice } from "@/components/QueryState"
+import { WatchNotice } from "@/components/WatchNotice"
 import { Button } from "@/components/ui/button"
 import { ReadyToAnswer } from "@/features/emergency/components/ReadyToAnswer"
 import type { AdKind, Market } from "@/features/market/api/market"
@@ -12,17 +13,20 @@ import { SentItem } from "@/features/market/components/SentItem"
 import { useMarket } from "@/features/market/hooks/useMarket"
 import { adult, why } from "@/features/market/labels"
 import { useAuth } from "@/hooks/useAuth"
+import { useWatching } from "@/hooks/useWatching"
 
 export function MarketPage() {
   const { account } = useAuth()
+  const watching = useWatching()
   return (
     <div className="space-y-10">
       <PageHeader
         title="Emprendimientos y empleos"
         description="Lo que hace la comunidad y los empleos que conoce. El trato es entre las personas: la iglesia no cobra ni garantiza la calidad o el empleo."
       />
-      {account?.communityAccess ? (
-        <Content />
+      <WatchNotice />
+      {account?.communityAccess || watching ? (
+        <Content watching={watching} />
       ) : (
         <p className="max-w-prose">
           Esta parte se abre cuando la iglesia verifica tu cuenta.
@@ -32,15 +36,17 @@ export function MarketPage() {
   )
 }
 
-function Content() {
+function Content({ watching }: { watching: boolean }) {
   const { data, error, refetch } = useMarket()
   if (error) return <ErrorNotice error={error} onRetry={() => void refetch()} />
   if (!data) return <p role="status">Cargando…</p>
   return (
     <div className="space-y-12">
-      <ReadyToAnswer need={data.need} adult={adult} why={why}>
-        <Mine market={data} />
-      </ReadyToAnswer>
+      {!watching && (
+        <ReadyToAnswer need={data.need} adult={adult} why={why}>
+          <Mine market={data} />
+        </ReadyToAnswer>
+      )}
       <Ads
         market={data}
         kind="BUSINESS"
@@ -97,6 +103,7 @@ function Ads({
   title: string
   empty: string
 }) {
+  const watching = useWatching()
   return (
     <AdList title={title} empty={empty}>
       {ads
@@ -106,7 +113,7 @@ function Ads({
             key={each.id}
             ad={each}
             applied={applications.some(({ jobId }) => jobId === each.id)}
-            mayApply={need === null}
+            mayApply={need === null && !watching}
           />
         ))}
     </AdList>

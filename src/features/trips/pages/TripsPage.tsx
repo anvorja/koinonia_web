@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
+import { WatchNotice } from "@/components/WatchNotice"
 import { Button } from "@/components/ui/button"
 import { CommunityOnly } from "@/features/talents/components/CommunityOnly"
 import type { TripBoard } from "@/features/trips/api/trips"
@@ -9,6 +10,7 @@ import { TripForm } from "@/features/trips/components/TripForm"
 import { TripItem } from "@/features/trips/components/TripItem"
 import { useTrips } from "@/features/trips/hooks/useTrips"
 import { NeedNotice } from "@/features/volunteers/components/NeedNotice"
+import { useWatching } from "@/hooks/useWatching"
 
 export function TripsPage() {
   return (
@@ -17,6 +19,7 @@ export function TripsPage() {
         title="Transporte"
         description="Vamos juntos a los encuentros. Pide un cupo en el carro de alguien de la comunidad."
       />
+      <WatchNotice />
       <CommunityOnly>
         <Board />
       </CommunityOnly>
@@ -26,9 +29,10 @@ export function TripsPage() {
 
 function Board() {
   const { data, error, refetch } = useTrips()
+  const watching = useWatching()
   return (
     <div className="space-y-8">
-      {data?.need && (
+      {data?.need && !watching && (
         <NeedNotice need={data.need} purpose="viajar con otras personas" />
       )}
       <QueryState
@@ -41,13 +45,13 @@ function Board() {
               <TripItem
                 key={`${trip.id}-${trip.version}`}
                 trip={trip}
-                ready={!data?.need}
+                ready={!data?.need && !watching}
               />
             ))}
           </ul>
         )}
       </QueryState>
-      {data && !data.need && <Offer board={data} />}
+      {data && !data.need && !watching && <Offer board={data} />}
       <p className="max-w-prose text-muted-foreground">
         Antes de subir, revisa que el carro y la persona sean los que dice el
         viaje. Si algo te incomoda, no subas y{" "}

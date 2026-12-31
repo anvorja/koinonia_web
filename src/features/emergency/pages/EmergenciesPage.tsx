@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { ErrorNotice, QueryState } from "@/components/QueryState"
+import { WatchNotice } from "@/components/WatchNotice"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { SecondFactorNotice } from "@/features/auth/components/SecondFactorNotice"
 import type {
@@ -24,11 +25,13 @@ import {
 } from "@/features/emergency/hooks/useEmergency"
 import { countPeople } from "@/features/emergency/labels"
 import { useAuth } from "@/hooks/useAuth"
+import { useWatching } from "@/hooks/useWatching"
 import { dayOf, formatDate } from "@/lib/dates"
 
 export function EmergenciesPage() {
   const { account } = useAuth()
-  const allowed = account?.communityAccess === true
+  const watching = useWatching()
+  const allowed = account?.communityAccess === true || watching
   const query = useEmergencies(allowed)
   const { data } = query
   return (
@@ -38,9 +41,10 @@ export function EmergenciesPage() {
         description="Para que la iglesia se organice y ayude cuando pasa algo grave."
       />
       <CallFirst />
+      <WatchNotice />
       {allowed ? (
         <>
-          <Tasks />
+          {!watching && <Tasks />}
           <QueryState
             query={{ ...query, data: data?.open }}
             empty="No hay ninguna emergencia activa. Si la iglesia activa una, te avisamos."
@@ -57,7 +61,7 @@ export function EmergenciesPage() {
               </div>
             )}
           </QueryState>
-          {data?.mayOpen && <Leading />}
+          {data?.mayOpen && !watching && <Leading />}
         </>
       ) : (
         <p className="max-w-prose">
@@ -95,6 +99,7 @@ function Current({
   emergency: OpenEmergency
   need: Missing | null
 }) {
+  const watching = useWatching()
   return (
     <article className="max-w-3xl space-y-8 panel p-5">
       <header className="space-y-1">
@@ -107,10 +112,12 @@ function Current({
         )}
       </header>
       <Bulletins bulletins={emergency.bulletins} />
-      <ReadyToAnswer need={need}>
-        <OwnAnswer emergency={emergency} />
-        <OwnOffer emergency={emergency} />
-      </ReadyToAnswer>
+      {!watching && (
+        <ReadyToAnswer need={need}>
+          <OwnAnswer emergency={emergency} />
+          <OwnOffer emergency={emergency} />
+        </ReadyToAnswer>
+      )}
     </article>
   )
 }

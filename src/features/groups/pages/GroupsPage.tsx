@@ -2,6 +2,7 @@ import { cn } from "cn"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/PageHeader"
 import { QueryState } from "@/components/QueryState"
+import { WatchNotice } from "@/components/WatchNotice"
 import { buttonVariants } from "@/components/ui/button"
 import { CommunityGroupItem } from "@/features/groups/components/CommunityGroupItem"
 import { NeedNotice } from "@/features/groups/components/NeedNotice"
@@ -10,6 +11,7 @@ import { OpenCall } from "@/features/planner/components/OpenCall"
 import { CommunityOnly } from "@/features/talents/components/CommunityOnly"
 import { GroupInterest } from "@/features/territory/components/GroupInterest"
 import { useAuth } from "@/hooks/useAuth"
+import { useWatching } from "@/hooks/useWatching"
 
 export function GroupsPage() {
   const { account } = useAuth()
@@ -37,6 +39,12 @@ export function GroupsPage() {
           )
         }
       />
+      <WatchNotice
+        desk={{
+          to: "/administracion/grupos",
+          label: "Grupos, ministerios y sectores",
+        }}
+      />
       <CommunityOnly>
         <Board />
       </CommunityOnly>
@@ -46,9 +54,11 @@ export function GroupsPage() {
 
 function Board() {
   const { data, error, refetch } = useGroups()
+  const watching = useWatching()
+  const ready = !!data && !data.need && !watching
   return (
     <div className="space-y-8">
-      {data?.need && <NeedNotice need={data.need} />}
+      {data?.need && !watching && <NeedNotice need={data.need} />}
       <QueryState
         query={{ data: data?.groups, error, refetch }}
         empty="Todavía no hay grupos aprobados. Puedes proponer uno en «Tus grupos»."
@@ -56,17 +66,13 @@ function Board() {
         {(groups) => (
           <ul className="max-w-3xl divide-y panel px-5">
             {groups.map((group) => (
-              <CommunityGroupItem
-                key={group.id}
-                group={group}
-                ready={!data?.need}
-              />
+              <CommunityGroupItem key={group.id} group={group} ready={ready} />
             ))}
           </ul>
         )}
       </QueryState>
-      {data && !data.need && <GroupInterest />}
-      {data && !data.need && <OpenCall />}
+      {ready && <GroupInterest />}
+      {ready && <OpenCall />}
     </div>
   )
 }

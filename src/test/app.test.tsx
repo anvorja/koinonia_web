@@ -242,6 +242,236 @@ describe("session", () => {
   })
 })
 
+describe("who runs the platform looks at every section", () => {
+  const boss = { ...visitor, displayName: "Kandres", roles: ["SUPER_ADMIN"] }
+  const community = "/api/v1/community"
+  const at = "2099-01-10T15:00:00Z"
+  const shown: [path: string, api: string, body: unknown, text: string][] = [
+    [
+      "/voluntariado",
+      "services",
+      {
+        need: "VERIFICATION",
+        cleared: [],
+        services: [
+          {
+            id: "s1",
+            title: "Coro",
+            ministry: "Alabanza",
+            tasks: "Ensayar",
+            needs: null,
+            schedule: "Sábados",
+            place: "Sede",
+            capacity: 3,
+            until: "2099-02-01",
+            chat: null,
+            risk: "NONE",
+            endedWhy: null,
+            leaders: ["Lucía"],
+            spots: 2,
+            receives: true,
+            ended: null,
+            status: null,
+            leading: false,
+            cleared: false,
+          },
+        ],
+      },
+      "Coro",
+    ],
+    [
+      "/grupos",
+      "groups",
+      {
+        need: "VERIFICATION",
+        groups: [
+          {
+            id: "g1",
+            name: "Grupo Limonar",
+            zone: "Limonar",
+            about: "Leemos",
+            day: "THURSDAY",
+            time: "19:30",
+            leaders: ["Leo"],
+            spots: 3,
+            status: null,
+            leading: false,
+          },
+        ],
+      },
+      "Grupo Limonar",
+    ],
+    [
+      "/donaciones",
+      "sharing",
+      {
+        gifts: [{ id: "x1", title: "Una silla", details: null }],
+        things: [
+          {
+            id: "x2",
+            title: "Una escalera",
+            details: null,
+            conditions: "Cuidarla",
+            owner: "Luz",
+            mine: false,
+            taken: [],
+          },
+        ],
+      },
+      "Una escalera",
+    ],
+    [
+      "/transporte",
+      "trips",
+      {
+        need: "VERIFICATION",
+        driving: false,
+        events: [],
+        trips: [
+          {
+            id: "t1",
+            sector: "Meléndez",
+            event: "Culto",
+            eventStartsAt: at,
+            leavesAt: at,
+            note: null,
+            driver: "Hugo",
+            spots: 2,
+            own: false,
+            ended: null,
+            receives: true,
+            status: null,
+            waiting: 0,
+            inside: null,
+            version: 1,
+          },
+        ],
+      },
+      "Desde Meléndez",
+    ],
+    [
+      "/emergencias",
+      "emergencies",
+      {
+        need: "VERIFICATION",
+        mayOpen: false,
+        open: [
+          {
+            id: "e1",
+            title: "Creciente",
+            zone: "Oriente",
+            closedZones: null,
+            bulletins: [],
+            answer: null,
+            offer: null,
+          },
+        ],
+      },
+      "Creciente",
+    ],
+    [
+      "/talleres",
+      "learning",
+      {
+        need: "VERIFICATION",
+        office: false,
+        mayTeachMinors: false,
+        minors: [],
+        workshops: [
+          {
+            id: "w1",
+            title: "Panadería",
+            startsAt: "2099-01-10T10:00:00",
+            endsAt: "2099-01-10T12:00:00",
+            capacity: 8,
+            waiting: 0,
+            place: "Sede",
+            about: "Pan básico",
+            host: "Nora",
+            hostId: "a9",
+            mine: false,
+            minors: false,
+            minorsNow: false,
+            status: "PUBLISHED",
+            answer: null,
+            free: 3,
+            open: true,
+            seats: [],
+            version: 1,
+          },
+        ],
+        mentors: [
+          {
+            id: "a8",
+            name: "Iván",
+            areas: ["STUDY"],
+            about: "Matemáticas",
+            minors: false,
+            free: 1,
+          },
+        ],
+        offer: null,
+        mentorings: [],
+      },
+      "Panadería",
+    ],
+    [
+      "/emprendimientos",
+      "market",
+      {
+        need: "VERIFICATION",
+        office: false,
+        own: [],
+        applications: [],
+        ads: [
+          {
+            id: "j1",
+            kind: "JOB",
+            title: "Auxiliar de bodega",
+            details: "Medio tiempo",
+            owner: "Raúl",
+            ownerId: "a7",
+            lastDay: null,
+            link: null,
+            place: null,
+          },
+        ],
+      },
+      "Auxiliar de bodega",
+    ],
+  ]
+  const takesPart =
+    /^(Ofrecer|Pedir|Postular|Inscribir|Lo necesito|Prestar|Donar|Proponer|Publicar|Estoy|Necesito|Quiero)/
+
+  it.each(shown)("%s, without taking part", async (path, api, body, text) => {
+    open(path, {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, boss],
+      [`GET ${community}/${api}`]: [200, body],
+    })
+    expect(await screen.findByText(text)).toBeVisible()
+    expect(screen.getByText(/Ves lo mismo que la comunidad/)).toBeVisible()
+    const main = within(screen.getByRole("main"))
+    for (const button of main.queryAllByRole("button"))
+      expect(button).not.toHaveAccessibleName(takesPart)
+    expect(main.queryByText(/primero danos permiso|verifica tu/)).toBeNull()
+  })
+
+  it("reaches all of them from the start", async () => {
+    open("/inicio", {
+      "GET /bff/session": session(true),
+      "GET /api/v1/me": [200, boss],
+    })
+    const main = within(await screen.findByRole("main"))
+    for (const [path] of shown)
+      expect(
+        (await main.findAllByRole("link")).some(
+          (link) => link.getAttribute("href") === path
+        )
+      ).toBe(true)
+  })
+})
+
 describe("deleting the own account", () => {
   const stopped = {
     code: "ACCOUNT_CLOSED_BY_OWNER",

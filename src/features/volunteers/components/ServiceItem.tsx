@@ -14,6 +14,7 @@ import type { Service } from "@/features/volunteers/api/volunteers"
 import { ServiceFacts } from "@/features/volunteers/components/ServiceFacts"
 import { useVolunteerChange } from "@/features/volunteers/hooks/useVolunteers"
 import { describeStanding } from "@/features/volunteers/labels"
+import { useWatching } from "@/hooks/useWatching"
 import { formatDate } from "@/lib/dates"
 
 export function ServiceItem({
@@ -26,6 +27,7 @@ export function ServiceItem({
 }) {
   const { id, title, status, receives, ended, leading } = service
   const leave = useVolunteerChange(leaveService)
+  const watching = useWatching()
   const standing = describeStanding(service)
   const serving = status === "ASSIGNED"
   return (
@@ -40,7 +42,8 @@ export function ServiceItem({
           {!ended && !serving && (
             <>
               {" "}
-              {describeSpots(service.spots)}. Puedes ofrecerte hasta el{" "}
+              {describeSpots(service.spots)}.{" "}
+              {watching ? "Recibe personas" : "Puedes ofrecerte"} hasta el{" "}
               {formatDate(service.until)}
             </>
           )}

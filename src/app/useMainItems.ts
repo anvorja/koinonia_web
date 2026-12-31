@@ -30,7 +30,7 @@ export function useMainItems() {
     },
     { to: "/primeros-pasos", label: "Primeros Pasos", Icon: Footprints },
     { to: "/agenda", label: "Agenda", Icon: CalendarDays },
-    ...(account?.communityAccess
+    ...(account?.communityAccess || isTechnical(account)
       ? [{ to: "/comunidad/talentos", label: "Talentos", Icon: HandHelping }]
       : []),
     { to: "/perfil", label: "Perfil", Icon: UserRound },
@@ -46,13 +46,8 @@ export function useSideItems() {
       { to: "/himnario", label: "Himnario", Icon: BookOpenText },
       { to: "/oracion", label: "Oración", Icon: HandHeart }
     )
-  if (isTechnical(account))
-    items.push({
-      to: "/comunidad/cerca",
-      label: "Cerca de Ti",
-      Icon: MapPinned,
-    })
-  if (account?.communityAccess) {
+  // Who runs the platform sees every section, to correct it.
+  if (account?.communityAccess || isTechnical(account)) {
     items.push(
       { to: "/grupos", label: "Grupos en hogares", Icon: UsersRound },
       { to: "/voluntariado", label: "Voluntariado", Icon: HeartHandshake },
