@@ -6,6 +6,8 @@ import {
   fetchBalance,
   fetchPanel,
   fetchQuestions,
+  fetchTrial,
+  fetchTrials,
 } from "@/features/assistant/api/assistant"
 import type { Answer } from "@/features/assistant/api/assistant"
 import { queryKeys } from "@/lib/queries"
@@ -31,6 +33,18 @@ export const useAssistantPanel = () =>
     queryKey: [...queryKeys.assistant, "panel"],
     queryFn: fetchPanel,
     refetchInterval: EVERY_HALF_MINUTE,
+  })
+
+export const useTrials = () =>
+  useQuery({
+    queryKey: [...queryKeys.assistant, "trials"],
+    queryFn: fetchTrials,
+  })
+
+export const useTrial = (id: string) =>
+  useQuery({
+    queryKey: [...queryKeys.assistant, "trials", id],
+    queryFn: () => fetchTrial(id),
   })
 
 /** Asked only on demand, for any company with a key. */

@@ -38,6 +38,10 @@ const parents: [path: string, parent: string][] = [
   ["/administracion/personas/:id", "/administracion/roles"],
   ["/administracion", "/perfil"],
   ["/administracion/:section", "/administracion"],
+  [
+    "/administracion/asistente/pruebas/:id",
+    "/administracion/asistente/pruebas",
+  ],
   ["/administracion/:section/:item", "/administracion/:section"],
   ["/administracion/agenda/:id/inscritos", "/administracion/agenda"],
 ]

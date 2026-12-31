@@ -74,6 +74,38 @@ export type AssistantPanel = AssistantSettings & {
   }[]
   days: SpendDay[]
   totals: DayTotal[]
+  /** When «Poner en ceros» was used; null if never. */
+  countedSince: string | null
+}
+
+export type Review = "PENDING" | "GOOD" | "WRONG"
+
+/** What the super administrator asked in test mode, one day or one time. */
+export type Trial = {
+  id: string
+  startedAt: string
+  /** Null while the next question still goes here. */
+  endedAt: string | null
+  totals: { what: string; amount: number }[]
+  cost: number
+  reviewed: number
+  wrong: number
+}
+
+export type TrialTurn = {
+  id: string
+  askedAt: string
+  question: string
+  /** Null when it was stopped, and then the answer says why. */
+  kind: Answer["kind"] | null
+  answer: string
+  source: string | null
+  counted: string[]
+  companyMillis: number
+  model: AssistantModel | null
+  cost: number
+  review: Review
+  note: string | null
 }
 
 const mine = "/api/v1/me/assistant"
@@ -117,3 +149,28 @@ export const fetchBalance = (model: AssistantModel) =>
 
 export const saveSettings = (settings: AssistantSettings) =>
   request<void>(office, { method: "PUT", body: settings })
+
+/** The money, the limits and the pauses go on as they were. */
+export const restartTotals = () =>
+  request<void>(`${office}/totals/restart`, { method: "POST" })
+
+export const fetchTrials = () => request<Trial[]>(`${office}/trials`)
+
+export const fetchTrial = (id: string) =>
+  request<{ trial: Trial; turns: TrialTurn[] }>(`${office}/trials/${id}`)
+
+/** The next question starts another one. */
+export const finishTrial = () =>
+  request<void>(`${office}/trials/closure`, { method: "POST" })
+
+export const reviewTurn = ({
+  id,
+  ...body
+}: {
+  id: string
+  review: Review
+  note: string | null
+}) => request<void>(`${office}/trials/turns/${id}`, { method: "PUT", body })
+
+export const eraseTrial = (id: string) =>
+  request<void>(`${office}/trials/${id}`, { method: "DELETE" })

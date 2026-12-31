@@ -48,11 +48,23 @@ function Panel() {
           >
             <SettingsForm key={data.version} panel={data} />
           </Block>
+          <Block
+            title="Pruebas"
+            more={{
+              to: "/administracion/asistente/pruebas",
+              label: "Ver las pruebas",
+            }}
+          >
+            <p className="max-w-prose">
+              Lo que preguntas en modo de prueba queda guardado, con sus propias
+              cantidades, para corregir las respuestas.
+            </p>
+          </Block>
           <Block title="Claves">
             <Keys options={data.options} />
           </Block>
           <Block title="Cómo se cuida">
-            <Guarding totals={data.totals} />
+            <Guarding panel={data} />
           </Block>
         </div>
         <Block title="Gasto de este mes">

@@ -8486,6 +8486,157 @@ describe("the assistant", () => {
     expect(post?.[1]?.body).toBe('{"amount":3,"accepted":true}')
   })
 
+  describe("the trials", () => {
+    const path = "/administracion/asistente/pruebas"
+    const trial = {
+      id: "t1",
+      startedAt: "2026-12-31T15:00:00Z",
+      endedAt: null,
+      totals: [
+        { what: "ASKED", amount: 2 },
+        { what: "KNOWN", amount: 1 },
+        { what: "COMPANY", amount: 1 },
+        { what: "COMPANY_TIME", amount: 600 },
+      ],
+      cost: 0.0002,
+      reviewed: 1,
+      wrong: 1,
+    }
+    const turn = {
+      id: "q1",
+      askedAt: "2026-12-31T15:00:00Z",
+      question: "¿Cómo pido oración?",
+      kind: "ANSWERED",
+      answer: "Abre «Oración».",
+      source: "Manual",
+      counted: ["ASKED", "COMPANY"],
+      companyMillis: 600,
+      model: "DEEPSEEK_FLASH",
+      cost: 0.0002,
+      review: "PENDING",
+      note: null,
+    }
+    const other = {
+      ...turn,
+      id: "q2",
+      question: "¿A qué hora es el culto?",
+      counted: ["ASKED", "KNOWN"],
+      companyMillis: 0,
+      model: null,
+      cost: 0,
+      review: "WRONG",
+      note: "Falta la dirección",
+    }
+
+    it("are listed apart, each with its own totals", async () => {
+      const fetchMock = open(
+        path,
+        as(
+          {},
+          {
+            [`GET ${desk}/trials`]: [200, [trial]],
+            [`POST ${desk}/trials/closure`]: [204, null],
+          },
+          boss
+        )
+      )
+      expect(await screen.findByText(/^2 preguntas, /)).toHaveTextContent(
+        "1 por corregir"
+      )
+      await press("Empezar otra prueba")
+      await waitFor(() =>
+        expect(fetchMock.mock.calls.map(([url]) => url)).toContain(
+          `${desk}/trials/closure`
+        )
+      )
+    })
+
+    it("are corrected one by one", async () => {
+      const fetchMock = open(
+        `${path}/t1`,
+        as(
+          {},
+          {
+            [`GET ${desk}/trials/t1`]: [200, { trial, turns: [turn, other] }],
+            [`PUT ${desk}/trials/turns/q1`]: [204, null],
+            [`PUT ${desk}/trials/turns/q2`]: [204, null],
+            [`DELETE ${desk}/trials/t1`]: [204, null],
+            [`GET ${desk}/trials`]: [200, []],
+          },
+          boss
+        )
+      )
+      expect(await screen.findByText(turn.question)).toBeVisible()
+      expect(screen.getByText(/Respondida con la IA: 0,6 s/)).toBeVisible()
+      expect(screen.getByText("Falta la dirección")).toBeVisible()
+      await userEvent.selectOptions(
+        screen.getByLabelText("Mostrar"),
+        "Llegaron a la IA"
+      )
+      expect(screen.queryByText(other.question)).toBeNull()
+      const sent = () =>
+        fetchMock.mock.calls
+          .filter(([, o]) => o?.method === "PUT")
+          .map(([, o]) => o?.body)
+      await press("Correcta")
+      await waitFor(() =>
+        expect(sent()).toEqual(['{"review":"GOOD","note":null}'])
+      )
+      await userEvent.selectOptions(
+        screen.getByLabelText("Mostrar"),
+        "Por corregir"
+      )
+      expect(
+        screen.getByRole("button", { name: "Por corregir" })
+      ).toHaveAttribute("aria-pressed", "true")
+      await press("Editar la corrección")
+      const note = screen.getByLabelText("¿Qué debía responder?")
+      await userEvent.clear(note)
+      await userEvent.type(note, "Otra cosa")
+      await press("Guardar corrección")
+      await waitFor(() =>
+        expect(sent()[1]).toBe('{"review":"WRONG","note":"Otra cosa"}')
+      )
+      await press("Borrar esta prueba")
+      await press("Borrar")
+      expect(await screen.findByText(/Todavía no hay pruebas/)).toBeVisible()
+    })
+
+    it("are only for the super administrator", async () => {
+      open(path, as({ displayName: "Ana" }))
+      expect(
+        await screen.findByText(/Solo el superadministrador ve sus pruebas/)
+      ).toBeVisible()
+    })
+  })
+
+  it("starts its totals from zero after asking", async () => {
+    const fetchMock = open(
+      "/administracion/asistente",
+      as(
+        {},
+        {
+          [`GET ${desk}`]: [
+            200,
+            { ...panel, countedSince: new Date().toISOString() },
+          ],
+          [`POST ${desk}/totals/restart`]: [204, null],
+        },
+        boss
+      )
+    )
+    expect(await screen.findByText(/^preguntas desde el/)).toBeVisible()
+    await press("Poner en ceros")
+    const dialog = within(screen.getByRole("alertdialog"))
+    await userEvent.click(
+      dialog.getByRole("button", { name: "Poner en ceros" })
+    )
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect(fetchMock.mock.calls.some(([, o]) => o?.method === "POST")).toBe(
+      true
+    )
+  })
+
   it("shows how it is protected without saying who asked", async () => {
     open(
       "/administracion/asistente",
