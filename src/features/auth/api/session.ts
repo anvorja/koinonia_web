@@ -63,8 +63,15 @@ export function goToAuthenticatorApp() {
   window.location.assign("/segundo-factor")
 }
 
-/** The provider asks for the second factor, or helps to set it up. */
-export function goToSecondFactor() {
+const RETURNING = "koinonia-returning"
+
+/**
+ * The provider asks for the second factor, or helps to set it up.
+ *
+ * @param back page of the office to return to; the start page without it
+ */
+export function goToSecondFactor(back?: "/administracion/respaldo") {
+  if (back) window.sessionStorage.setItem(RETURNING, back)
   window.location.assign("/oauth2/authorization/koinonia?mfa")
 }
 
@@ -85,6 +92,14 @@ export async function signOut() {
   form.append(token)
   document.body.append(form)
   form.submit()
+}
+
+/** Signing in always ends in the start page: from there, to where they were. */
+export function returnAfterSignIn() {
+  const back = window.sessionStorage.getItem(RETURNING)
+  window.sessionStorage.removeItem(RETURNING)
+  if (back === "/administracion/respaldo" && location.pathname === "/inicio")
+    window.history.replaceState(null, "", back)
 }
 
 const CHANGING = "koinonia-changing-password"

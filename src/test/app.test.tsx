@@ -14,7 +14,10 @@ import { RouterProvider, createMemoryRouter } from "react-router"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { LinkedText } from "@/components/LinkedText"
 import { dayAhead, today } from "@/lib/dates"
-import { resumePasswordChange } from "@/features/auth/api/session"
+import {
+  resumePasswordChange,
+  returnAfterSignIn,
+} from "@/features/auth/api/session"
 import { routes } from "@/app/routes"
 import { THEME_KEY } from "@/lib/theme"
 import { AuthProvider } from "@/providers/AuthProvider"
@@ -8724,6 +8727,294 @@ describe("the assistant", () => {
     expect(
       await screen.findByRole("link", { name: "Escribirle a los pastores" })
     ).toHaveAttribute("href", "/oracion/mias")
+  })
+
+  describe("the copy of all the data", () => {
+    const backups = "/api/v1/admin/backups"
+    const boss = {
+      ...visitor,
+      displayName: "Kandres",
+      communityAccess: false,
+      roles: ["SUPER_ADMIN"],
+      verifiesPeople: true,
+      grantableRoles: [],
+      responsibilities: [],
+    }
+    const later = "2099-01-10T10:00:00Z"
+    const none = {
+      ready: true,
+      codeUntil: null,
+      devices: [],
+      permitUntil: null,
+      nextAt: null,
+    }
+    const pc = {
+      id: "d1",
+      name: "PC de la oficina",
+      createdAt: "2026-12-30T15:00:00Z",
+      lastUsedAt: null,
+    }
+    const question = {
+      challenge: "AQID",
+      site: "localhost",
+      account: "BAUG",
+      handles: ["_-8"],
+    }
+    class Key {
+      rawId = new Uint8Array([255, 239]).buffer
+      response: unknown
+      constructor(response: unknown) {
+        this.response = response
+      }
+    }
+    const bytes = new Uint8Array([1]).buffer
+    const asks = (call: unknown[]) =>
+      (call[0] as { publicKey: Record<string, unknown> }).publicKey
+    const wide = () =>
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query.includes("min-width"),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }))
+    const lock = (methods: Record<string, unknown>) => {
+      vi.stubGlobal("PublicKeyCredential", Key)
+      Object.defineProperty(navigator, "credentials", {
+        configurable: true,
+        value: methods,
+      })
+    }
+    const show = (state: object, replies = {}) =>
+      open(
+        "/administracion/respaldo",
+        as(
+          {},
+          {
+            [`GET ${backups}`]: [200, { ...none, ...state }],
+            ...replies,
+          },
+          boss
+        )
+      )
+    const sent = (fetchMock: ReturnType<typeof open>, path: string) =>
+      JSON.parse(
+        fetchMock.mock.calls.find(
+          ([url, options]) =>
+            url === `${backups}/${path}` && options?.method === "POST"
+        )?.[1]?.body as string
+      )
+
+    it("starts with the code and comes back here", async () => {
+      wide()
+      lock({})
+      show({})
+      const go = vi.fn()
+      vi.stubGlobal("location", { ...window.location, assign: go })
+      await press("Escribir el código")
+      expect(go).toHaveBeenCalledWith("/oauth2/authorization/koinonia?mfa")
+      expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled()
+      vi.unstubAllGlobals()
+      window.history.replaceState(null, "", "/inicio")
+      returnAfterSignIn()
+      expect(window.location.pathname).toBe("/administracion/respaldo")
+      window.history.replaceState(null, "", "/inicio")
+      returnAfterSignIn()
+      expect(window.location.pathname).toBe("/inicio")
+    })
+
+    it("adds a device without sending anything of the body", async () => {
+      wide()
+      const create = vi.fn().mockResolvedValue(
+        new Key({
+          clientDataJSON: bytes,
+          getAuthenticatorData: () => bytes,
+          getPublicKey: () => bytes,
+          getPublicKeyAlgorithm: () => -7,
+        })
+      )
+      lock({ create })
+      const fetchMock = show(
+        { codeUntil: later },
+        {
+          [`POST ${backups}/devices/question`]: [200, question],
+          [`POST ${backups}/devices`]: [204, null],
+        }
+      )
+      await userEvent.type(
+        await screen.findByLabelText("Nombre del equipo"),
+        "PC"
+      )
+      expect(
+        screen.getByRole("button", { name: "Agregar equipo" })
+      ).toBeDisabled()
+      await userEvent.click(screen.getByLabelText(/Firmé el compromiso/))
+      await press("Agregar equipo")
+      await waitFor(() =>
+        expect(sent(fetchMock, "devices")).toEqual({
+          name: "PC",
+          signed: true,
+          clientData: "AQ",
+          deviceData: "AQ",
+          publicKey: "AQ",
+          algorithm: -7,
+        })
+      )
+      expect(asks(create.mock.calls[0])).toMatchObject({
+        rp: { id: "localhost" },
+        authenticatorSelection: { userVerification: "required" },
+        attestation: "none",
+      })
+    })
+
+    it("permits it with the device, and says when it was not confirmed", async () => {
+      wide()
+      const get = vi
+        .fn()
+        .mockRejectedValueOnce(new DOMException("x", "NotAllowedError"))
+        .mockResolvedValue(
+          new Key({
+            clientDataJSON: bytes,
+            authenticatorData: bytes,
+            signature: bytes,
+          })
+        )
+      lock({ get })
+      const fetchMock = show(
+        { codeUntil: later, devices: [pc] },
+        {
+          [`POST ${backups}/permit/question`]: [200, question],
+          [`POST ${backups}/permit`]: [204, null],
+        }
+      )
+      const permit = await screen.findByRole("switch", {
+        name: "Permitir la copia",
+      })
+      await userEvent.click(permit)
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "No se confirmó"
+      )
+      await userEvent.click(permit)
+      await waitFor(() =>
+        expect(sent(fetchMock, "permit")).toEqual({
+          handle: "_-8",
+          clientData: "AQ",
+          deviceData: "AQ",
+          signature: "AQ",
+        })
+      )
+    })
+
+    it("leaves the file where they choose, and nothing when it fails", async () => {
+      wide()
+      lock({})
+      const write = vi.fn()
+      const remove = vi.fn().mockResolvedValue(undefined)
+      const picker = vi.fn().mockResolvedValue({
+        name: "copia de enero.p7m",
+        createWritable: async () => ({ write, close: async () => {} }),
+        remove,
+      })
+      vi.stubGlobal("showSaveFilePicker", picker)
+      const first = show(
+        { permitUntil: later, devices: [pc] },
+        { [`POST ${backups}/copies`]: [200, { file: true }] }
+      )
+      await press("Continuar")
+      expect(
+        await screen.findByText("La copia quedó en tu computador.")
+      ).toBeVisible()
+      expect(write).toHaveBeenCalledOnce()
+      expect(sent(first, "copies")).toEqual({ name: "copia de enero.p7m" })
+      expect(picker.mock.calls[0][0].suggestedName).toMatch(
+        /^koinonia-respaldo-.*\.p7m$/
+      )
+      cleanup()
+
+      show(
+        { permitUntil: later, devices: [pc] },
+        {
+          [`POST ${backups}/copies`]: [
+            503,
+            { code: "COPY_UNAVAILABLE", message: "No pudimos hacer la copia." },
+          ],
+        }
+      )
+      await press("Continuar")
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "No pudimos hacer la copia."
+      )
+      expect(remove).toHaveBeenCalledOnce()
+      cleanup()
+
+      picker.mockRejectedValueOnce(new DOMException("x", "AbortError"))
+      const fetchMock = show({ permitUntil: later, devices: [pc] })
+      await press("Continuar")
+      expect(
+        fetchMock.mock.calls.some(([url]) => url === `${backups}/copies`)
+      ).toBe(false)
+      expect(screen.queryByRole("alert")).toBeNull()
+    })
+
+    it("on a phone sends them to a computer", async () => {
+      show({})
+      expect(
+        await screen.findByText(/se descarga desde un computador/)
+      ).toBeVisible()
+      expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull()
+    })
+
+    const history = [
+      {
+        id: "e1",
+        kind: "COPY_MADE",
+        at: "2026-12-30T15:00:00Z",
+        by: "Kandres",
+        code: "0546B2C0",
+        device: "PC de la oficina",
+        browser: "Chrome 143",
+        system: "Linux",
+        address: "10.0.0.1",
+        copy: {
+          name: "copia.p7m",
+          size: 104_000,
+          digest: "abc123",
+          delivered: true,
+        },
+      },
+    ]
+    const showHistory = () =>
+      open(
+        "/administracion/historial-de-respaldos",
+        as({}, { [`GET ${backups}/history`]: [200, history] }, boss)
+      )
+
+    it("has a table of who copied it and from where", async () => {
+      wide()
+      showHistory()
+      const table = await screen.findByRole("table")
+      const row = within(table).getAllByRole("row")[1]
+      for (const fact of [
+        /30 de diciembre de 2026/,
+        /10:00/,
+        "Kandres",
+        "0546B2C0",
+        "PC de la oficina",
+        "Chrome 143, Linux",
+        "10.0.0.1",
+        /copia.p7m, 104/,
+        "abc123",
+      ])
+        expect(row).toHaveTextContent(fact)
+      // It is only to look at it.
+      expect(within(table).queryByRole("button")).toBeNull()
+    })
+
+    it("shows the same on a phone, without a table", async () => {
+      showHistory()
+      expect(await screen.findByText("Kandres (0546B2C0)")).toBeVisible()
+      expect(screen.getByText("abc123")).toBeVisible()
+      expect(screen.queryByRole("table")).toBeNull()
+    })
   })
 
   it("erases what reached its time only after two confirmations", async () => {
