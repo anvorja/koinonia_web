@@ -7,6 +7,7 @@ import {
   Church,
   ClipboardCheck,
   FilePenLine,
+  DatabaseBackup,
   Files,
   FileSpreadsheet,
   Gift,
@@ -138,6 +139,15 @@ export const officeSections: OfficeSection[] = [
     Icon: Inbox,
     roles: keepers,
     opens: keepsRecords,
+  },
+  {
+    to: "/administracion/respaldo",
+    label: "Respaldo",
+    group: "records",
+    hint: "Descargar una copia cifrada de los datos",
+    Icon: DatabaseBackup,
+    roles: ["SUPER_ADMIN"],
+    opens: isTechnical,
   },
   {
     to: "/administracion/cifras",

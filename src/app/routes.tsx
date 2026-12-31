@@ -8,6 +8,7 @@ import { AssistantPanelPage } from "@/features/assistant/pages/AssistantPanelPag
 import { TrialPage } from "@/features/assistant/pages/TrialPage"
 import { TrialsPage } from "@/features/assistant/pages/TrialsPage"
 import { QuestionsPage } from "@/features/assistant/pages/QuestionsPage"
+import { BackupsPage } from "@/features/backups/pages/BackupsPage"
 import { RetentionPage } from "@/features/retention/pages/RetentionPage"
 import { SecondFactorPage } from "@/features/auth/pages/SecondFactorPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
@@ -167,6 +168,7 @@ export const routes: RouteObject[] = [
           { path: "/emprendimientos", element: <MarketPage /> },
           { path: "/asistente", element: <AssistantPage /> },
           { path: "/administracion/preguntas", element: <QuestionsPage /> },
+          { path: "/administracion/respaldo", element: <BackupsPage /> },
           { path: "/administracion/borrados", element: <RetentionPage /> },
           {
             path: "/administracion/asistente",

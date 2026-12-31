@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn: goToSignIn,
       confirmIdentity: session.data?.secondFactorHere
         ? goToAuthenticatorApp
-        : goToSecondFactor,
+        : () => goToSecondFactor(),
       signOut,
     }
   }, [session, account])

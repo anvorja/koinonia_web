@@ -41,7 +41,9 @@ function SetUp() {
           Ingresa de nuevo con tu clave y el código que muestre la app. Si
           acabas de usar un código, espera a que cambie.
         </p>
-        <Button onClick={goToSecondFactor}>Ingresar con el código</Button>
+        <Button onClick={() => goToSecondFactor()}>
+          Ingresar con el código
+        </Button>
         <p className="text-sm">
           El código se confirma en cada dispositivo. Si usas Koinonía en tu
           celular, ábrela allá y pulsa también «Confirmar con un código».
