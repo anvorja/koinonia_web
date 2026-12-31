@@ -5,6 +5,7 @@ export const queryKeys = {
   session: ["session"],
   account: ["account"],
   secondFactor: ["second-factor"],
+  retention: ["retention"],
   events: ["events"],
   signUps: ["sign-ups"],
   welcome: ["welcome"],

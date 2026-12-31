@@ -8371,6 +8371,62 @@ describe("the assistant", () => {
     ).toHaveAttribute("href", "/oracion/mias")
   })
 
+  it("erases what reached its time only after two confirmations", async () => {
+    const expired = "/api/v1/admin/expired"
+    const fetchMock = open(
+      "/administracion/borrados",
+      as(
+        {},
+        {
+          [`GET ${expired}`]: [
+            200,
+            {
+              due: [
+                {
+                  kind: "REPORTS",
+                  title: "Denuncias cerradas",
+                  period: "2 años",
+                  amount: 3,
+                },
+                {
+                  kind: "VISITS",
+                  title: "Visitas hechas o canceladas",
+                  period: "2 años",
+                  amount: 0,
+                },
+              ],
+              done: [
+                {
+                  title: "Invitaciones",
+                  amount: 7,
+                  at: "2026-12-30T15:00:00Z",
+                },
+              ],
+            },
+          ],
+          [`POST ${expired}/REPORTS/erasure`]: [204, null],
+        },
+        boss
+      )
+    )
+    expect(await screen.findByText("Nada por borrar")).toBeVisible()
+    expect(screen.getByText("Invitaciones: 7")).toBeVisible()
+    await press("Revisar y borrar: Denuncias cerradas")
+    const send = screen.getByRole("button", { name: "Borrar para siempre" })
+    const amount = screen.getByLabelText(/escribe la cantidad: 3/)
+    await userEvent.type(amount, "3")
+    expect(send).toBeDisabled()
+    await userEvent.click(screen.getByRole("checkbox"))
+    await userEvent.type(amount, "0")
+    expect(send).toBeDisabled()
+    await userEvent.clear(amount)
+    await userEvent.type(amount, "3")
+    await userEvent.click(send)
+    await waitFor(() => expect(amount).not.toBeInTheDocument())
+    const post = fetchMock.mock.calls.find(([, o]) => o?.method === "POST")
+    expect(post?.[1]?.body).toBe('{"amount":3,"accepted":true}')
+  })
+
   it("shows how it is protected without saying who asked", async () => {
     open(
       "/administracion/asistente",

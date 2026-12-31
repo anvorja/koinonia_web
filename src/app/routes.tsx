@@ -6,6 +6,7 @@ import { AgendaPage } from "@/features/agenda/pages/AgendaPage"
 import { AssistantPage } from "@/features/assistant/pages/AssistantPage"
 import { AssistantPanelPage } from "@/features/assistant/pages/AssistantPanelPage"
 import { QuestionsPage } from "@/features/assistant/pages/QuestionsPage"
+import { RetentionPage } from "@/features/retention/pages/RetentionPage"
 import { SecondFactorPage } from "@/features/auth/pages/SecondFactorPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
 import { ExportPage } from "@/features/exports/pages/ExportPage"
@@ -162,6 +163,7 @@ export const routes: RouteObject[] = [
           { path: "/emprendimientos", element: <MarketPage /> },
           { path: "/asistente", element: <AssistantPage /> },
           { path: "/administracion/preguntas", element: <QuestionsPage /> },
+          { path: "/administracion/borrados", element: <RetentionPage /> },
           {
             path: "/administracion/asistente",
             element: <AssistantPanelPage />,
