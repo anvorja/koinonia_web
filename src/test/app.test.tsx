@@ -14,6 +14,7 @@ import { RouterProvider, createMemoryRouter } from "react-router"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { LinkedText } from "@/components/LinkedText"
 import { dayAhead, today } from "@/lib/dates"
+import { resumePasswordChange } from "@/features/auth/api/session"
 import { routes } from "@/app/routes"
 import { THEME_KEY } from "@/lib/theme"
 import { AuthProvider } from "@/providers/AuthProvider"
@@ -1343,11 +1344,16 @@ describe("account protection", () => {
   })
 
   it("closes every session before the password changes", async () => {
-    vi.stubGlobal("location", { ...window.location, assign: vi.fn() })
+    vi.stubGlobal("location", {
+      ...window.location,
+      assign: vi.fn(),
+      replace: vi.fn(),
+    })
+    expect(resumePasswordChange()).toBe(false)
     const fetchMock = open("/perfil", {
       "GET /bff/session": session(true),
       "GET /api/v1/me": [200, pastor],
-      "POST /bff/password": [204, null],
+      "POST /bff/password": [200, { address: "https://id.test/logout" }],
     })
     await userEvent.click(
       await screen.findByRole("button", { name: "Cambiar contraseña" })
@@ -1362,9 +1368,15 @@ describe("account protection", () => {
     )
     await waitFor(() =>
       expect(window.location.assign).toHaveBeenCalledWith(
-        "/oauth2/authorization/koinonia?password"
+        "https://id.test/logout"
       )
     )
+    // Back from the provider, only once.
+    expect(resumePasswordChange()).toBe(true)
+    expect(window.location.replace).toHaveBeenCalledWith(
+      "/oauth2/authorization/koinonia?password"
+    )
+    expect(resumePasswordChange()).toBe(false)
   })
 
   it("suspends an account with a reason", async () => {
