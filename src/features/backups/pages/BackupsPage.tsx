@@ -6,6 +6,7 @@ import { ErrorNotice } from "@/components/QueryState"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { goToSecondFactor } from "@/features/auth/api/session"
 import type { Backups } from "@/features/backups/api/backups"
+import { CopyGuide } from "@/features/backups/components/CopyGuide"
 import { AddDevice } from "@/features/backups/components/AddDevice"
 import { Devices } from "@/features/backups/components/Devices"
 import { Step } from "@/features/backups/components/Step"
@@ -66,6 +67,7 @@ function Content() {
           )}
         </>
       )}
+      <CopyGuide />
       <Link
         to="/administracion/historial-de-respaldos"
         className={buttonVariants({ variant: "outline" })}
