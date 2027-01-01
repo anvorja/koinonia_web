@@ -4,7 +4,7 @@ import type { Backups } from "@/features/backups/api/backups"
 import { AddDevice } from "@/features/backups/components/AddDevice"
 import { useRemoveDevice } from "@/features/backups/hooks/useBackups"
 import { ConfirmAction } from "@/features/publishing/components/ConfirmAction"
-import { formatDay } from "@/lib/dates"
+import { formatDay, formatTime } from "@/lib/dates"
 
 export function Devices({
   devices,
@@ -31,7 +31,9 @@ export function Devices({
         </Button>
       ) : (
         <p className="text-muted-foreground">
-          Para agregar otro, primero escribe tu código.
+          Para agregar otro, primero escribe tu código. Uno nuevo empieza a
+          servir 24 horas después, o enseguida si lo agregas con la copia
+          permitida.
         </p>
       )}
     </section>
@@ -40,7 +42,9 @@ export function Devices({
 
 function Device({ device }: { device: Backups["devices"][number] }) {
   const remove = useRemoveDevice()
-  const { id, name, createdAt, lastUsedAt } = device
+  const { id, name, createdAt, usableFrom, lastUsedAt } = device
+  const [openedAt] = useState(() => Date.now())
+  const waits = Date.parse(usableFrom) > openedAt
   return (
     <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
@@ -49,7 +53,9 @@ function Device({ device }: { device: Backups["devices"][number] }) {
           Agregado: {formatDay(createdAt)}.{" "}
           {lastUsedAt
             ? `Último uso: ${formatDay(lastUsedAt)}.`
-            : "Todavía no se usa."}
+            : waits
+              ? `Empieza a servir: ${formatDay(usableFrom).toLowerCase()}, ${formatTime(usableFrom)}`
+              : "Todavía no se usa."}
         </p>
       </div>
       <ConfirmAction

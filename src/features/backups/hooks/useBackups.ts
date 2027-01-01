@@ -3,11 +3,13 @@ import {
   addDevice,
   askDevice,
   askPermit,
+  cancelRequest,
   fetchBackups,
   fetchCopy,
   fetchHistory,
   forbidCopy,
   removeDevice,
+  requestCopy,
   sendPermit,
 } from "@/features/backups/api/backups"
 import { confirmWithKey, createKey } from "@/features/backups/device"
@@ -17,13 +19,19 @@ import { queryKeys } from "@/lib/queries"
 
 /** The code and the permit end by themselves: the page has to notice. */
 const AGAIN = 30_000
+/** Someone is looking at both screens. */
+const SOON = 3_000
 
 export const useBackups = () =>
   useQuery({
     queryKey: queryKeys.backups,
     queryFn: fetchBackups,
     refetchInterval: ({ state }) =>
-      state.data?.codeUntil || state.data?.permitUntil ? AGAIN : false,
+      state.data?.request
+        ? SOON
+        : state.data?.codeUntil || state.data?.permitUntil
+          ? AGAIN
+          : false,
   })
 
 export const useHistory = () =>
@@ -55,6 +63,9 @@ export const useAddDevice = () =>
   )
 
 export const useRemoveDevice = () => useChange(removeDevice)
+
+export const useAskApp = () => useChange(requestCopy)
+export const useCancelRequest = () => useChange(cancelRequest)
 
 export const usePermit = () =>
   useChange(async (on: boolean) =>

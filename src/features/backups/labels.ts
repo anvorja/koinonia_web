@@ -2,6 +2,7 @@ import type { BackupEvent } from "@/features/backups/api/backups"
 
 export const titles: Record<BackupEvent["kind"], string> = {
   COPY_MADE: "Copia de los datos",
+  REQUESTED: "Copia pedida a la app",
   PERMITTED: "Copia permitida",
   REFUSED: "Confirmación que no se pudo comprobar",
   DEVICE_ADDED: "Equipo agregado",
