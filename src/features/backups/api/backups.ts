@@ -9,9 +9,14 @@ export type Backups = {
     id: string
     name: string
     createdAt: string
+    /** A new one waits a day, unless another one confirmed it. */
+    usableFrom: string
     lastUsedAt: string | null
   }[]
+  /** Only for this window of the browser. */
   permitUntil: string | null
+  /** This window waits for the app, which has to write the number. */
+  request: { number: string; until: string } | null
   /** One copy a day: from when the next one. */
   nextAt: string | null
 }
@@ -19,7 +24,12 @@ export type Backups = {
 export type BackupEvent = {
   id: string
   kind:
-    "DEVICE_ADDED" | "DEVICE_REMOVED" | "REFUSED" | "PERMITTED" | "COPY_MADE"
+    | "DEVICE_ADDED"
+    | "DEVICE_REMOVED"
+    | "REFUSED"
+    | "REQUESTED"
+    | "PERMITTED"
+    | "COPY_MADE"
   at: string
   by: string | null
   code: string | null
@@ -56,6 +66,9 @@ export const removeDevice = (id: string) =>
   request<null>(`${path}/devices/${id}`, { method: "DELETE" })
 export const askPermit = () => post<Question>("permit/question")
 export const sendPermit = (body: unknown) => post<null>("permit", body)
+export const requestCopy = () => post<null>("request")
+export const cancelRequest = () =>
+  request<null>(`${path}/request`, { method: "DELETE" })
 export const forbidCopy = () =>
   request<null>(`${path}/permit`, { method: "DELETE" })
 /** @param name with which it will be kept: it stays in the record */

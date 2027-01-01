@@ -6,6 +6,7 @@ import { ErrorNotice } from "@/components/QueryState"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { goToSecondFactor } from "@/features/auth/api/session"
 import type { Backups } from "@/features/backups/api/backups"
+import { AskApp } from "@/features/backups/components/AskApp"
 import { CopyGuide } from "@/features/backups/components/CopyGuide"
 import { AddDevice } from "@/features/backups/components/AddDevice"
 import { Devices } from "@/features/backups/components/Devices"
@@ -83,7 +84,7 @@ const Notice = ({ children }: { children: string }) => (
 )
 
 function Steps({
-  backups: { codeUntil, devices, permitUntil, nextAt },
+  backups: { codeUntil, devices, permitUntil, request, nextAt },
 }: {
   backups: Backups
 }) {
@@ -93,62 +94,78 @@ function Steps({
   const known = devices.length > 0
   return (
     <ol className="max-w-3xl divide-y panel px-5">
-      <Step
-        number={1}
-        title="Escribe tu código"
-        done={codeUntil !== null || permitUntil !== null}
-      >
-        {codeUntil ? (
-          <p>Listo. Sirve hasta las {formatTime(codeUntil)}</p>
-        ) : (
-          <>
-            <p>
-              Ingresa otra vez con tu contraseña y el código de 6 números de tu
-              app de autenticación. Después vuelves a esta página.
-            </p>
-            <Button
-              variant={permitUntil ? "outline" : "go"}
-              onClick={() => goToSecondFactor("/administracion/respaldo")}
-            >
-              Escribir el código
-            </Button>
-          </>
-        )}
-      </Step>
-      <Step number={2} title="Permite la copia" done={permitUntil !== null}>
-        {!codeUntil && !permitUntil ? (
-          <p className="text-muted-foreground">Primero escribe tu código.</p>
-        ) : !known ? (
-          <AddDevice />
-        ) : (
-          <>
-            <label className="flex min-h-12 cursor-pointer items-start gap-4 has-disabled:cursor-default">
-              <span className="flex-1 space-y-1">
-                <span className="block font-medium">Permitir la copia</span>
-                <span id={helpId} className="block text-muted-foreground">
-                  {permitUntil
-                    ? `Sirve para una sola copia, hasta las ${formatTime(permitUntil)}`
-                    : "Te pediremos la huella, el rostro o el PIN de tu equipo."}
-                </span>
-              </span>
-              <input
-                type="checkbox"
-                role="switch"
-                checked={permitUntil !== null}
-                disabled={permit.isPending}
-                aria-label="Permitir la copia"
-                aria-describedby={helpId}
-                onChange={({ target }) => permit.mutate(target.checked)}
-                className="mt-0.5 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              />
-            </label>
-            <FormResult
-              error={permit.error}
-              done={permit.isPending && "Esperando la confirmación…"}
-            />
-          </>
-        )}
-      </Step>
+      {request && !permitUntil ? (
+        <Step number={1} title="Confirma en la app" done={false}>
+          <AskApp request={request} />
+        </Step>
+      ) : (
+        <>
+          <Step
+            number={1}
+            title="Escribe tu código"
+            done={codeUntil !== null || permitUntil !== null}
+          >
+            {codeUntil ? (
+              <p>Listo. Sirve hasta las {formatTime(codeUntil)}</p>
+            ) : (
+              <>
+                <p>
+                  Ingresa otra vez con tu contraseña y el código de 6 números de
+                  tu app de autenticación. Después vuelves a esta página.
+                </p>
+                <Button
+                  variant={permitUntil ? "outline" : "go"}
+                  onClick={() => goToSecondFactor("/administracion/respaldo")}
+                >
+                  Escribir el código
+                </Button>
+                {!permitUntil && !nextAt && (
+                  <div className="space-y-4 border-t pt-4">
+                    <p className="font-medium">O hazlo desde tu celular</p>
+                    <AskApp request={null} />
+                  </div>
+                )}
+              </>
+            )}
+          </Step>
+          <Step number={2} title="Permite la copia" done={permitUntil !== null}>
+            {!codeUntil && !permitUntil ? (
+              <p className="text-muted-foreground">
+                Primero escribe tu código.
+              </p>
+            ) : !known ? (
+              <AddDevice />
+            ) : (
+              <>
+                <label className="flex min-h-12 cursor-pointer items-start gap-4 has-disabled:cursor-default">
+                  <span className="flex-1 space-y-1">
+                    <span className="block font-medium">Permitir la copia</span>
+                    <span id={helpId} className="block text-muted-foreground">
+                      {permitUntil
+                        ? `Sirve para una sola copia, hasta las ${formatTime(permitUntil)}`
+                        : "Te pediremos la huella, el rostro o el PIN de tu equipo."}
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={permitUntil !== null}
+                    disabled={permit.isPending}
+                    aria-label="Permitir la copia"
+                    aria-describedby={helpId}
+                    onChange={({ target }) => permit.mutate(target.checked)}
+                    className="mt-0.5 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  />
+                </label>
+                <FormResult
+                  error={permit.error}
+                  done={permit.isPending && "Esperando la confirmación…"}
+                />
+              </>
+            )}
+          </Step>
+        </>
+      )}
       <Step number={3} title="Descarga la copia" done={false}>
         {nextAt ? (
           <p>

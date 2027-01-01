@@ -8746,12 +8746,14 @@ describe("the assistant", () => {
       codeUntil: null,
       devices: [],
       permitUntil: null,
+      request: null,
       nextAt: null,
     }
     const pc = {
       id: "d1",
       name: "PC de la oficina",
       createdAt: "2026-12-30T15:00:00Z",
+      usableFrom: "2026-12-30T15:00:00Z",
       lastUsedAt: null,
     }
     const question = {
@@ -8953,6 +8955,31 @@ describe("the assistant", () => {
         fetchMock.mock.calls.some(([url]) => url === `${backups}/copies`)
       ).toBe(false)
       expect(screen.queryByRole("alert")).toBeNull()
+    })
+
+    it("shows the number that the app has to write", async () => {
+      wide()
+      lock({})
+      const fetchMock = show({}, { [`POST ${backups}/request`]: [200, {}] })
+      await press("Confirmar con la app")
+      await waitFor(() =>
+        expect(
+          fetchMock.mock.calls.some(
+            ([url, o]) => url === `${backups}/request` && o?.method === "POST"
+          )
+        ).toBe(true)
+      )
+      cleanup()
+      show(
+        { request: { number: "0482", until: later } },
+        { [`DELETE ${backups}/request`]: [204, null] }
+      )
+      expect(await screen.findByText("0482")).toBeVisible()
+      expect(
+        screen.queryByRole("button", { name: "Escribir el código" })
+      ).toBeNull()
+      expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled()
+      await press("Cancelar")
     })
 
     it("on a phone sends them to a computer", async () => {
